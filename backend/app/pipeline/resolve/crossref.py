@@ -1,13 +1,16 @@
 """Crossref API client (polite pool)."""
 from __future__ import annotations
+
 import asyncio
+
 import httpx
-from tenacity import retry, stop_after_attempt, wait_exponential, retry_if_exception_type
-from ...models.schemas import ParsedReference, SourceMatch
+import structlog
+from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential
+
 from ...config import get_settings
+from ...models.schemas import ParsedReference, SourceMatch
 from ...store.cache import cache_get, cache_set
 from ...util.text import strip_jats
-import structlog
 
 log = structlog.get_logger()
 
@@ -44,7 +47,7 @@ def _parse_work(work: dict, source: str = "crossref") -> SourceMatch:
     venue = venues[0] if venues else work.get("publisher", "")
 
     doi = work.get("DOI", "")
-    abstract = strip_jats(work.get("abstract", "") or "")
+    strip_jats(work.get("abstract", "") or "")
 
     return SourceMatch(
         source=source,

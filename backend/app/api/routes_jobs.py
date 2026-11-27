@@ -1,13 +1,13 @@
-import uuid
 import tempfile
-from datetime import datetime, timedelta, UTC
+import uuid
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, UploadFile, File, Form
-from fastapi.responses import JSONResponse
+
+from fastapi import APIRouter, BackgroundTasks, File, Form, HTTPException, Request, UploadFile
 
 from ..config import get_settings
-from ..models.schemas import Job, JobSummary
-from ..store.db import upsert_job, get_job
+from ..models.schemas import Job
+from ..store.db import get_job, upsert_job
 
 router = APIRouter()
 settings = get_settings()
@@ -31,7 +31,7 @@ async def create_job(
     background_tasks: BackgroundTasks,
     mode: str = Form("teacher"),
     text: str | None = Form(None),
-    file: UploadFile | None = File(None),
+    file: UploadFile | None = File(None),  # noqa: B008
 ):
     if not text and not file:
         raise HTTPException(status_code=422, detail="Provide text or a file.")

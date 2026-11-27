@@ -1,8 +1,10 @@
 """Retraction and expression-of-concern check (§7.6)."""
 from __future__ import annotations
-from ..models.schemas import ParsedReference, SourceMatch
-from .resolve import crossref, openalex
+
 import structlog
+
+from ..models.schemas import ParsedReference, SourceMatch
+from .resolve import crossref
 
 log = structlog.get_logger()
 
@@ -33,11 +35,12 @@ async def check_retraction(ref: ParsedReference, match: SourceMatch | None) -> d
     # Fallback: check OpenAlex via raw API (is_retracted field)
     try:
         import httpx
+
         from ..config import get_settings
         settings = get_settings()
         async with httpx.AsyncClient(timeout=settings.http_timeout_seconds) as client:
             r = await client.get(
-                f"https://api.openalex.org/works",
+                "https://api.openalex.org/works",
                 params={"filter": f"doi:{doi}", "select": "is_retracted", "mailto": settings.openalex_mailto},
             )
             if r.status_code == 200:

@@ -1,7 +1,6 @@
 """Phase 0 smoke tests — verify the schema and verdict enums import and are consistent."""
-import pytest
-from app.models.verdicts import SourceVerdict, SupportVerdict, VERDICT_UI
-from app.models.schemas import ParsedReference, Job
+from app.models.schemas import ParsedReference
+from app.models.verdicts import VERDICT_UI, SourceVerdict, SupportVerdict
 
 
 def test_all_source_verdicts_have_ui():
@@ -15,7 +14,7 @@ def test_all_support_verdicts_have_ui():
 
 
 def test_verdict_ui_has_required_keys():
-    for v, cfg in VERDICT_UI.items():
+    for _v, cfg in VERDICT_UI.items():
         assert "label" in cfg
         assert "color" in cfg
         assert "icon" in cfg

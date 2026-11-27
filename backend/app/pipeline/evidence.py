@@ -2,16 +2,15 @@
 Evidence retrieval: OA PDF → sentences → embeddings → top-k retrieval (§7.5–7.6).
 """
 from __future__ import annotations
+
 import re
 from functools import lru_cache
-from pathlib import Path
 
 import httpx
 import structlog
 
 from ..config import get_settings
 from ..models.verdicts import EvidenceBasis
-from ..models.schemas import Evidence
 
 log = structlog.get_logger()
 
@@ -124,7 +123,6 @@ async def retrieve_evidence(
 
     try:
         embedder = _get_embedder()
-        import numpy as np
         q_emb = embedder.encode([claim], normalize_embeddings=True, show_progress_bar=False)[0]
         s_emb = embedder.encode(sentences, normalize_embeddings=True, show_progress_bar=False, batch_size=64)
         return _cosine_top_k(q_emb, s_emb, sentences, k=5), basis

@@ -3,9 +3,12 @@ Claim linking: map in-text citation markers to reference entries and claim spans
 Handles: numeric [3], [1-4], [2,5]; author-year (Smith, 2020), (Smith et al., 2020).
 """
 from __future__ import annotations
+
 import re
-from ..models.schemas import ParsedReference, ClaimSpan
+
 import structlog
+
+from ..models.schemas import ClaimSpan, ParsedReference
 
 log = structlog.get_logger()
 

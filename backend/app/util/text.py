@@ -1,6 +1,6 @@
 """DOI extraction and other text utilities."""
-import re
 import hashlib
+import re
 
 DOI_RE = re.compile(r"10\.\d{4,9}/[^\s\"<>]+")
 

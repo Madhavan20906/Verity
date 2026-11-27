@@ -1,11 +1,14 @@
 """SSE streaming for job events (§7.11)."""
 from __future__ import annotations
+
 import asyncio
 import json
+
+import structlog
 from fastapi import APIRouter, Request
 from fastapi.responses import StreamingResponse
-from ..store.db import get_job, get_events_since
-import structlog
+
+from ..store.db import get_events_since, get_job
 
 log = structlog.get_logger()
 router = APIRouter()

@@ -3,7 +3,9 @@ NLI scoring via cross-encoder/nli-deberta-v3-base (§7.7).
 Lazy-loaded on first use. Scores (premise, hypothesis) pairs in a batch.
 """
 from __future__ import annotations
+
 from functools import lru_cache
+
 import structlog
 
 log = structlog.get_logger()
@@ -15,6 +17,7 @@ _LABEL_MAP = {0: "contradiction", 1: "neutral", 2: "entailment"}
 @lru_cache(maxsize=1)
 def _get_nli_pipeline():
     from transformers import pipeline
+
     from ..config import get_settings
     settings = get_settings()
     log.info("nli.loading_model", model=settings.nli_model)

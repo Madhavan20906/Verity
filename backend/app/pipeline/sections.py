@@ -2,6 +2,7 @@
 Section detection: find the references heading and split body from references (§7.2).
 """
 from __future__ import annotations
+
 import re
 
 _HEADING_RE = re.compile(

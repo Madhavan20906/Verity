@@ -3,13 +3,16 @@ Reference parsing: split the reference block into entries, then
 extract fields via regex + LLM (§7.3).
 """
 from __future__ import annotations
-import re
+
 import json
-from rapidfuzz.fuzz import partial_ratio
-from ..models.schemas import ParsedReference
-from ..util.text import extract_doi
-from ..util.normalize import norm_text
+import re
+
 import structlog
+from rapidfuzz.fuzz import partial_ratio
+
+from ..models.schemas import ParsedReference
+from ..util.normalize import norm_text
+from ..util.text import extract_doi
 
 log = structlog.get_logger()
 

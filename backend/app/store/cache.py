@@ -1,8 +1,9 @@
 """SQLite-backed API response cache with TTL."""
 import json
-from datetime import datetime, timedelta, UTC
-from .db import get_db
+from datetime import UTC, datetime, timedelta
+
 from ..util.text import cache_key
+from .db import get_db
 
 
 async def cache_get(host: str, path: str, params: dict) -> dict | None:

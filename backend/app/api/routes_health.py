@@ -1,4 +1,5 @@
 from fastapi import APIRouter
+
 from ..config import get_settings
 
 router = APIRouter()

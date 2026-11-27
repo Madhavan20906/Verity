@@ -3,12 +3,15 @@ Top-level resolution orchestrator (§7.5).
 Runs all three indexes concurrently and returns the best match + verdict.
 """
 from __future__ import annotations
+
 import asyncio
+
+import structlog
+
 from ...models.schemas import ParsedReference, SourceMatch
 from ...models.verdicts import SourceVerdict
 from . import crossref, openalex, semantic_scholar
-from .matcher import pick_best, apply_doi_verdict
-import structlog
+from .matcher import apply_doi_verdict, pick_best
 
 log = structlog.get_logger()
 

@@ -4,24 +4,25 @@ resolve → retraction → (evidence → support in Phase 3) → aggregate (§7.
 Emits SSE events via an async callback.
 """
 from __future__ import annotations
-import asyncio
-from pathlib import Path
-from datetime import datetime, UTC
-from typing import Callable, Awaitable
 
-from ..models.schemas import CitationResult, Job, ParsedReference, ClaimSpan
-from ..models.verdicts import SourceVerdict, SupportVerdict, Confidence, EvidenceBasis
+import asyncio
+from collections.abc import Awaitable, Callable
+from pathlib import Path
+
+import structlog
+
 from ..config import get_settings
-from .ingest import ingest, IngestResult
-from .sections import find_reference_section, find_reference_section_llm
-from .parse_refs import parse_references
+from ..models.schemas import CitationResult, Job, ParsedReference
+from ..models.verdicts import Confidence, SourceVerdict, SupportVerdict
+from ..store.db import append_event, get_job, upsert_job
+from .aggregate import build_summary, sort_by_severity
+from .ingest import IngestResult, ingest
 from .link_claims import link_claims
+from .parse_refs import parse_references
 from .resolve.resolve import resolve
 from .retraction import check_retraction
+from .sections import find_reference_section, find_reference_section_llm
 from .support import judge_support
-from .aggregate import build_summary, sort_by_severity
-from ..store.db import upsert_job, get_job, append_event
-import structlog
 
 log = structlog.get_logger()
 

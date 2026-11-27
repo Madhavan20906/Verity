@@ -1,11 +1,18 @@
 """Matcher scoring and decision logic unit tests (§7.5)."""
 import pytest
-from app.pipeline.resolve.matcher import (
-    compute_score, pick_best, apply_doi_verdict, compute_field_diffs,
-    _title_sim, _author_sim, _year_sim, _venue_sim,
-)
+
 from app.models.schemas import ParsedReference, SourceMatch
 from app.models.verdicts import SourceVerdict
+from app.pipeline.resolve.matcher import (
+    _author_sim,
+    _title_sim,
+    _venue_sim,
+    _year_sim,
+    apply_doi_verdict,
+    compute_field_diffs,
+    compute_score,
+    pick_best,
+)
 
 
 def _ref(title=None, authors=None, year=None, venue=None, doi=None, ref_type="journal") -> ParsedReference:

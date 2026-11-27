@@ -2,7 +2,6 @@
 import re
 import unicodedata
 
-
 _SMART_QUOTES = str.maketrans({"‘": "'", "’": "'", "“": '"', "”": '"', "–": "-", "—": "-"})
 _WS_RE = re.compile(r"\s+")
 

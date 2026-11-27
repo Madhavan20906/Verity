@@ -1,10 +1,11 @@
 from contextlib import asynccontextmanager
+
+import structlog
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi import Limiter, _rate_limit_exceeded_handler
-from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
-import structlog
+from slowapi.util import get_remote_address
 
 from .config import get_settings
 from .store.db import init_db
@@ -37,7 +38,7 @@ app.add_middleware(
 )
 
 # Routes registered after models are ready to avoid import-time model loads
-from .api import routes_jobs, routes_health, routes_eval, sse  # noqa: E402
+from .api import routes_eval, routes_health, routes_jobs, sse  # noqa: E402
 from .api.middleware import security_headers_middleware  # noqa: E402
 
 app.middleware("http")(security_headers_middleware)

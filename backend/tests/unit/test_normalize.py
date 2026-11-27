@@ -1,8 +1,9 @@
 """DOI regex and text normalization unit tests."""
 import re
 import unicodedata
+
+from app.util.normalize import extract_surnames, norm_authors, norm_for_match
 from app.util.text import extract_doi, rebuild_abstract
-from app.util.normalize import norm_for_match, extract_surnames, norm_authors
 
 DOI_RE = re.compile(r"10\.\d{4,9}/[^\s\"<>]+")
 

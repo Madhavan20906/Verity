@@ -1,9 +1,11 @@
 """Match scoring and verdict decision logic (§7.5)."""
 from __future__ import annotations
+
 from rapidfuzz.fuzz import token_set_ratio
+
 from ...models.schemas import ParsedReference, SourceMatch
 from ...models.verdicts import SourceVerdict
-from ...util.normalize import norm_for_match, norm_authors
+from ...util.normalize import norm_authors, norm_for_match
 
 _JOURNAL_TYPES = {"journal", "conference", "preprint"}
 
@@ -24,7 +26,7 @@ def _author_sim(written: list[str], found: list[str]) -> float:
     if not ws:
         return 0.5  # no info — neutral
     # First author weighted ×2
-    intersection = set(ws) & set(fs)
+    set(ws) & set(fs)
     weighted = sum(2 if i == 0 and ws[0] in fs else 1 for i, s in enumerate(ws) if s in fs)
     total_weight = len(ws) + 1  # +1 for first-author bonus slot
     return min(1.0, weighted / total_weight)

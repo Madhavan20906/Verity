@@ -4,10 +4,12 @@ These tests require internet access and hit real scholarly APIs.
 Skip in CI unless explicitly enabled.
 """
 from __future__ import annotations
+
 import os
 import uuid
-import pytest
 from pathlib import Path
+
+import pytest
 
 pytestmark = pytest.mark.skipif(
     os.environ.get("VERITY_INTEGRATION") != "1",
@@ -18,10 +20,10 @@ SAMPLES_DIR = Path(__file__).parent.parent / "samples"
 
 
 async def _init_and_run(text: str) -> dict:
-    from app.store.db import init_db
-    from app.store.db import upsert_job
+    from datetime import UTC, datetime, timedelta
+
     from app.pipeline.orchestrator import run_pipeline
-    from datetime import datetime, timedelta, UTC
+    from app.store.db import init_db, upsert_job
 
     db_url = "sqlite+aiosqlite:///./data/test_e2e.db"
     await init_db(db_url)

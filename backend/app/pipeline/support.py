@@ -2,10 +2,11 @@
 Support judgment: evidence + NLI + Gemini judge → SupportResult (§7.8).
 """
 from __future__ import annotations
-import asyncio
-from ..models.schemas import ClaimSpan, SourceMatch, SupportResult, Evidence
-from ..models.verdicts import SupportVerdict, Confidence, EvidenceBasis
+
 import structlog
+
+from ..models.schemas import ClaimSpan, Evidence, SourceMatch, SupportResult
+from ..models.verdicts import Confidence, SupportVerdict
 
 log = structlog.get_logger()
 
@@ -41,7 +42,7 @@ def _pick_best_chunk(
     best_conf = Confidence.LOW
     best_signal = 0.0
 
-    for i, (nli, (_, sim)) in enumerate(zip(nli_scores, chunks)):
+    for i, (nli, (_, sim)) in enumerate(zip(nli_scores, chunks, strict=False)):
         e = nli.get("entailment", 0)
         c = nli.get("contradiction", 0)
         signal = max(e, c) * (0.7 + 0.3 * sim)  # weight by semantic similarity
@@ -56,9 +57,9 @@ def _pick_best_chunk(
 
 
 async def _llm_judge(claim: str, title: str, year: int | None, chunks: list[tuple[str, float]]) -> dict:
+
     from ..llm.client import generate_json
     from ..llm.prompts import SUPPORT_JUDGE_SYSTEM, SUPPORT_JUDGE_USER
-    import json
 
     passages = "\n".join([f"[{i}] {text}" for i, (text, _) in enumerate(chunks)])
     yr = str(year) if year else "n.d."

@@ -3,10 +3,11 @@ Ingest: PDF / DOCX / plain text → normalized body text + metadata (§7.1).
 Returns (text, page_count, char_to_page_map).
 """
 from __future__ import annotations
+
 import re
 import unicodedata
-from pathlib import Path
 from dataclasses import dataclass, field
+from pathlib import Path
 
 import structlog
 
@@ -84,7 +85,7 @@ def ingest_pdf(path: Path) -> IngestResult:
 
     cleaned: list[str] = []
     for pt in page_texts:
-        lines = [l for l in pt.splitlines() if l.strip() not in repeated]
+        lines = [ln for ln in pt.splitlines() if ln.strip() not in repeated]
         cleaned.append("\n".join(lines))
 
     raw, char_to_page = _build_page_map(cleaned)
@@ -107,7 +108,7 @@ def ingest_docx(path: Path) -> IngestResult:
 
     paragraphs = [p.text for p in doc.paragraphs]
     # Include footnotes if present
-    for section in doc.sections:
+    for _section in doc.sections:
         pass  # footnotes accessed via doc.element in full impl; skip for now
 
     text = _nfkc("\n\n".join(paragraphs))

@@ -1,9 +1,11 @@
 """Background TTL cleanup for jobs and cache."""
 import asyncio
-from datetime import datetime, UTC
-from .db import get_db
-from .cache import cache_cleanup
+from datetime import UTC, datetime
+
 import structlog
+
+from .cache import cache_cleanup
+from .db import get_db
 
 log = structlog.get_logger()
 

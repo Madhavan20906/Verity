@@ -1,9 +1,11 @@
 """Security headers and request timing middleware."""
 from __future__ import annotations
+
 import time
+
+import structlog
 from fastapi import Request
 from fastapi.responses import Response
-import structlog
 
 log = structlog.get_logger()
 

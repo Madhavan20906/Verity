@@ -1,10 +1,13 @@
 """Gemini client wrapper (google-genai SDK, structured JSON output)."""
 from __future__ import annotations
+
 import json
+
 import structlog
-from tenacity import retry, stop_after_attempt, wait_exponential
 from google import genai
 from google.genai import types
+from tenacity import retry, stop_after_attempt, wait_exponential
+
 from ..config import get_settings
 
 log = structlog.get_logger()

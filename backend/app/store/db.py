@@ -1,6 +1,7 @@
-import aiosqlite
 import json
 from pathlib import Path
+
+import aiosqlite
 
 _conn: aiosqlite.Connection | None = None
 
@@ -75,7 +76,7 @@ async def get_job(job_id: str) -> dict | None:
 
 
 async def append_event(job_id: str, event_id: int, event_type: str, payload: dict) -> None:
-    from datetime import datetime, UTC
+    from datetime import UTC, datetime
     db = await get_db()
     await db.execute(
         "INSERT INTO job_events (job_id, event_id, event_type, payload, created_at) VALUES (?,?,?,?,?)",

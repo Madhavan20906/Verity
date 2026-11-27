@@ -1,7 +1,10 @@
 from __future__ import annotations
+
 from typing import Literal
+
 from pydantic import BaseModel, Field
-from .verdicts import SourceVerdict, SupportVerdict, Confidence, EvidenceBasis
+
+from .verdicts import Confidence, EvidenceBasis, SourceVerdict, SupportVerdict
 
 
 class ParsedReference(BaseModel):
