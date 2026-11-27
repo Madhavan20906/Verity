@@ -38,6 +38,9 @@ app.add_middleware(
 
 # Routes registered after models are ready to avoid import-time model loads
 from .api import routes_jobs, routes_health, routes_eval, sse  # noqa: E402
+from .api.middleware import security_headers_middleware  # noqa: E402
+
+app.middleware("http")(security_headers_middleware)
 
 app.include_router(routes_health.router, prefix="/api")
 app.include_router(routes_jobs.router, prefix="/api")

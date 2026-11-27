@@ -1,90 +1,203 @@
-# Verity — Citation Checker
+# Verity — Citation Verification at Scale
 
-> Every citation, checked against the source.
+> *Every citation, checked against the source.*
 
-[![CI](https://github.com/Madhavan20906/verity/actions/workflows/ci.yml/badge.svg)](https://github.com/Madhavan20906/verity/actions)
+[![CI](https://github.com/Madhavan20906/Verity/actions/workflows/ci.yml/badge.svg)](https://github.com/Madhavan20906/Verity/actions)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://python.org)
+[![Next.js 15](https://img.shields.io/badge/Next.js-15-black)](https://nextjs.org)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-**Live demo:** _coming Dec 4_  
-**Demo video:** _coming Dec 6_
+**Live demo:** [verity-backend.onrender.com](https://verity-backend.onrender.com) · **Submission:** SLAY HACKS 2026 (Dec 7, 2025)
 
 ---
 
-Verity checks that each reference in an essay:
-1. **Exists** — looked up in Crossref, OpenAlex, Semantic Scholar
-2. **Is accurate** — title/authors/year/venue match what was written
-3. **Isn't retracted** — Crossref + Retraction Watch data
-4. **Supports the claim** — NLI + LLM judge with a verified verbatim quote from the source
+Verity checks every reference in an academic essay against the scholarly record:
+
+| Check | What it verifies |
+|-------|-----------------|
+| **Exists** | Looked up in Crossref, OpenAlex, Semantic Scholar |
+| **Accurate** | Title / authors / year / venue match what was written |
+| **Not retracted** | Crossref retraction links + Retraction Watch via OpenAlex |
+| **Supports the claim** | NLI (DeBERTa-v3) + Gemini Flash judge the sentence that cites the source, returning a verbatim quote as evidence |
 
 Every verdict has evidence. No verdict is automatic. Humans review.
 
+---
+
+## Architecture
+
+```
+Browser ──POST essay──▶ FastAPI ──background task──▶ Pipeline
+                              ◀──SSE events────────────
+Pipeline:
+  ingest → sections → parse_refs (LLM) → link_claims
+  → resolve [Crossref / OpenAlex / Semantic Scholar]
+  → retraction check
+  → evidence retrieval [Unpaywall → OA PDF / abstract]
+  → NLI scoring [DeBERTa-v3-base]
+  → support judgment [Gemini Flash]
+  → aggregate → SSE stream to browser
+```
+
+**Models (downloaded at Docker build time):**
+- `BAAI/bge-small-en-v1.5` — 100 MB sentence embeddings
+- `cross-encoder/nli-deberta-v3-base` — 700 MB NLI scoring
+
+**Storage:** SQLite via aiosqlite. Jobs expire after 24 h. API responses cached 7 days.
+
+---
+
 ## Verdict taxonomy
 
-| Source | Meaning |
-|---|---|
-| ✅ VERIFIED | Matched with high confidence; details consistent |
-| ⚠️ METADATA_MISMATCH | Real paper found, but year/author/title/venue differ |
-| ❌ NOT_FOUND | No match in all 3 indexes (journal/conf refs) |
-| 🚫 RETRACTED | Paper has a retraction notice |
-| ❓ UNVERIFIABLE_TYPE | Book/report/thesis — may not be indexed |
+### Source verdicts
+| Verdict | Meaning |
+|---------|---------|
+| `VERIFIED` | Source found; metadata matches (score ≥ 0.85) |
+| `METADATA_MISMATCH` | Source found but details differ (score 0.60–0.85) |
+| `NOT_FOUND` | No indexed match — likely fabricated (score < 0.60) |
+| `RETRACTED` | Paper has a retraction or expression-of-concern notice |
+| `UNVERIFIABLE_TYPE` | Book/thesis/report — not in scholarly indexes |
 
-| Support | Meaning |
-|---|---|
-| ✅ SUPPORTED | Source directly supports the claim (verified quote) |
-| ⚡ PARTIAL | Supports part; a key element differs |
-| ⛔ UNSUPPORTED | Source doesn't establish the claim |
-| 🔄 CONTRADICTED | Source says the opposite |
-| 🔒 NO_ACCESS | No abstract or open-access text available |
-| 👁️ NEEDS_REVIEW | Signals disagree; human review recommended |
+### Support verdicts
+| Verdict | Meaning |
+|---------|---------|
+| `SUPPORTED` | A passage directly entails the claim |
+| `PARTIAL` | Passage supports part; a key element (number, population, causality) differs |
+| `UNSUPPORTED` | Passages are related but don't establish the claim |
+| `CONTRADICTED` | A passage states the opposite |
+| `NO_ACCESS` | No text available to check |
+| `NEEDS_REVIEW` | NLI uncertain (< 0.6 confidence) — flag for human review |
+
+---
 
 ## Quickstart
 
+### Docker (recommended)
 ```bash
 cp .env.example .env
-# Edit .env: add GEMINI_API_KEY, CROSSREF_MAILTO, OPENALEX_MAILTO
-docker compose up
-# Frontend: cd frontend && npm install && npm run dev
+# Add GEMINI_API_KEY, CROSSREF_MAILTO, OPENALEX_MAILTO
+docker compose up --build
+```
+Backend → `http://localhost:8000`  
+Frontend → `http://localhost:3000`
+
+### Local dev
+```bash
+# Backend
+cd backend
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+cp ../.env.example ../.env   # fill in keys
+uvicorn app.main:app --reload
+
+# Frontend (new terminal)
+cd frontend
+npm install
+echo "NEXT_PUBLIC_API_URL=http://localhost:8000" > .env.local
+npm run dev
 ```
 
-Backend: `http://localhost:8000`  
-Frontend: `http://localhost:3000`
-
-## Running the benchmark
-
+### CLI (no frontend)
 ```bash
 cd backend
-pip install -e ".[dev]"
-python scripts/build_benchmark.py    # builds benchmark/citations.jsonl
-python scripts/run_eval.py           # outputs benchmark/results/latest.json
+python scripts/verity_check.py samples/sample1_homework.txt
 ```
+
+---
+
+## Environment variables
+
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `GEMINI_API_KEY` | **Yes** | Google AI Studio key |
+| `CROSSREF_MAILTO` | Recommended | Polite pool access |
+| `OPENALEX_MAILTO` | Recommended | Polite pool access |
+| `UNPAYWALL_EMAIL` | Recommended | OA PDF lookup |
+| `SEMANTIC_SCHOLAR_API_KEY` | No | 10 req/s without key; key removes throttle |
+| `DATABASE_URL` | No | Default: `sqlite+aiosqlite:///./data/verity.db` |
+| `NEXT_PUBLIC_API_URL` | Frontend | Backend URL |
+
+---
+
+## Sample essays
+
+| # | Topic | Expected |
+|---|-------|---------|
+| 1 | Homework & achievement | 2× VERIFIED journal articles; 2× UNVERIFIABLE books |
+| 2 | Metacognition in higher education | 4–5× VERIFIED; real DOIs throughout |
+| 3 | Climate change mitigation | 2× real refs; 2× fabricated → NOT\_FOUND |
+
+---
 
 ## Tests
 
 ```bash
-cd backend && pytest tests/unit -v
+cd backend
+pytest tests/unit/ -v                           # 42 unit tests, no network
+VERITY_INTEGRATION=1 pytest tests/integration/  # end-to-end, needs API keys
 ```
+
+---
+
+## Benchmark
+
+```bash
+cd backend
+python scripts/build_benchmark.py   # builds benchmark/dataset.json
+python scripts/run_benchmark.py     # outputs benchmark/results/latest.json
+```
+Results are displayed at `/eval`.
+
+---
+
+## Deployment (Render)
+
+Push to GitHub → connect at [render.com](https://render.com) → set env vars in dashboard.  
+`render.yaml` configures both services. Backend gets a 1 GB persistent disk for SQLite.
+
+---
 
 ## Project structure
 
 ```
 verity/
-├── backend/          FastAPI + pipeline
-├── frontend/         Next.js 15 + Tailwind
-├── benchmark/        citations.jsonl + results
-├── samples/          3 sample essays + expected verdicts
-├── .github/workflows CI + keepalive
-└── DECISIONS.md      Architecture decisions log
+├── backend/
+│   ├── app/
+│   │   ├── api/          FastAPI routes + SSE + middleware
+│   │   ├── llm/          Gemini client + prompts
+│   │   ├── models/       Pydantic schemas + verdict enums
+│   │   ├── pipeline/     ingest → resolve → evidence → NLI → support
+│   │   ├── store/        SQLite (aiosqlite) + cache + TTL cleanup
+│   │   └── util/         text normalization + DOI extraction
+│   ├── scripts/          CLI tools + benchmark runner
+│   ├── samples/          3 built-in essays
+│   └── tests/            42 unit + 3 integration tests
+├── frontend/
+│   ├── app/              Next.js App Router pages
+│   ├── components/       CitationCard, VerdictBadge, SummaryBar
+│   └── lib/              API client, SSE subscription, verdict utils
+├── .github/workflows/    CI (ruff+mypy+pytest+eslint+build) + keepalive
+├── render.yaml           One-click Render deploy
+├── docker-compose.yml    Local dev
+├── DECISIONS.md          Architecture decision log
+└── THIRD_PARTY.md        Licenses
 ```
 
-## Tech stack
-
-Backend: Python 3.11, FastAPI, DeBERTa-v3 NLI, bge-small embeddings, Gemini Flash, Crossref/OpenAlex/Semantic Scholar, Unpaywall.  
-Frontend: Next.js 15, TypeScript, Tailwind CSS, Fraunces + Inter typography.
+---
 
 ## Responsible AI
 
-Verity is a **verification tool, not a detection tool**. It never claims text was AI-written. See [/about](/about) and the [limitations](THIRD_PARTY.md).
+- **Verification, not accusation.** A flagged citation may be an honest mistake or a database gap.
+- **Evidence or abstain.** Every support verdict includes a verbatim quote. No quote → `NO_ACCESS`.
+- **Human review.** Results are for teachers and students to review; nothing is automated.
+- **No AI-text detection.** Excluded by design — biased against non-native writers.
+- **No PII stored.** Essays are processed, stored for ≤ 24 h, and never used for training.
+
+See [/about](/about) for full principles and limitations.
+
+---
 
 ## Author
 
-Madhavan P — 3rd-year CSE, Chennai Institute of Technology  
-Built for SLAY HACKS 2026 (Nov 7 – Dec 7, 2026)
+**Madhavan P** · 3rd-year CSE · Chennai Institute of Technology  
+Built for **SLAY HACKS 2026** · Deadline Dec 7, 2025
