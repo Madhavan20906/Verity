@@ -98,7 +98,8 @@ async def lookup_doi(doi: str) -> tuple[SourceMatch | None, bool, str | None]:
         return None, False, None
 
     w = results[0]
-    return _parse_work(w), bool(w.get("is_retracted")), _get_oa_pdf(w)
+    # Return abstract text instead of is_retracted; retraction checked separately
+    return _parse_work(w), _get_abstract(w), _get_oa_pdf(w)
 
 
 async def search(ref: ParsedReference, per_page: int = 5) -> list[SourceMatch]:
@@ -130,15 +131,5 @@ async def search(ref: ParsedReference, per_page: int = 5) -> list[SourceMatch]:
 
 
 async def get_abstract_for_doi(doi: str) -> str:
-    match, _, _ = await lookup_doi(doi)
-    if match is None:
-        return ""
-    # Re-fetch with abstract field included
-    settings = get_settings()
-    params = {"filter": f"doi:{doi}", "select": _FIELDS, "mailto": settings.openalex_mailto}
-    cached = await cache_get(_HOST, "/works", params)
-    if cached:
-        results = cached.get("results", [])
-        if results:
-            return _get_abstract(results[0])
-    return ""
+    _, abstract, _ = await lookup_doi(doi)
+    return abstract or ""

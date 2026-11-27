@@ -1,0 +1,181 @@
+"""
+Support judgment: evidence + NLI + Gemini judge → SupportResult (§7.8).
+"""
+from __future__ import annotations
+import asyncio
+from ..models.schemas import ClaimSpan, SourceMatch, SupportResult, Evidence
+from ..models.verdicts import SupportVerdict, Confidence, EvidenceBasis
+import structlog
+
+log = structlog.get_logger()
+
+# NLI thresholds
+_ENTAIL_HIGH = 0.65
+_ENTAIL_MED = 0.40
+_CONTRA_HIGH = 0.55
+_CONTRA_MED = 0.35
+_NLI_TRUST = 0.60  # above this, skip LLM
+
+
+def _nli_to_verdict(nli: dict[str, float]) -> tuple[SupportVerdict, Confidence]:
+    e = nli.get("entailment", 0)
+    c = nli.get("contradiction", 0)
+    if c >= _CONTRA_HIGH:
+        return SupportVerdict.CONTRADICTED, Confidence.HIGH if c > 0.75 else Confidence.MEDIUM
+    if c >= _CONTRA_MED:
+        return SupportVerdict.CONTRADICTED, Confidence.LOW
+    if e >= _ENTAIL_HIGH:
+        return SupportVerdict.SUPPORTED, Confidence.HIGH if e > 0.80 else Confidence.MEDIUM
+    if e >= _ENTAIL_MED:
+        return SupportVerdict.PARTIAL, Confidence.MEDIUM
+    return SupportVerdict.UNSUPPORTED, Confidence.LOW
+
+
+def _pick_best_chunk(
+    chunks: list[tuple[str, float]],
+    nli_scores: list[dict[str, float]],
+) -> tuple[int, SupportVerdict, Confidence]:
+    """Return (best_idx, verdict, confidence) based on best NLI signal."""
+    best_idx = 0
+    best_verdict = SupportVerdict.UNSUPPORTED
+    best_conf = Confidence.LOW
+    best_signal = 0.0
+
+    for i, (nli, (_, sim)) in enumerate(zip(nli_scores, chunks)):
+        e = nli.get("entailment", 0)
+        c = nli.get("contradiction", 0)
+        signal = max(e, c) * (0.7 + 0.3 * sim)  # weight by semantic similarity
+        if signal > best_signal:
+            best_signal = signal
+            best_idx = i
+            verdict, conf = _nli_to_verdict(nli)
+            best_verdict = verdict
+            best_conf = conf
+
+    return best_idx, best_verdict, best_conf
+
+
+async def _llm_judge(claim: str, title: str, year: int | None, chunks: list[tuple[str, float]]) -> dict:
+    from ..llm.client import generate_json
+    from ..llm.prompts import SUPPORT_JUDGE_SYSTEM, SUPPORT_JUDGE_USER
+    import json
+
+    passages = "\n".join([f"[{i}] {text}" for i, (text, _) in enumerate(chunks)])
+    yr = str(year) if year else "n.d."
+    try:
+        result = await generate_json(
+            SUPPORT_JUDGE_SYSTEM,
+            SUPPORT_JUDGE_USER.format(claim=claim, title=title, year=yr, passages=passages),
+        )
+        return result if isinstance(result, dict) else {}
+    except Exception as e:
+        log.warning("support.llm_error", error=str(e))
+        return {}
+
+
+_VERDICT_STR_MAP = {
+    "SUPPORTED": SupportVerdict.SUPPORTED,
+    "PARTIAL": SupportVerdict.PARTIAL,
+    "UNSUPPORTED": SupportVerdict.UNSUPPORTED,
+    "CONTRADICTED": SupportVerdict.CONTRADICTED,
+}
+
+
+async def judge_support(
+    claim: ClaimSpan,
+    match: SourceMatch | None,
+    abstract: str | None = None,
+    oa_pdf_url: str | None = None,
+) -> SupportResult:
+    """
+    Full support pipeline for one (claim, source) pair.
+    """
+    if not match:
+        return SupportResult(
+            claim_id=claim.claim_id,
+            verdict=SupportVerdict.NO_ACCESS,
+            confidence=Confidence.LOW,
+            evidence=None,
+            explanation="Source not found — cannot verify claim support.",
+        )
+
+    from .evidence import retrieve_evidence
+    from .nli import score_pairs_async
+
+    doi = match.doi
+    # Retrieve top-k evidence chunks
+    chunks, basis = await retrieve_evidence(
+        claim=claim.text,
+        doi=doi,
+        abstract=abstract,
+        oa_pdf_url=oa_pdf_url,
+    )
+
+    if not chunks:
+        return SupportResult(
+            claim_id=claim.claim_id,
+            verdict=SupportVerdict.NO_ACCESS,
+            confidence=Confidence.LOW,
+            evidence=None,
+            explanation="No accessible text found for this source.",
+        )
+
+    # NLI scoring of top chunks
+    pairs = [(text, claim.text) for text, _ in chunks]
+    nli_scores = await score_pairs_async(pairs)
+
+    best_idx, verdict, confidence = _pick_best_chunk(chunks, nli_scores)
+    best_text, best_sim = chunks[best_idx]
+    best_nli = nli_scores[best_idx]
+
+    # If NLI confidence is low, use Gemini to arbitrate
+    nli_max = max(best_nli.get("entailment", 0), best_nli.get("contradiction", 0))
+    use_llm = nli_max < _NLI_TRUST and bool(match)
+
+    explanation = ""
+    if use_llm:
+        from ..config import get_settings
+        if get_settings().gemini_api_key:
+            llm_result = await _llm_judge(
+                claim=claim.text,
+                title=match.title,
+                year=match.year,
+                chunks=chunks[:5],
+            )
+            if llm_result:
+                llm_v = _VERDICT_STR_MAP.get(llm_result.get("verdict", ""), verdict)
+                # LLM overrides NLI when NLI is uncertain
+                if nli_max < _NLI_TRUST:
+                    verdict = llm_v
+                    confidence = Confidence.MEDIUM
+                # Use LLM quote if provided
+                llm_quote = llm_result.get("quote", "")
+                if llm_quote and len(llm_quote) > 15:
+                    best_text = llm_quote
+                    best_idx = llm_result.get("chunk_index", best_idx)
+                explanation = llm_result.get("explanation", "")
+
+    if not explanation:
+        v_desc = {
+            SupportVerdict.SUPPORTED: "A passage directly supports this claim.",
+            SupportVerdict.PARTIAL: "A passage partially supports this claim, but key details differ.",
+            SupportVerdict.UNSUPPORTED: "No passage found that establishes this claim.",
+            SupportVerdict.CONTRADICTED: "A passage contradicts this claim.",
+        }
+        explanation = v_desc.get(verdict, "")
+
+    evidence = Evidence(
+        quote=best_text[:300],
+        location=f"Chunk {best_idx} ({basis.value})",
+        basis=basis,
+        nli=best_nli,
+        quote_verified=best_sim > 0.5,
+    )
+
+    return SupportResult(
+        claim_id=claim.claim_id,
+        verdict=verdict,
+        confidence=confidence,
+        evidence=evidence,
+        explanation=explanation,
+    )

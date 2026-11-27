@@ -1,65 +1,111 @@
 "use client";
 import { use, useEffect, useState } from "react";
-import { getJob } from "@/lib/api";
-import { jobEventsUrl } from "@/lib/api";
+import { getJob, jobEventsUrl } from "@/lib/api";
 import { subscribeToJob } from "@/lib/sse";
-import type { Job, SSEEvent } from "@/lib/types";
+import type { Job, CitationResult } from "@/lib/types";
+import { CitationCard } from "@/components/CitationCard";
+import { SummaryBar } from "@/components/SummaryBar";
+
+const STAGE_LABELS: Record<string, string> = {
+  "job.started":       "Starting pipeline…",
+  "ingest.done":       "Essay ingested — parsing references…",
+  "refs.parsed":       "References parsed — linking claims…",
+  "claims.linked":     "Claims linked — resolving sources…",
+  "citation.resolved": "Checking sources…",
+  "citation.done":     "Checking sources…",
+  "job.completed":     "Done!",
+  "job.error":         "An error occurred.",
+};
 
 export default function CheckPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const [job, setJob] = useState<Job | null>(null);
-  const [progress, setProgress] = useState("");
+  const [stage, setStage] = useState("Starting…");
+  const [resolved, setResolved] = useState(0);
+  const [total, setTotal] = useState(0);
   const [done, setDone] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
 
   useEffect(() => {
-    getJob(id).then(setJob);
+    getJob(id).then((j: Job) => {
+      setJob(j);
+      if (j.status === "completed" || j.status === "error") setDone(true);
+    }).catch(() => setErr("Job not found."));
+
     const unsub = subscribeToJob(
       jobEventsUrl(id),
-      (e: SSEEvent) => {
-        if (e.type === "citation.done") {
-          setProgress(`Checking citations…`);
-        }
-        if (e.type === "job.completed") {
-          getJob(id).then(setJob);
-          setDone(true);
+      (e) => {
+        const label = STAGE_LABELS[e.type];
+        if (label) setStage(label);
+        if (e.type === "refs.parsed") setTotal((e.data as { count: number }).count ?? 0);
+        if (e.type === "citation.resolved") setResolved(r => r + 1);
+        if (e.type === "job.error") setErr((e.data as { message: string }).message);
+        if (e.type === "job.completed" || e.type === "job.error") {
+          getJob(id).then((j: Job) => { setJob(j); setDone(true); });
         }
       },
       () => setDone(true),
-      () => {}
+      () => {},
     );
     return unsub;
   }, [id]);
 
-  if (!job) return <div className="p-10 text-ink-muted">Loading…</div>;
+  const pct = total > 0 ? Math.min(100, Math.round((resolved / total) * 100)) : null;
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10">
-      <nav className="mb-6">
-        <a href="/" className="text-sm text-ink-muted hover:text-ink">← New check</a>
+    <main className="mx-auto max-w-6xl px-4 py-8">
+      <nav className="mb-6 flex items-center justify-between">
+        <a href="/" className="text-sm text-ink-muted hover:text-ink transition-colors">← New check</a>
+        {job && (
+          <span className="text-xs text-ink-muted">
+            {job.words > 0 && `${job.words.toLocaleString()} words · `}
+            {job.results.length} references
+          </span>
+        )}
       </nav>
+
+      {/* Progress banner */}
       {!done && (
-        <div className="mb-6 rounded-xl bg-blue-50 px-4 py-3 text-sm text-blue-700">
-          {progress || "Starting…"}
+        <div className="mb-6 rounded-xl bg-blue-50 border border-blue-100 px-4 py-3">
+          <div className="flex items-center justify-between text-sm text-blue-800 mb-2">
+            <span>{stage}</span>
+            {pct != null && <span className="font-mono text-xs">{resolved}/{total}</span>}
+          </div>
+          <div className="h-1.5 w-full rounded-full bg-blue-200 overflow-hidden">
+            <div
+              className="h-full bg-blue-600 rounded-full transition-all duration-300"
+              style={{ width: pct != null ? `${pct}%` : "30%" }}
+            />
+          </div>
         </div>
       )}
-      <div className="grid lg:grid-cols-5 gap-6">
-        <div className="lg:col-span-3 rounded-2xl border border-ink/10 bg-white p-6">
-          <h2 className="font-display text-lg font-semibold mb-4">Essay</h2>
-          <p className="text-sm text-ink-muted">Essay view coming in Phase 4.</p>
+
+      {err && (
+        <div className="mb-6 rounded-xl bg-red-50 border border-red-100 px-4 py-3 text-sm text-red-700">
+          {err}
         </div>
-        <div className="lg:col-span-2 space-y-4">
-          <h2 className="font-display text-lg font-semibold">Citations ({job.results.length})</h2>
-          {job.results.map((r) => (
-            <div key={r.ref.ref_id} className="rounded-xl border border-ink/10 bg-white p-4">
-              <div className="text-xs font-mono text-ink-muted">{r.ref.ref_id}</div>
-              <div className="mt-1 text-sm font-medium line-clamp-2">{r.ref.title ?? r.ref.raw}</div>
-              <div className="mt-2 text-xs font-semibold" style={{ color: r.source_verdict === "VERIFIED" ? "#16a34a" : "#dc2626" }}>
-                {r.source_verdict}
-              </div>
-            </div>
+      )}
+
+      {/* Summary */}
+      {job && done && job.summary.total > 0 && (
+        <SummaryBar summary={job.summary} />
+      )}
+
+      {/* Citation list */}
+      {job && job.results.length > 0 && (
+        <div className="space-y-3">
+          {job.results.map((r: CitationResult, i: number) => (
+            <CitationCard key={r.ref.ref_id} result={r} index={i} />
           ))}
         </div>
-      </div>
+      )}
+
+      {/* Empty state */}
+      {done && job && job.results.length === 0 && !err && (
+        <div className="rounded-xl border border-ink/10 bg-white p-10 text-center text-ink-muted">
+          <p className="text-sm">No references found. Make sure your essay includes a reference list.</p>
+        </div>
+      )}
     </main>
   );
 }

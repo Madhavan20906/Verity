@@ -13,39 +13,47 @@ import structlog
 log = structlog.get_logger()
 
 
-async def resolve(ref: ParsedReference) -> tuple[SourceMatch | None, SourceVerdict, str | None]:
+async def resolve(ref: ParsedReference) -> tuple[SourceMatch | None, SourceVerdict, str | None, str | None, str | None]:
     """
-    Returns (match, source_verdict, note).
-    note is a human-readable string for METADATA_MISMATCH cases.
+    Returns (match, source_verdict, note, abstract, oa_pdf_url).
+    abstract and oa_pdf_url are used by Phase 3 support judgment.
     """
     doi = ref.doi
 
     # 1. DOI fast path
     if doi:
-        doi_match = await _doi_lookup_all(doi)
+        doi_match, abstract, oa_pdf_url = await _doi_lookup_all(doi)
         if doi_match is not None:
             match, verdict, note = apply_doi_verdict(ref, doi_match)
             if verdict in (SourceVerdict.VERIFIED, SourceVerdict.METADATA_MISMATCH):
-                return match, verdict, note
+                return match, verdict, note, abstract, oa_pdf_url
         else:
             log.info("resolve.doi_not_found", doi=doi)
 
     # 2. Title search across all indexes concurrently
     candidates = await _title_search_all(ref)
-    return pick_best(ref, candidates)
+    match, verdict, note = pick_best(ref, candidates)
+    # Try to get abstract from OpenAlex if we have a DOI from match
+    abstract, oa_url = None, None
+    if match and match.doi:
+        _, abstract_txt, oa_url = await openalex.lookup_doi(match.doi)
+        abstract = abstract_txt
+    return match, verdict, note, abstract, oa_url
 
 
-async def _doi_lookup_all(doi: str) -> SourceMatch | None:
-    """Try Crossref first (fastest + authoritative), then others."""
-    result = await crossref.lookup_doi(doi)
-    if result:
-        return result
-    # Crossref didn't find it — try OpenAlex and S2 by DOI
-    oa_match, _, _ = await openalex.lookup_doi(doi)
+async def _doi_lookup_all(doi: str) -> tuple[SourceMatch | None, str | None, str | None]:
+    """Try Crossref first, then OpenAlex (for abstract + OA URL), then S2.
+    Returns (match, abstract, oa_pdf_url)."""
+    # OpenAlex gives us abstract + OA PDF URL — always call it for DOI lookups
+    oa_match, oa_abstract, oa_pdf_url = await openalex.lookup_doi(doi)
+
+    cr_match = await crossref.lookup_doi(doi)
+    if cr_match:
+        return cr_match, oa_abstract, oa_pdf_url
     if oa_match:
-        return oa_match
+        return oa_match, oa_abstract, oa_pdf_url
     s2_result = await semantic_scholar.lookup_doi(doi)
-    return s2_result
+    return s2_result, oa_abstract, oa_pdf_url
 
 
 async def _title_search_all(ref: ParsedReference) -> list[SourceMatch]:

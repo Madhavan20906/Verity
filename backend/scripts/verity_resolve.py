@@ -78,7 +78,7 @@ async def _resolve(raw: str) -> None:
     if ref.doi:
         print(f"   DOI detected: {ref.doi}")
 
-    match, verdict, note = await resolve(ref)
+    match, verdict, note, _abstract, _oa_url = await resolve(ref)
     retraction = await check_retraction(ref, match) if match else None
 
     _print_result(match, verdict, note, retraction)

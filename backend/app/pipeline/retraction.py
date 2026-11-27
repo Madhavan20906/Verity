@@ -30,11 +30,20 @@ async def check_retraction(ref: ParsedReference, match: SourceMatch | None) -> d
     except Exception as e:
         log.warning("retraction.crossref_error", doi=doi, error=str(e))
 
-    # Fallback: OpenAlex is_retracted flag
+    # Fallback: check OpenAlex via raw API (is_retracted field)
     try:
-        _, is_retracted, _ = await openalex.lookup_doi(doi)
-        if is_retracted:
-            return {"type": "retraction", "notice_doi": None, "date": None, "source": "openalex", "url": None}
+        import httpx
+        from ..config import get_settings
+        settings = get_settings()
+        async with httpx.AsyncClient(timeout=settings.http_timeout_seconds) as client:
+            r = await client.get(
+                f"https://api.openalex.org/works",
+                params={"filter": f"doi:{doi}", "select": "is_retracted", "mailto": settings.openalex_mailto},
+            )
+            if r.status_code == 200:
+                results = r.json().get("results", [])
+                if results and results[0].get("is_retracted"):
+                    return {"type": "retraction", "notice_doi": None, "date": None, "source": "openalex", "url": None}
     except Exception as e:
         log.warning("retraction.openalex_error", doi=doi, error=str(e))
 

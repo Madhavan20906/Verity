@@ -18,6 +18,7 @@ from .parse_refs import parse_references
 from .link_claims import link_claims
 from .resolve.resolve import resolve
 from .retraction import check_retraction
+from .support import judge_support
 from .aggregate import build_summary, sort_by_severity
 from ..store.db import upsert_job, get_job, append_event
 import structlog
@@ -97,8 +98,10 @@ async def run_pipeline(
             async with sem:
                 ref_claims = [c for c in claims if ref.ref_id in c.ref_ids]
 
+                abstract: str | None = None
+                oa_pdf_url: str | None = None
                 try:
-                    match, source_verdict, note = await resolve(ref)
+                    match, source_verdict, note, abstract, oa_pdf_url = await resolve(ref)
                 except Exception as e:
                     log.error("orchestrator.resolve_error", ref_id=ref.ref_id, error=str(e))
                     match, source_verdict = None, SourceVerdict.UNVERIFIABLE_TYPE
@@ -116,10 +119,19 @@ async def run_pipeline(
                     if retraction:
                         source_verdict = SourceVerdict.RETRACTED
 
-                # Support verdicts — Phase 3 will fill these; stub with NO_ACCESS
+                # Support verdicts: retrieve evidence + NLI + Gemini judge
                 support = []
-                for claim in ref_claims:
-                    support.append(_stub_support(claim.claim_id))
+                if ref_claims and match and source_verdict in (
+                    SourceVerdict.VERIFIED, SourceVerdict.METADATA_MISMATCH
+                ):
+                    support_coros = [
+                        judge_support(claim, match, abstract=abstract, oa_pdf_url=oa_pdf_url)
+                        for claim in ref_claims
+                    ]
+                    support = list(await asyncio.gather(*support_coros, return_exceptions=False))
+                else:
+                    for claim in ref_claims:
+                        support.append(_stub_support(claim.claim_id))
 
                 await emit_event("citation.done", {"ref_id": ref.ref_id})
 
@@ -161,12 +173,12 @@ async def run_pipeline(
 
 
 def _stub_support(claim_id: str):
-    """Phase 2 stub — support judgment runs in Phase 3."""
+    """Fallback for unresolved or non-journal sources."""
     from ..models.schemas import SupportResult
     return SupportResult(
         claim_id=claim_id,
         verdict=SupportVerdict.NO_ACCESS,
         confidence=Confidence.LOW,
         evidence=None,
-        explanation="Support check not yet run (Phase 3).",
+        explanation="Cannot retrieve source text for this reference type.",
     )
