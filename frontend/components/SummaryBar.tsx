@@ -3,37 +3,41 @@ import type { JobSummary } from "@/lib/types";
 interface Props { summary: JobSummary }
 
 const TILES = [
-  { key: "verified",         label: "Verified",         color: "#16a34a" },
-  { key: "not_found",        label: "Not found",         color: "#dc2626" },
-  { key: "retracted",        label: "Retracted",         color: "#7f1d1d" },
-  { key: "metadata_mismatch",label: "Details off",       color: "#d97706" },
-  { key: "contradicted",     label: "Contradicted",      color: "#c026d3" },
-  { key: "unsupported",      label: "Unsupported",       color: "#ea580c" },
-  { key: "partial",          label: "Partial",           color: "#f59e0b" },
-  { key: "supported",        label: "Supported",         color: "#16a34a" },
-  { key: "no_access",        label: "No access",         color: "#6b7280" },
-  { key: "unverifiable",     label: "Unverifiable",      color: "#6b7280" },
+  { key: "verified",          label: "Verified",     dot: "bg-verified",     text: "text-verified" },
+  { key: "not_found",         label: "Not found",    dot: "bg-not-found",    text: "text-not-found" },
+  { key: "retracted",         label: "Retracted",    dot: "bg-retracted",    text: "text-retracted" },
+  { key: "metadata_mismatch", label: "Partial",      dot: "bg-partial",      text: "text-partial" },
+  { key: "contradicted",      label: "Contradicted", dot: "bg-contradicted", text: "text-contradicted" },
+  { key: "unsupported",       label: "Unsupported",  dot: "bg-retracted",    text: "text-retracted" },
+  { key: "partial",           label: "Partial supp", dot: "bg-partial",      text: "text-partial" },
+  { key: "no_access",         label: "No access",    dot: "bg-not-found",    text: "text-not-found" },
+  { key: "unverifiable",      label: "Unverifiable", dot: "bg-mismatch",     text: "text-mismatch" },
 ] as const;
 
 export function SummaryBar({ summary }: Props) {
-  const tiles = TILES.filter(t => (summary as Record<string, number>)[t.key] > 0);
+  const s = summary as unknown as Record<string, number>;
+  const tiles = TILES.filter(t => (s[t.key] ?? 0) > 0);
   if (!tiles.length) return null;
   return (
-    <div className="flex flex-wrap gap-2 mb-6">
-      <div className="w-full flex items-center gap-2 text-xs text-ink-muted mb-1">
-        <span className="font-semibold text-ink">{summary.total}</span> references checked
+    <div className="rounded-2xl bg-surface border border-border p-5 mb-6">
+      <div className="flex items-baseline gap-2 mb-4">
+        <span className="text-3xl font-extrabold text-text-primary">{summary.total}</span>
+        <span className="text-sm text-text-secondary">references checked</span>
       </div>
-      {tiles.map(({ key, label, color }) => (
-        <div
-          key={key}
-          className="flex items-center gap-1.5 rounded-lg border border-ink/10 bg-white px-3 py-1.5 text-xs"
-        >
-          <span className="font-bold text-base leading-none" style={{ color }}>
-            {(summary as Record<string, number>)[key]}
-          </span>
-          <span className="text-ink-muted">{label}</span>
-        </div>
-      ))}
+      <div className="flex flex-wrap gap-2">
+        {tiles.map(({ key, label, dot, text }) => (
+          <div
+            key={key}
+            className="flex items-center gap-2 rounded-xl bg-surface-hi border border-border px-3 py-2"
+          >
+            <span className={`w-2 h-2 rounded-full ${dot}`} />
+            <span className={`text-lg font-bold leading-none ${text}`}>
+              {s[key]}
+            </span>
+            <span className="text-xs text-text-secondary">{label}</span>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
