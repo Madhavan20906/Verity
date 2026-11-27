@@ -32,5 +32,13 @@ Railway is the fallback. Models baked into the Docker image (no cold-start downl
 **D7: NLI label ordering**
 Read `id2label` from model config at startup. Never hardcode label indices.
 
+**D9: METADATA_MISMATCH vs NOT_FOUND for fabricated refs**
+When a fabricated reference shares a topic with a real paper (score 0.60–0.85),
+the system correctly returns METADATA_MISMATCH with "Did you mean…?". This is the
+right behavior — it shows there's a real paper but the details don't match.
+Completely fictional titles with no close match (score < 0.60) return NOT_FOUND.
+Benchmark fabricated class must use titles that have no real match (score < 0.60),
+not just metadata-corrupted real papers.
+
 **D8: No single integrity score**
 Counts and evidence only, per §7.9. No "similarity score" for students.

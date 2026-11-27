@@ -41,13 +41,9 @@ async def _doi_lookup_all(doi: str) -> SourceMatch | None:
     if result:
         return result
     # Crossref didn't find it — try OpenAlex and S2 by DOI
-    oa_result, _, _ = await asyncio.gather(
-        openalex.lookup_doi(doi),
-        asyncio.sleep(0),  # padding
-        return_exceptions=False,
-    )
-    if oa_result:
-        return oa_result
+    oa_match, _, _ = await openalex.lookup_doi(doi)
+    if oa_match:
+        return oa_match
     s2_result = await semantic_scholar.lookup_doi(doi)
     return s2_result
 
