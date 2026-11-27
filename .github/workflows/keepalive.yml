@@ -1,0 +1,17 @@
+name: Keep-alive ping
+
+on:
+  schedule:
+    # Every 12 minutes, Dec 5–20 (runs against the backend deploy)
+    - cron: "*/12 * 5-20 12 *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping health endpoint
+        run: |
+          curl -f "${{ secrets.BACKEND_URL }}/api/health" \
+            -H "User-Agent: verity-keepalive/1.0" \
+            --max-time 15 || echo "Ping failed but continuing"

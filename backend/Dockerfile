@@ -1,0 +1,32 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# System deps for PyMuPDF and torch CPU
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libmupdf-dev curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Python deps first (layer cache)
+COPY pyproject.toml .
+RUN pip install --no-cache-dir -e ".[dev]"
+
+# Download models at build time so startup is instant
+RUN python -c "\
+from sentence_transformers import SentenceTransformer; \
+SentenceTransformer('BAAI/bge-small-en-v1.5'); \
+from transformers import AutoTokenizer, AutoModelForSequenceClassification; \
+AutoTokenizer.from_pretrained('cross-encoder/nli-deberta-v3-base'); \
+AutoModelForSequenceClassification.from_pretrained('cross-encoder/nli-deberta-v3-base'); \
+print('Models downloaded.')"
+
+COPY app/ ./app/
+
+RUN mkdir -p /app/data
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+    CMD curl -f http://localhost:8000/api/health || exit 1
+
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]

@@ -1,0 +1,115 @@
+export type SourceVerdict =
+  | "VERIFIED"
+  | "METADATA_MISMATCH"
+  | "NOT_FOUND"
+  | "RETRACTED"
+  | "UNVERIFIABLE_TYPE";
+
+export type SupportVerdict =
+  | "SUPPORTED"
+  | "PARTIAL"
+  | "UNSUPPORTED"
+  | "CONTRADICTED"
+  | "NO_ACCESS"
+  | "NEEDS_REVIEW";
+
+export type Confidence = "high" | "medium" | "low";
+export type EvidenceBasis = "full_text" | "abstract_only" | "metadata_only";
+
+export interface ParsedReference {
+  ref_id: string;
+  raw: string;
+  marker: string | null;
+  title: string | null;
+  authors: string[];
+  year: number | null;
+  venue: string | null;
+  doi: string | null;
+  url: string | null;
+  ref_type: string;
+  parse_confidence: number;
+}
+
+export interface ClaimSpan {
+  claim_id: string;
+  text: string;
+  start: number;
+  end: number;
+  ref_ids: string[];
+}
+
+export interface SourceMatch {
+  source: "crossref" | "openalex" | "semantic_scholar";
+  id: string;
+  doi: string | null;
+  title: string;
+  authors: string[];
+  year: number | null;
+  venue: string | null;
+  url: string;
+  score: number;
+  field_diffs: Record<string, [string | null, string | null]>;
+}
+
+export interface Evidence {
+  quote: string;
+  location: string;
+  basis: EvidenceBasis;
+  nli: Record<string, number> | null;
+  quote_verified: boolean;
+}
+
+export interface SupportResult {
+  claim_id: string;
+  verdict: SupportVerdict;
+  confidence: Confidence;
+  evidence: Evidence | null;
+  explanation: string;
+}
+
+export interface CitationResult {
+  ref: ParsedReference;
+  claims: ClaimSpan[];
+  match: SourceMatch | null;
+  source_verdict: SourceVerdict;
+  retraction: Record<string, unknown> | null;
+  support: SupportResult[];
+  reviewed: { decision: "agree" | "override"; note: string | null; reviewed_at: string } | null;
+}
+
+export interface JobSummary {
+  total: number;
+  verified: number;
+  metadata_mismatch: number;
+  not_found: number;
+  retracted: number;
+  unverifiable: number;
+  supported: number;
+  partial: number;
+  unsupported: number;
+  contradicted: number;
+  no_access: number;
+  needs_review: number;
+  uncited: number;
+}
+
+export interface Job {
+  job_id: string;
+  mode: "teacher" | "student";
+  status: "queued" | "running" | "completed" | "error";
+  created_at: string;
+  expires_at: string;
+  words: number;
+  pages: number;
+  summary: JobSummary;
+  results: CitationResult[];
+  cached: boolean;
+  degraded_sources: string[];
+  error: string | null;
+}
+
+export interface SSEEvent {
+  id: number;
+  type: string;
+  data: Record<string, unknown>;
+}
