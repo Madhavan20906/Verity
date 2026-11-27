@@ -1,0 +1,181 @@
+"""Crossref API client (polite pool)."""
+from __future__ import annotations
+import asyncio
+import httpx
+from tenacity import retry, stop_after_attempt, wait_exponential, retry_if_exception_type
+from ...models.schemas import ParsedReference, SourceMatch
+from ...config import get_settings
+from ...store.cache import cache_get, cache_set
+from ...util.text import strip_jats
+import structlog
+
+log = structlog.get_logger()
+
+_HOST = "api.crossref.org"
+_BASE = f"https://{_HOST}"
+_SEM = asyncio.Semaphore(5)
+
+
+def _make_headers(mailto: str) -> dict:
+    return {
+        "User-Agent": f"Verity/0.1 (citation-checker; mailto:{mailto})",
+        "Accept": "application/json",
+    }
+
+
+def _parse_work(work: dict, source: str = "crossref") -> SourceMatch:
+    authors = [
+        f"{a.get('family', '')}, {a.get('given', '')[:1]}.".strip(", .")
+        for a in work.get("author", [])
+        if a.get("family")
+    ]
+    year = None
+    pub = work.get("published") or work.get("published-print") or work.get("issued")
+    if pub and pub.get("date-parts"):
+        try:
+            year = int(pub["date-parts"][0][0])
+        except (IndexError, TypeError, ValueError):
+            pass
+
+    titles = work.get("title", [])
+    title = titles[0] if titles else ""
+
+    venues = work.get("container-title", [])
+    venue = venues[0] if venues else work.get("publisher", "")
+
+    doi = work.get("DOI", "")
+    abstract = strip_jats(work.get("abstract", "") or "")
+
+    return SourceMatch(
+        source=source,
+        id=doi or work.get("URL", ""),
+        doi=doi or None,
+        title=title,
+        authors=authors,
+        year=year,
+        venue=venue,
+        url=f"https://doi.org/{doi}" if doi else work.get("URL", ""),
+        score=0.0,
+        field_diffs={},
+    )
+
+
+@retry(
+    stop=stop_after_attempt(3),
+    wait=wait_exponential(multiplier=1, min=1, max=8),
+    retry=retry_if_exception_type((httpx.TimeoutException, httpx.NetworkError)),
+    reraise=True,
+)
+async def _get(client: httpx.AsyncClient, url: str, params: dict) -> dict | None:
+    async with _SEM:
+        resp = await client.get(url, params=params)
+    if resp.status_code == 429:
+        await asyncio.sleep(2)
+        return None
+    if resp.status_code == 404:
+        return None
+    resp.raise_for_status()
+    return resp.json()
+
+
+async def lookup_doi(doi: str) -> SourceMatch | None:
+    settings = get_settings()
+    cached = await cache_get(_HOST, f"/works/{doi}", {})
+    if cached is not None:
+        if "message" in cached:
+            return _parse_work(cached["message"])
+        return None
+
+    async with httpx.AsyncClient(
+        timeout=settings.http_timeout_seconds,
+        headers=_make_headers(settings.crossref_mailto),
+    ) as client:
+        try:
+            data = await _get(client, f"{_BASE}/works/{doi}", {})
+        except Exception as e:
+            log.warning("crossref.doi_lookup.error", doi=doi, error=str(e))
+            return None
+
+    if data:
+        await cache_set(_HOST, f"/works/{doi}", {}, data, settings.cache_ttl_days)
+        return _parse_work(data["message"])
+
+    await cache_set(_HOST, f"/works/{doi}", {}, {}, settings.cache_ttl_days)  # cache miss
+    return None
+
+
+async def search(ref: ParsedReference, rows: int = 5) -> list[SourceMatch]:
+    settings = get_settings()
+    if not ref.title:
+        return []
+
+    query = ref.title
+    if ref.authors:
+        query += " " + " ".join(ref.authors[:2])
+
+    params = {"query.bibliographic": query, "rows": str(rows), "select": "DOI,title,author,published,container-title,type,publisher"}
+    cached = await cache_get(_HOST, "/works", params)
+    if cached is not None:
+        items = cached.get("message", {}).get("items", [])
+        return [_parse_work(w) for w in items]
+
+    async with httpx.AsyncClient(
+        timeout=settings.http_timeout_seconds,
+        headers=_make_headers(settings.crossref_mailto),
+    ) as client:
+        try:
+            data = await _get(client, f"{_BASE}/works", params)
+        except Exception as e:
+            log.warning("crossref.search.error", title=ref.title, error=str(e))
+            return []
+
+    if data:
+        await cache_set(_HOST, "/works", params, data, settings.cache_ttl_days)
+        return [_parse_work(w) for w in data.get("message", {}).get("items", [])]
+    return []
+
+
+async def get_retraction_info(doi: str) -> dict | None:
+    """Return retraction/correction/EoC info if present in the Crossref record."""
+    # Try cache first (already fetched in lookup_doi)
+    cached = await cache_get(_HOST, f"/works/{doi}", {})
+    work = cached.get("message") if cached else None
+
+    if work is None:
+        match = await lookup_doi(doi)
+        if match is None:
+            return None
+        cached = await cache_get(_HOST, f"/works/{doi}", {})
+        work = cached.get("message") if cached else None
+
+    if not work:
+        return None
+
+    # Check update-to list
+    for update in work.get("update-to", []):
+        utype = update.get("type", "").lower()
+        if utype in ("retraction", "expression-of-concern", "correction"):
+            return {
+                "type": utype,
+                "notice_doi": update.get("DOI"),
+                "date": update.get("updated", {}).get("date-parts", [[None]])[0][0],
+                "source": "crossref",
+            }
+
+    # Check relation
+    relation = work.get("relation", {})
+    if "is-retracted-by" in relation:
+        notices = relation["is-retracted-by"]
+        if notices:
+            return {
+                "type": "retraction",
+                "notice_doi": notices[0].get("id"),
+                "date": None,
+                "source": "crossref",
+            }
+
+    # Check is-retracted boolean (newer Crossref schema)
+    if work.get("is-retracted"):
+        return {"type": "retraction", "notice_doi": None, "date": None, "source": "crossref"}
+
+    return None

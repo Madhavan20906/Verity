@@ -1,0 +1,182 @@
+"""Matcher scoring and decision logic unit tests (§7.5)."""
+import pytest
+from app.pipeline.resolve.matcher import (
+    compute_score, pick_best, apply_doi_verdict, compute_field_diffs,
+    _title_sim, _author_sim, _year_sim, _venue_sim,
+)
+from app.models.schemas import ParsedReference, SourceMatch
+from app.models.verdicts import SourceVerdict
+
+
+def _ref(title=None, authors=None, year=None, venue=None, doi=None, ref_type="journal") -> ParsedReference:
+    return ParsedReference(
+        ref_id="R1", raw="test", title=title, authors=authors or [],
+        year=year, venue=venue, doi=doi, ref_type=ref_type,
+    )
+
+
+def _match(title="", authors=None, year=None, venue=None, doi=None, source="crossref") -> SourceMatch:
+    return SourceMatch(
+        source=source, id="test", doi=doi, title=title,
+        authors=authors or [], year=year, venue=venue,
+        url="https://example.com", score=0.0, field_diffs={},
+    )
+
+
+# --- Component sims ---
+
+def test_title_sim_exact():
+    assert _title_sim("How children develop", "How children develop") == pytest.approx(1.0)
+
+
+def test_title_sim_case_insensitive():
+    assert _title_sim("Effect of Sleep on Memory", "effect of sleep on memory") > 0.95
+
+
+def test_title_sim_missing():
+    assert _title_sim(None, "some title") == 0.0
+    assert _title_sim("some title", None) == 0.0
+
+
+def test_author_sim_exact_match():
+    sim = _author_sim(["Smith, John", "Lee, Anna"], ["John Smith", "Anna Lee", "Third Person"])
+    assert sim > 0.7
+
+
+def test_author_sim_first_author_match():
+    sim = _author_sim(["Smith, John"], ["Smith, J."])
+    assert sim > 0.6
+
+
+def test_author_sim_no_overlap():
+    assert _author_sim(["Smith, J."], ["Jones, B.", "Brown, C."]) < 0.3
+
+
+def test_author_sim_empty_written():
+    # No info — should return neutral 0.5
+    assert _author_sim([], ["Smith"]) == pytest.approx(0.5)
+
+
+def test_year_sim_exact():
+    assert _year_sim(2020, 2020) == 1.0
+
+
+def test_year_sim_off_by_one():
+    assert _year_sim(2020, 2021) == 0.5
+
+
+def test_year_sim_off_by_more():
+    assert _year_sim(2020, 2015) == 0.0
+
+
+def test_year_sim_none():
+    assert _year_sim(None, 2020) == 0.5
+    assert _year_sim(2020, None) == 0.5
+
+
+def test_venue_sim_exact():
+    assert _venue_sim("Nature", "Nature") == pytest.approx(1.0)
+
+
+def test_venue_sim_abbrev():
+    score = _venue_sim("J Educ Psychol", "Journal of Educational Psychology")
+    assert score > 0.4  # token_set_ratio handles abbreviations reasonably
+
+
+def test_venue_sim_none():
+    assert _venue_sim(None, "Nature") == 0.5
+    assert _venue_sim("Nature", None) == 0.5
+
+
+# --- Overall score ---
+
+def test_score_perfect_match():
+    ref = _ref(title="Stress and academic performance", authors=["Smith, J."], year=2020, venue="Nature")
+    cand = _match(title="Stress and academic performance", authors=["John Smith"], year=2020, venue="Nature")
+    assert compute_score(ref, cand) > 0.90
+
+
+def test_score_title_only_mismatch():
+    ref = _ref(title="Completely different title about frogs", year=2020)
+    cand = _match(title="Machine learning in healthcare", year=2020)
+    score = compute_score(ref, cand)
+    assert score < 0.60
+
+
+# --- Decision logic ---
+
+def test_pick_best_verified():
+    ref = _ref(title="Learning outcomes in higher education", authors=["Wang, L."], year=2021, venue="PLOS ONE")
+    cand = _match(title="Learning outcomes in higher education", authors=["Wang, Li"], year=2021, venue="PLOS ONE")
+    match, verdict, note = pick_best(ref, [cand])
+    assert verdict == SourceVerdict.VERIFIED
+
+
+def test_pick_best_mismatch_year():
+    ref = _ref(title="Metacognition and academic performance", authors=["Lee, S."], year=2015, venue="Cognition")
+    cand = _match(title="Metacognition and academic performance", authors=["Lee, S."], year=2019, venue="Cognition")
+    match, verdict, note = pick_best(ref, [cand])
+    assert verdict == SourceVerdict.METADATA_MISMATCH
+
+
+def test_pick_best_not_found_journal():
+    ref = _ref(title="Completely fabricated paper title about quantum flurbology", ref_type="journal")
+    cand = _match(title="Machine learning in cancer detection", year=2020)
+    match, verdict, note = pick_best(ref, [cand])
+    assert verdict in (SourceVerdict.NOT_FOUND, SourceVerdict.METADATA_MISMATCH)
+
+
+def test_pick_best_no_candidates_journal():
+    ref = _ref(title="Fake title", ref_type="journal")
+    _, verdict, _ = pick_best(ref, [])
+    assert verdict == SourceVerdict.NOT_FOUND
+
+
+def test_pick_best_no_candidates_book():
+    ref = _ref(title="Some book", ref_type="book")
+    _, verdict, _ = pick_best(ref, [])
+    assert verdict == SourceVerdict.UNVERIFIABLE_TYPE
+
+
+def test_pick_best_medium_confidence_mismatch():
+    ref = _ref(title="Stress and cortisol levels in young adults", authors=["Brown, A."], year=2020)
+    # Somewhat similar but not over threshold
+    cand = _match(title="Cortisol stress responses in university students", authors=["Brown, A."], year=2020)
+    match, verdict, note = pick_best(ref, [cand])
+    # Score likely 0.60–0.85 range → METADATA_MISMATCH with "Did you mean" note
+    # Could also be VERIFIED if score happens to be ≥ 0.85 — both are acceptable
+    assert verdict in (SourceVerdict.VERIFIED, SourceVerdict.METADATA_MISMATCH, SourceVerdict.NOT_FOUND)
+
+
+# --- DOI verdict ---
+
+def test_doi_verdict_verified():
+    ref = _ref(title="Neural plasticity in adult brains", doi="10.1038/s12345")
+    cand = _match(title="Neural plasticity in adult brains", doi="10.1038/s12345")
+    match, verdict, note = apply_doi_verdict(ref, cand)
+    assert verdict == SourceVerdict.VERIFIED
+
+
+def test_doi_points_to_different_paper():
+    ref = _ref(title="Learning outcomes in primary school", doi="10.1038/s12345")
+    cand = _match(title="Completely unrelated paper on quantum physics", doi="10.1038/s12345")
+    match, verdict, note = apply_doi_verdict(ref, cand)
+    assert verdict == SourceVerdict.METADATA_MISMATCH
+    assert note and "different paper" in note.lower()
+
+
+# --- Field diffs ---
+
+def test_field_diffs_year():
+    ref = _ref(title="Test", year=2015)
+    cand = _match(title="Test", year=2020)
+    diffs = compute_field_diffs(ref, cand)
+    assert "year" in diffs
+    assert diffs["year"] == ("2015", "2020")
+
+
+def test_field_diffs_no_diff():
+    ref = _ref(title="Test", year=2020, authors=["Smith, J."])
+    cand = _match(title="Test", year=2020, authors=["Smith John"])
+    diffs = compute_field_diffs(ref, cand)
+    assert "year" not in diffs

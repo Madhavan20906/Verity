@@ -1,0 +1,26 @@
+"""Background TTL cleanup for jobs and cache."""
+import asyncio
+from datetime import datetime, UTC
+from .db import get_db
+from .cache import cache_cleanup
+import structlog
+
+log = structlog.get_logger()
+
+
+async def cleanup_loop(interval_seconds: int = 3600) -> None:
+    """Run periodically; called from lifespan."""
+    while True:
+        await asyncio.sleep(interval_seconds)
+        try:
+            db = await get_db()
+            now = datetime.now(UTC).isoformat()
+            cur = await db.execute("DELETE FROM jobs WHERE expires_at<?", (now,))
+            await db.execute(
+                "DELETE FROM job_events WHERE job_id NOT IN (SELECT job_id FROM jobs)"
+            )
+            await db.commit()
+            deleted_cache = await cache_cleanup()
+            log.info("ttl.cleanup", deleted_jobs=cur.rowcount, deleted_cache=deleted_cache)
+        except Exception:
+            log.exception("ttl.cleanup.error")

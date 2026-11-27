@@ -1,0 +1,147 @@
+"""Match scoring and verdict decision logic (§7.5)."""
+from __future__ import annotations
+from rapidfuzz.fuzz import token_set_ratio
+from ...models.schemas import ParsedReference, SourceMatch
+from ...models.verdicts import SourceVerdict
+from ...util.normalize import norm_for_match, norm_authors
+
+_JOURNAL_TYPES = {"journal", "conference", "preprint"}
+
+# Thresholds — tuned on dev split in Phase 3; initial values in DECISIONS.md
+_VERIFIED_THRESHOLD = 0.85
+_MISMATCH_THRESHOLD = 0.60
+
+
+def _title_sim(a: str | None, b: str | None) -> float:
+    if not a or not b:
+        return 0.0
+    return token_set_ratio(norm_for_match(a), norm_for_match(b)) / 100.0
+
+
+def _author_sim(written: list[str], found: list[str]) -> float:
+    ws = norm_authors(written)
+    fs = norm_authors(found)
+    if not ws:
+        return 0.5  # no info — neutral
+    # First author weighted ×2
+    intersection = set(ws) & set(fs)
+    weighted = sum(2 if i == 0 and ws[0] in fs else 1 for i, s in enumerate(ws) if s in fs)
+    total_weight = len(ws) + 1  # +1 for first-author bonus slot
+    return min(1.0, weighted / total_weight)
+
+
+def _year_sim(a: int | None, b: int | None) -> float:
+    if a is None or b is None:
+        return 0.5
+    delta = abs(a - b)
+    if delta == 0:
+        return 1.0
+    if delta == 1:
+        return 0.5
+    return 0.0
+
+
+def _venue_sim(a: str | None, b: str | None) -> float:
+    if not a or not b:
+        return 0.5
+    return token_set_ratio(norm_for_match(a), norm_for_match(b)) / 100.0
+
+
+def compute_score(ref: ParsedReference, candidate: SourceMatch) -> float:
+    ts = _title_sim(ref.title, candidate.title)
+    au = _author_sim(ref.authors, candidate.authors)
+    yr = _year_sim(ref.year, candidate.year)
+    ve = _venue_sim(ref.venue, candidate.venue)
+    return 0.55 * ts + 0.20 * au + 0.15 * yr + 0.10 * ve
+
+
+def compute_field_diffs(ref: ParsedReference, match: SourceMatch) -> dict[str, tuple[str | None, str | None]]:
+    diffs: dict[str, tuple[str | None, str | None]] = {}
+    if ref.year and match.year and abs(ref.year - match.year) > 1:
+        diffs["year"] = (str(ref.year), str(match.year))
+    if ref.venue and match.venue and _venue_sim(ref.venue, match.venue) < 0.70:
+        diffs["venue"] = (ref.venue, match.venue)
+    if ref.authors and match.authors:
+        ws = norm_authors(ref.authors)
+        fs = norm_authors(match.authors)
+        if ws and ws[0] not in fs:
+            diffs["first_author"] = (ref.authors[0], match.authors[0] if match.authors else None)
+    if ref.doi and match.doi and ref.doi.lower() != match.doi.lower():
+        diffs["doi"] = (ref.doi, match.doi)
+    return diffs
+
+
+def _has_material_diff(ref: ParsedReference, match: SourceMatch) -> bool:
+    """True when at least one field differs enough to flag METADATA_MISMATCH."""
+    if ref.year and match.year and abs(ref.year - match.year) > 1:
+        return True
+    if ref.authors and match.authors:
+        ws = norm_authors(ref.authors)
+        fs = norm_authors(match.authors)
+        if ws and ws[0] not in fs:
+            return True
+    if ref.venue and match.venue and _venue_sim(ref.venue, match.venue) < 0.70:
+        return True
+    return False
+
+
+def pick_best(
+    ref: ParsedReference,
+    candidates: list[SourceMatch],
+) -> tuple[SourceMatch | None, SourceVerdict, str | None]:
+    """
+    Returns (best_match, verdict, note).
+    note may carry a "Did you mean…?" or "DOI points to a different paper" message.
+    """
+    if not candidates:
+        verdict = SourceVerdict.UNVERIFIABLE_TYPE if ref.ref_type not in _JOURNAL_TYPES else SourceVerdict.NOT_FOUND
+        return None, verdict, None
+
+    scored = [(c, compute_score(ref, c)) for c in candidates]
+    scored.sort(key=lambda x: x[1], reverse=True)
+    best, score = scored[0]
+
+    best.score = score
+    best.field_diffs = compute_field_diffs(ref, best)
+
+    if score >= _VERIFIED_THRESHOLD:
+        if _has_material_diff(ref, best):
+            return best, SourceVerdict.METADATA_MISMATCH, None
+        return best, SourceVerdict.VERIFIED, None
+
+    if score >= _MISMATCH_THRESHOLD:
+        note = f"Did you mean: {best.title!r} ({best.year})?"
+        return best, SourceVerdict.METADATA_MISMATCH, note
+
+    # score < 0.60
+    if ref.ref_type in _JOURNAL_TYPES:
+        return None, SourceVerdict.NOT_FOUND, None
+    return None, SourceVerdict.UNVERIFIABLE_TYPE, None
+
+
+def apply_doi_verdict(
+    ref: ParsedReference,
+    doi_match: SourceMatch,
+) -> tuple[SourceMatch, SourceVerdict, str | None]:
+    """Apply DOI-specific decision rules (called when DOI resolved successfully)."""
+    # If ref has no title we can't do a title comparison — trust the DOI
+    if not ref.title:
+        doi_match.field_diffs = compute_field_diffs(ref, doi_match)
+        doi_match.score = 1.0  # trust the DOI
+        return doi_match, SourceVerdict.VERIFIED, None
+
+    ts = _title_sim(ref.title, doi_match.title)
+    doi_match.score = ts
+    doi_match.field_diffs = compute_field_diffs(ref, doi_match)
+
+    if ts >= 0.80:
+        if _has_material_diff(ref, doi_match):
+            return doi_match, SourceVerdict.METADATA_MISMATCH, None
+        return doi_match, SourceVerdict.VERIFIED, None
+
+    if ts < 0.60:
+        # DOI points to a completely different paper — classic fabrication signal
+        return doi_match, SourceVerdict.METADATA_MISMATCH, "DOI points to a different paper"
+
+    # 0.60 ≤ ts < 0.80 — probably right paper with garbled title
+    return doi_match, SourceVerdict.METADATA_MISMATCH, None
