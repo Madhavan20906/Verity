@@ -1,0 +1,23 @@
+The Effects of Homework on Student Achievement: A Review
+
+Homework has been a cornerstone of educational practice for generations, yet its effectiveness remains a contested issue among researchers and policymakers. This essay examines the evidence for and against assigning homework, with particular attention to grade level and subject-area differences.
+
+Cooper, Robinson, and Patall (2006) conducted the most comprehensive meta-analysis on the homework–achievement relationship, reviewing over 60 studies. They found that homework had a positive effect on academic achievement, particularly at the secondary school level, with effect sizes ranging from d = 0.15 to 0.38. At the elementary level, however, the relationship was negligible. This suggests that developmental readiness plays an important moderating role.
+
+Kohn (2006) presented a more critical perspective, arguing that most homework studies confound the quantity of homework with its quality and that correlational designs cannot establish causal relationships. He noted that in countries where students do little homework, such as Finland, academic performance remains high. This critique highlights the importance of experimental designs in homework research.
+
+Hattie (2009) synthesized hundreds of meta-analyses relating to achievement and found that homework ranked among the factors with modest evidence of effectiveness (d = 0.29). He emphasized that the nature of the task and teacher feedback matter more than the mere assignment of homework.
+
+A more recent analysis by Fan, Xu, Cai, He, and Fan (2017) examined homework in the context of Chinese students and found that homework volume negatively predicted academic outcomes beyond a certain threshold. This nonlinear relationship suggests that more homework is not always better and that educators must calibrate assignments carefully.
+
+In conclusion, the evidence suggests that homework can support learning under specific conditions—appropriate grade level, manageable duration, and high quality—but blanket policies mandating large amounts of homework may be counterproductive. Future research should focus on the characteristics of effective homework assignments rather than quantity alone.
+
+References
+
+Cooper, H., Robinson, J. C., & Patall, E. A. (2006). Does homework improve academic achievement? A synthesis of research, 1987–2003. Review of Educational Research, 76(1), 1–62. https://doi.org/10.3102/00346543076001001
+
+Fan, H., Xu, J., Cai, Z., He, J., & Fan, X. (2017). Homework and students' achievement in math and science: A 30-year meta-analysis, 1986–2015. Educational Research Review, 20, 35–54. https://doi.org/10.1016/j.edurev.2016.11.003
+
+Hattie, J. (2009). Visible learning: A synthesis of over 800 meta-analyses relating to achievement. Routledge.
+
+Kohn, A. (2006). The homework myth: Why our kids get too much of a bad thing. Da Capo Press.

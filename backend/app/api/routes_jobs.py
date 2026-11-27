@@ -1,6 +1,8 @@
 import uuid
+import tempfile
 from datetime import datetime, timedelta, UTC
-from fastapi import APIRouter, HTTPException, Request, UploadFile, File, Form
+from pathlib import Path
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, UploadFile, File, Form
 from fastapi.responses import JSONResponse
 
 from ..config import get_settings
@@ -26,6 +28,7 @@ def _new_job(mode: str, cached: bool = False) -> Job:
 @router.post("/jobs")
 async def create_job(
     request: Request,
+    background_tasks: BackgroundTasks,
     mode: str = Form("teacher"),
     text: str | None = Form(None),
     file: UploadFile | None = File(None),
@@ -38,8 +41,32 @@ async def create_job(
     job = _new_job(mode)
     await upsert_job(job.job_id, job.model_dump())
 
-    # Pipeline runs as a background task (wired in Phase 2)
+    if file:
+        content = await file.read()
+        suffix = Path(file.filename or "essay.txt").suffix.lower()
+        # Save to temp file for ingest
+        tmp = tempfile.NamedTemporaryFile(delete=False, suffix=suffix)
+        tmp.write(content)
+        tmp.close()
+        background_tasks.add_task(_run_pipeline, job.job_id, Path(tmp.name), None)
+    else:
+        background_tasks.add_task(_run_pipeline, job.job_id, None, text)
+
     return {"job_id": job.job_id}
+
+
+async def _run_pipeline(job_id: str, path: Path | None, raw_text: str | None) -> None:
+    from ..pipeline.orchestrator import run_pipeline
+    try:
+        await run_pipeline(job_id, path=path, raw_text=raw_text)
+    except Exception:
+        pass  # errors are stored in job record by orchestrator
+    finally:
+        if path and path.exists():
+            try:
+                path.unlink()
+            except OSError:
+                pass
 
 
 @router.get("/jobs/{job_id}")
@@ -60,10 +87,35 @@ async def delete_job(job_id: str):
     return {"deleted": job_id}
 
 
+_SAMPLES = [
+    {"n": 1, "label": "Student essay (mixed issues)", "topic": "Does homework improve learning?", "file": "sample1_homework.txt"},
+    {"n": 2, "label": "Clean literature review", "topic": "Metacognition in higher education", "file": "sample2_metacognition.txt"},
+    {"n": 3, "label": "LLM-generated essay (fabricated refs)", "topic": "Climate change mitigation strategies", "file": "sample3_fabricated.txt"},
+]
+
+_SAMPLES_DIR = Path(__file__).parent.parent.parent / "samples"
+
+
 @router.get("/samples")
 async def list_samples():
-    return [
-        {"n": 1, "label": "Student essay (mixed issues)", "topic": "Does homework improve learning?"},
-        {"n": 2, "label": "Clean literature review", "topic": "Metacognition in higher education"},
-        {"n": 3, "label": "LLM-generated essay", "topic": "Climate change mitigation strategies"},
-    ]
+    return [{"n": s["n"], "label": s["label"], "topic": s["topic"]} for s in _SAMPLES]
+
+
+@router.post("/samples/{n}/submit")
+async def submit_sample(
+    n: int,
+    request: Request,
+    background_tasks: BackgroundTasks,
+    mode: str = "teacher",
+):
+    sample = next((s for s in _SAMPLES if s["n"] == n), None)
+    if not sample:
+        raise HTTPException(status_code=404, detail="Sample not found.")
+    sample_path = _SAMPLES_DIR / sample["file"]
+    if not sample_path.exists():
+        raise HTTPException(status_code=503, detail="Sample file not available.")
+    text = sample_path.read_text(encoding="utf-8")
+    job = _new_job(mode)
+    await upsert_job(job.job_id, job.model_dump())
+    background_tasks.add_task(_run_pipeline, job.job_id, None, text)
+    return {"job_id": job.job_id}

@@ -1,0 +1,25 @@
+Metacognition and Self-Regulated Learning in Higher Education
+
+Metacognition—the capacity to think about one's own thinking—has emerged as one of the strongest predictors of academic success in higher education. This literature review synthesizes evidence on metacognitive interventions and their transfer effects across disciplines.
+
+Flavell (1979) introduced the term metacognition and distinguished between metacognitive knowledge (what a learner knows about cognition) and metacognitive regulation (how a learner monitors and controls cognitive processes). This foundational distinction continues to frame empirical research in the field.
+
+Zimmerman (2000) developed a cyclical model of self-regulated learning in which metacognition plays a central role. According to this model, students who plan, monitor, and reflect on their learning outperform those who engage with material passively. Zimmerman's model has been validated in university samples across mathematics, science, and writing.
+
+A meta-analysis by Dignath and Büttner (2008) examined 74 studies on self-regulation training in primary and secondary school and reported an average effect size of d = 0.69. Although their sample was not limited to higher education, the magnitude of effects supports the view that metacognitive strategy instruction is among the more powerful educational interventions available.
+
+Schraw and Dennison (1994) developed the Metacognitive Awareness Inventory (MAI), a widely used self-report measure of metacognitive knowledge and regulation. Subsequent research using the MAI has confirmed its predictive validity for GPA and course performance in undergraduate populations (Coutinho, 2007).
+
+Taken together, this evidence supports the integration of explicit metacognitive instruction into university curricula, particularly in first-year courses where students transition from externally regulated high school environments to the greater autonomy of higher education.
+
+References
+
+Coutinho, S. A. (2007). The relationship between goals, metacognition, and academic success. Educate, 7(1), 39–47.
+
+Dignath, C., & Büttner, G. (2008). Components of fostering self-regulated learning among students. A meta-analysis on intervention studies at primary and secondary school level. Metacognition and Learning, 3(3), 231–264. https://doi.org/10.1007/s11409-008-9029-x
+
+Flavell, J. H. (1979). Metacognition and cognitive monitoring: A new area of cognitive-developmental inquiry. American Psychologist, 34(10), 906–911. https://doi.org/10.1037/0003-066X.34.10.906
+
+Schraw, G., & Dennison, R. S. (1994). Assessing metacognitive awareness. Contemporary Educational Psychology, 19(4), 460–475. https://doi.org/10.1006/ceps.1994.1033
+
+Zimmerman, B. J. (2000). Attaining self-regulation: A social cognitive perspective. In M. Boekaerts, P. R. Pintrich, & M. Zeidner (Eds.), Handbook of self-regulation (pp. 13–39). Academic Press. https://doi.org/10.1016/B978-012109890-2/50031-7

@@ -1,0 +1,172 @@
+"""
+Pipeline orchestrator: ingest → sections → parse_refs → link_claims →
+resolve → retraction → (evidence → support in Phase 3) → aggregate (§7.11).
+Emits SSE events via an async callback.
+"""
+from __future__ import annotations
+import asyncio
+from pathlib import Path
+from datetime import datetime, UTC
+from typing import Callable, Awaitable
+
+from ..models.schemas import CitationResult, Job, ParsedReference, ClaimSpan
+from ..models.verdicts import SourceVerdict, SupportVerdict, Confidence, EvidenceBasis
+from ..config import get_settings
+from .ingest import ingest, IngestResult
+from .sections import find_reference_section, find_reference_section_llm
+from .parse_refs import parse_references
+from .link_claims import link_claims
+from .resolve.resolve import resolve
+from .retraction import check_retraction
+from .aggregate import build_summary, sort_by_severity
+from ..store.db import upsert_job, get_job, append_event
+import structlog
+
+log = structlog.get_logger()
+
+EventEmitter = Callable[[str, dict], Awaitable[None]]
+
+
+async def _noop_emit(event_type: str, payload: dict) -> None:
+    pass
+
+
+async def run_pipeline(
+    job_id: str,
+    path: Path | None = None,
+    raw_text: str | None = None,
+    emit: EventEmitter = _noop_emit,
+) -> Job:
+    settings = get_settings()
+    event_counter = 0
+
+    async def emit_event(event_type: str, payload: dict) -> None:
+        nonlocal event_counter
+        event_counter += 1
+        await append_event(job_id, event_counter, event_type, payload)
+        await emit(event_type, payload)
+
+    # Mark running
+    job_data = await get_job(job_id)
+    if not job_data:
+        raise RuntimeError(f"Job {job_id} not found")
+
+    job_data["status"] = "running"
+    await upsert_job(job_id, job_data)
+    await emit_event("job.started", {"job_id": job_id})
+
+    try:
+        # 1. Ingest
+        result: IngestResult = ingest(path=path, raw_text=raw_text)
+        if result.error:
+            raise ValueError(result.error)
+
+        text = result.text
+        word_count = len(text.split())
+
+        if word_count > settings.max_words:
+            raise ValueError(f"Essay too long ({word_count} words; max {settings.max_words})")
+
+        await emit_event("ingest.done", {"words": word_count, "pages": result.pages})
+
+        # 2. Section detection
+        body, refs_block = find_reference_section(text)
+        if not refs_block:
+            body, refs_block = await find_reference_section_llm(text)
+
+        # 3. Parse references
+        refs: list[ParsedReference] = await parse_references(refs_block, use_llm=bool(settings.gemini_api_key))
+
+        if len(refs) > settings.max_references:
+            refs = refs[:settings.max_references]
+
+        await emit_event("refs.parsed", {
+            "count": len(refs),
+            "refs": [{"ref_id": r.ref_id, "raw": r.raw[:80], "doi": r.doi} for r in refs],
+        })
+
+        # 4. Link claims
+        claims, uncited = link_claims(body, refs)
+        await emit_event("claims.linked", {"count": len(claims), "uncited": uncited})
+
+        # 5. Resolve each reference (concurrent, bounded)
+        sem = asyncio.Semaphore(settings.max_concurrent_citations)
+        degraded_sources: list[str] = []
+
+        async def process_ref(ref: ParsedReference) -> CitationResult:
+            async with sem:
+                ref_claims = [c for c in claims if ref.ref_id in c.ref_ids]
+
+                try:
+                    match, source_verdict, note = await resolve(ref)
+                except Exception as e:
+                    log.error("orchestrator.resolve_error", ref_id=ref.ref_id, error=str(e))
+                    match, source_verdict = None, SourceVerdict.UNVERIFIABLE_TYPE
+
+                await emit_event("citation.resolved", {
+                    "ref_id": ref.ref_id,
+                    "source_verdict": str(source_verdict),
+                    "match": match.model_dump() if match else None,
+                })
+
+                # 6. Retraction check
+                retraction = None
+                if match and source_verdict == SourceVerdict.VERIFIED:
+                    retraction = await check_retraction(ref, match)
+                    if retraction:
+                        source_verdict = SourceVerdict.RETRACTED
+
+                # Support verdicts — Phase 3 will fill these; stub with NO_ACCESS
+                support = []
+                for claim in ref_claims:
+                    support.append(_stub_support(claim.claim_id))
+
+                await emit_event("citation.done", {"ref_id": ref.ref_id})
+
+                return CitationResult(
+                    ref=ref,
+                    claims=ref_claims,
+                    match=match,
+                    source_verdict=source_verdict,
+                    retraction=retraction,
+                    support=support,
+                )
+
+        citation_results = await asyncio.gather(*[process_ref(r) for r in refs])
+        results = sort_by_severity(list(citation_results))
+
+        summary = build_summary(results)
+        await emit_event("job.completed", {"summary": summary.model_dump()})
+
+        job_data.update({
+            "status": "completed",
+            "words": word_count,
+            "pages": result.pages,
+            "summary": summary.model_dump(),
+            "results": [r.model_dump() for r in results],
+            "degraded_sources": degraded_sources,
+        })
+        await upsert_job(job_id, job_data)
+
+        from ..models.schemas import Job as JobModel
+        return JobModel(**job_data)
+
+    except Exception as e:
+        log.error("orchestrator.error", job_id=job_id, error=str(e))
+        await emit_event("job.error", {"stage": "pipeline", "message": str(e)})
+        job_data["status"] = "error"
+        job_data["error"] = str(e)
+        await upsert_job(job_id, job_data)
+        raise
+
+
+def _stub_support(claim_id: str):
+    """Phase 2 stub — support judgment runs in Phase 3."""
+    from ..models.schemas import SupportResult
+    return SupportResult(
+        claim_id=claim_id,
+        verdict=SupportVerdict.NO_ACCESS,
+        confidence=Confidence.LOW,
+        evidence=None,
+        explanation="Support check not yet run (Phase 3).",
+    )
