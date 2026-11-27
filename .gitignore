@@ -13,16 +13,25 @@ htmlcov/
 .coverage
 coverage.xml
 
+# Runtime data (SQLite files, model cache) — never commit
+backend/data/
+backend/.cache/
+data/
+
 # Node
 node_modules/
 .next/
 out/
 .turbo/
 
-# Env (never commit real keys)
+# Secrets — never commit any of these
 .env
 .env.local
 .env.*.local
+*.pem
+*.key
+secrets.json
+credentials.json
 
 # Models cache (large; baked into Docker instead)
 backend/.cache/
