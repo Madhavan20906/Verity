@@ -27,6 +27,7 @@ async def resolve(ref: ParsedReference) -> tuple[SourceMatch | None, SourceVerdi
     if doi:
         doi_match, abstract, oa_pdf_url = await _doi_lookup_all(doi)
         if doi_match is not None:
+            match: SourceMatch | None
             match, verdict, note = apply_doi_verdict(ref, doi_match)
             if verdict in (SourceVerdict.VERIFIED, SourceVerdict.METADATA_MISMATCH):
                 return match, verdict, note, abstract, oa_pdf_url
@@ -71,7 +72,7 @@ async def _title_search_all(ref: ParsedReference) -> list[SourceMatch]:
     seen_dois: set[str] = set()
 
     for r in results:
-        if isinstance(r, Exception):
+        if isinstance(r, BaseException):
             log.warning("resolve.search_error", error=str(r))
             continue
         for c in r:

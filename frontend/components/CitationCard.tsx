@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { VerdictBadge } from "./VerdictBadge";
-import { VERDICT_UI, worstVerdict, VERDICT_BORDER_COLOR } from "@/lib/verdicts";
+import { worstVerdict, VERDICT_BORDER_COLOR } from "@/lib/verdicts";
 import type { CitationResult, SourceVerdict, SupportVerdict } from "@/lib/types";
 
 interface Props {

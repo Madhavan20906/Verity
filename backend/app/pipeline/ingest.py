@@ -30,8 +30,13 @@ class IngestResult:
 def _nfkc(text: str) -> str:
     t = unicodedata.normalize("NFKC", text)
     # smart quotes → ASCII
-    return t.translate(str.maketrans({"‘": "'", "’": "'", "“": '"', "”": '"',
-                                       "–": "-", "—": "-", "­": ""}))
+    _trans = {
+        0x2018: 0x27, 0x2019: 0x27,  # curly single quotes -> ASCII
+        0x201c: 0x22, 0x201d: 0x22,  # curly double quotes -> ASCII
+        0x2013: 0x2d, 0x2014: 0x2d,  # en/em dash -> hyphen
+        0x00ad: None,                  # soft hyphen -> delete
+    }
+    return t.translate(_trans)
 
 
 def _fix_hyphens(text: str) -> str:

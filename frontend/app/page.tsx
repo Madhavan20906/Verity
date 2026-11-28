@@ -1,6 +1,7 @@
 "use client";
 import { useState, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
@@ -108,7 +109,7 @@ export default function HomePage() {
           <div className="hidden md:flex items-center gap-6 text-sm text-text-secondary">
             <a href="#how"      className="hover:text-text-primary transition-colors duration-150">How it works</a>
             <a href="#verdicts" className="hover:text-text-primary transition-colors duration-150">Verdicts</a>
-            <a href="/eval"     className="hover:text-text-primary transition-colors duration-150">Benchmark</a>
+            <Link href="/eval"  className="hover:text-text-primary transition-colors duration-150">Benchmark</Link>
           </div>
           <div className="ml-auto">
             <a

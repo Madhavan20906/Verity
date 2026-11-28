@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { getEval } from "@/lib/api";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";
 
@@ -17,18 +18,18 @@ interface EvalData {
 }
 
 const COLORS: Record<string, string> = {
-  verified: "#16a34a", not_found: "#dc2626", retracted: "#7f1d1d",
-  metadata_mismatch: "#d97706", unverifiable: "#6b7280",
-  supported: "#16a34a", unsupported: "#ea580c", contradicted: "#c026d3",
-  partial: "#f59e0b", no_access: "#6b7280",
+  verified: "#22C55E", not_found: "#808CA2", retracted: "#FA741A",
+  metadata_mismatch: "#F4B32A", unverifiable: "#808CA2",
+  supported: "#22C55E", unsupported: "#EF4444", contradicted: "#EF4444",
+  partial: "#F4B32A", no_access: "#808CA2",
 };
 
 function Metric({ label, value, fmt }: { label: string; value: number; fmt?: string }) {
   const display = fmt === "pct" ? `${(value * 100).toFixed(1)}%` : value.toFixed(3);
   return (
-    <div className="rounded-xl border border-ink/10 bg-white p-4 text-center">
-      <div className="font-display text-3xl font-semibold text-accent">{display}</div>
-      <div className="mt-1 text-xs text-ink-muted">{label}</div>
+    <div className="rounded-xl border border-border bg-surface p-4 text-center">
+      <div className="text-3xl font-bold text-indigo">{display}</div>
+      <div className="mt-1 text-xs text-text-secondary">{label}</div>
     </div>
   );
 }
@@ -53,22 +54,22 @@ export default function EvalPage() {
     : [];
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-16">
+    <main className="mx-auto max-w-4xl px-4 py-16 relative z-10">
       <nav className="mb-10">
-        <a href="/" className="text-sm text-ink-muted hover:text-ink transition-colors">← Back</a>
+        <Link href="/" className="text-sm text-text-secondary hover:text-text-primary transition-colors">← Back</Link>
       </nav>
-      <h1 className="font-display text-4xl font-semibold">Evaluation</h1>
-      <p className="mt-4 text-ink-muted max-w-xl">
+      <h1 className="text-4xl font-bold text-text-primary">Evaluation</h1>
+      <p className="mt-4 text-text-secondary max-w-xl">
         Results on a held-out benchmark of real, fabricated, corrupted, and grey-literature references.
         Numbers are reported as-is — no cherry-picking.
       </p>
 
-      {loading && <p className="mt-10 text-ink-muted text-sm">Loading…</p>}
+      {loading && <p className="mt-10 text-text-secondary text-sm">Loading…</p>}
 
       {!loading && !data && (
-        <div className="mt-10 rounded-xl border border-ink/10 bg-white p-8 text-center text-sm text-ink-muted">
-          <p className="font-medium text-ink mb-2">Benchmark not yet run</p>
-          <p>Run <code className="rounded bg-ink/5 px-1 py-0.5 text-xs">python scripts/run_benchmark.py</code> in the backend to generate results.</p>
+        <div className="mt-10 rounded-xl border border-border bg-surface p-8 text-center text-sm text-text-secondary">
+          <p className="font-semibold text-text-primary mb-2">Benchmark not yet run</p>
+          <p>Run <code className="rounded bg-surface-hi px-1 py-0.5 text-xs text-text-primary">python scripts/run_benchmark.py</code> in the backend to generate results.</p>
         </div>
       )}
 
@@ -84,16 +85,20 @@ export default function EvalPage() {
 
           {/* Per-class bar chart */}
           {chartData.length > 0 && (
-            <div className="rounded-xl border border-ink/10 bg-white p-6">
-              <h2 className="font-display text-xl font-semibold mb-6">Accuracy by class</h2>
+            <div className="rounded-xl border border-border bg-surface p-6">
+              <h2 className="text-xl font-semibold text-text-primary mb-6">Accuracy by class</h2>
               <ResponsiveContainer width="100%" height={260}>
                 <BarChart data={chartData} margin={{ top: 5, right: 10, bottom: 40, left: 0 }}>
-                  <XAxis dataKey="name" tick={{ fontSize: 11 }} angle={-30} textAnchor="end" />
-                  <YAxis domain={[0, 100]} tickFormatter={v => `${v}%`} tick={{ fontSize: 11 }} />
-                  <Tooltip formatter={(v: number) => [`${v}%`, "Accuracy"]} />
+                  <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#808CA2" }} angle={-30} textAnchor="end" />
+                  <YAxis domain={[0, 100]} tickFormatter={v => `${v}%`} tick={{ fontSize: 11, fill: "#808CA2" }} />
+                  <Tooltip
+                    formatter={(v: number) => [`${v}%`, "Accuracy"]}
+                    contentStyle={{ background: "#131930", border: "1px solid #232D4A", borderRadius: 8, color: "#C8D0E0" }}
+                    labelStyle={{ color: "#C8D0E0" }}
+                  />
                   <Bar dataKey="accuracy" radius={[4, 4, 0, 0]}>
                     {chartData.map(d => (
-                      <Cell key={d.key} fill={COLORS[d.key] ?? "#6b7280"} />
+                      <Cell key={d.key} fill={COLORS[d.key] ?? "#808CA2"} />
                     ))}
                   </Bar>
                 </BarChart>
@@ -102,12 +107,12 @@ export default function EvalPage() {
           )}
 
           {data.notes && (
-            <div className="rounded-xl bg-amber-50 border border-amber-100 p-4 text-sm text-amber-800">
+            <div className="rounded-xl bg-partial-dim border border-partial/30 p-4 text-sm text-partial">
               {data.notes}
             </div>
           )}
 
-          <p className="text-xs text-ink-muted">
+          <p className="text-xs text-text-dim">
             Run at: {new Date(data.run_at).toLocaleString()}
           </p>
         </div>

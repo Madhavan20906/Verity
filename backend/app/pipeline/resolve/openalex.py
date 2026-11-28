@@ -74,8 +74,8 @@ async def _get(client: httpx.AsyncClient, url: str, params: dict) -> dict | None
     return resp.json()
 
 
-async def lookup_doi(doi: str) -> tuple[SourceMatch | None, bool, str | None]:
-    """Returns (match, is_retracted, oa_pdf_url)."""
+async def lookup_doi(doi: str) -> tuple[SourceMatch | None, str | None, str | None]:
+    """Returns (match, abstract, oa_pdf_url)."""
     settings = get_settings()
     params = {"filter": f"doi:{doi}", "select": _FIELDS, "mailto": settings.openalex_mailto}
     cached = await cache_get(_HOST, "/works", params)
@@ -89,16 +89,16 @@ async def lookup_doi(doi: str) -> tuple[SourceMatch | None, bool, str | None]:
                 cached = await _get(client, f"{_BASE}/works", params)
             except Exception as e:
                 log.warning("openalex.doi_lookup.error", doi=doi, error=str(e))
-                return None, False, None
+                return None, None, None
         if cached:
             await cache_set(_HOST, "/works", params, cached, settings.cache_ttl_days)
 
     if not cached:
-        return None, False, None
+        return None, None, None
 
     results = cached.get("results", [])
     if not results:
-        return None, False, None
+        return None, None, None
 
     w = results[0]
     # Return abstract text instead of is_retracted; retraction checked separately

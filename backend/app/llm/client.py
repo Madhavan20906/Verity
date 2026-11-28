@@ -44,7 +44,7 @@ async def generate_json(system: str, user: str, schema: dict | None = None) -> d
             contents=prompt,
             config=config,
         )
-        text = response.text.strip()
+        text = (response.text or "").strip()
         # Strip markdown code fences if present
         if text.startswith("```"):
             text = text.split("```")[1]

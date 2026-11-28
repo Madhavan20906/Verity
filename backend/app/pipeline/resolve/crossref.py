@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+from typing import Literal
 
 import httpx
 import structlog
@@ -26,7 +27,7 @@ def _make_headers(mailto: str) -> dict:
     }
 
 
-def _parse_work(work: dict, source: str = "crossref") -> SourceMatch:
+def _parse_work(work: dict, source: Literal["crossref", "openalex", "semantic_scholar"] = "crossref") -> SourceMatch:
     authors = [
         f"{a.get('family', '')}, {a.get('given', '')[:1]}.".strip(", .")
         for a in work.get("author", [])

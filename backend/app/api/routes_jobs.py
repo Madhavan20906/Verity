@@ -2,6 +2,7 @@ import tempfile
 import uuid
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Literal
 
 from fastapi import APIRouter, BackgroundTasks, File, Form, HTTPException, Request, UploadFile
 
@@ -13,7 +14,7 @@ router = APIRouter()
 settings = get_settings()
 
 
-def _new_job(mode: str, cached: bool = False) -> Job:
+def _new_job(mode: Literal["teacher", "student"], cached: bool = False) -> Job:
     now = datetime.now(UTC)
     return Job(
         job_id=str(uuid.uuid4()),
@@ -29,7 +30,7 @@ def _new_job(mode: str, cached: bool = False) -> Job:
 async def create_job(
     request: Request,
     background_tasks: BackgroundTasks,
-    mode: str = Form("teacher"),
+    mode: Literal["teacher", "student"] = Form("teacher"),
     text: str | None = Form(None),
     file: UploadFile | None = File(None),  # noqa: B008
 ):
@@ -106,12 +107,12 @@ async def submit_sample(
     n: int,
     request: Request,
     background_tasks: BackgroundTasks,
-    mode: str = "teacher",
+    mode: Literal["teacher", "student"] = "teacher",
 ):
     sample = next((s for s in _SAMPLES if s["n"] == n), None)
     if not sample:
         raise HTTPException(status_code=404, detail="Sample not found.")
-    sample_path = _SAMPLES_DIR / sample["file"]
+    sample_path = _SAMPLES_DIR / str(sample["file"])
     if not sample_path.exists():
         raise HTTPException(status_code=503, detail="Sample file not available.")
     text = sample_path.read_text(encoding="utf-8")

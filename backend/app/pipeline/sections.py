@@ -53,7 +53,7 @@ async def find_reference_section_llm(text: str) -> tuple[str, str]:
             SECTION_FINDER_SYSTEM,
             SECTION_FINDER_USER.format(text_tail=tail),
         )
-        char_offset = result.get("references_start_char")
+        char_offset = result.get("references_start_char") if isinstance(result, dict) else None
         if char_offset is not None:
             abs_offset = tail_offset + int(char_offset)
             return text[:abs_offset].strip(), text[abs_offset:].strip()
