@@ -87,15 +87,17 @@ export default function HomePage() {
     a === "verified" ? "bg-verified/10 text-verified" : a === "retracted" ? "bg-retracted/10 text-retracted" : "bg-indigo/10 text-indigo";
 
   return (
-    <div className="min-h-screen bg-bg">
-      {/* Ambient glows */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute top-[-10%] left-[20%] w-[60vw] h-[60vw] bg-indigo/10 rounded-full blur-[140px]" />
-        <div className="absolute top-[10%] right-[10%] w-[30vw] h-[30vw] bg-mismatch/6 rounded-full blur-[100px]" />
+    <div className="min-h-screen bg-bg relative">
+      {/* Ambient glows — behind content */}
+      <div className="fixed inset-0 pointer-events-none overflow-hidden z-[1]">
+        <div className="absolute top-[-15%] left-[15%] w-[65vw] h-[65vw] bg-indigo/[0.08] rounded-full blur-[160px]" />
+        <div className="absolute top-[5%] right-[5%] w-[35vw] h-[35vw] bg-mismatch/[0.05] rounded-full blur-[120px]" />
+        <div className="absolute bottom-[10%] left-[5%] w-[25vw] h-[25vw] bg-verified/[0.04] rounded-full blur-[100px]" />
       </div>
 
       {/* NAV */}
-      <nav className="sticky top-0 z-50 border-b border-border/60 bg-bg/90 backdrop-blur-xl">
+      <nav className="sticky top-0 z-50 border-b border-border/60 bg-bg/90 backdrop-blur-xl relative"
+           style={{ backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)" }}>
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center gap-8">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-indigo flex items-center justify-center shadow-glow">
@@ -122,34 +124,34 @@ export default function HomePage() {
       </nav>
 
       {/* HERO */}
-      <section className="relative pt-20 pb-10 text-center px-4">
-        <div className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 bg-indigo-dim border border-indigo/20 text-indigo text-xs font-semibold tracking-[0.18em] uppercase mb-8">
+      <section className="relative pt-20 pb-10 text-center px-4 z-10">
+        <div className="enter-1 inline-flex items-center gap-2 rounded-full px-4 py-1.5 bg-indigo-dim border border-indigo/20 text-indigo text-xs font-semibold tracking-[0.18em] uppercase mb-8">
           <span className="w-1.5 h-1.5 rounded-full bg-indigo animate-pulse" />
           SLAY HACKS 2026
         </div>
 
-        <h1 className="text-5xl sm:text-6xl lg:text-[72px] font-extrabold leading-[1.1] tracking-tight mb-6 text-text-primary">
+        <h1 className="enter-2 text-5xl sm:text-6xl lg:text-[72px] font-extrabold leading-[1.1] tracking-tight mb-6 text-text-primary">
           Every Citation,{" "}
-          <span className="gradient-text">Checked Against</span>
+          <span className="gradient-text text-glow">Checked Against</span>
           <br />the Source.
         </h1>
 
-        <p className="text-lg text-text-secondary max-w-2xl mx-auto leading-relaxed mb-10">
+        <p className="enter-3 text-lg text-text-secondary max-w-2xl mx-auto leading-relaxed mb-10">
           Verity cross-checks every reference against Crossref, OpenAlex, and Semantic Scholar —
           then judges whether each claim is actually supported by the paper it cites.
         </p>
 
-        <div className="flex flex-wrap items-center justify-center gap-4 mb-12">
+        <div className="enter-4 flex flex-wrap items-center justify-center gap-4 mb-12">
           <button
             onClick={() => document.getElementById("upload")?.scrollIntoView({ behavior: "smooth" })}
-            className="flex items-center gap-2 px-8 py-4 bg-indigo hover:bg-indigo-hi text-white font-semibold rounded-xl shadow-indigo transition-all duration-150 active:scale-[0.97]"
+            className="relative flex items-center gap-2 px-8 py-4 bg-indigo hover:bg-indigo-hi text-white font-semibold rounded-xl shadow-indigo transition-all duration-150 active:scale-[0.97] ring-pulse overflow-visible"
           >
             Check my Essay <span>→</span>
           </button>
           <button
             onClick={() => runSample(2)}
             disabled={loading}
-            className="flex items-center gap-2 px-8 py-4 bg-surface-hi hover:bg-border text-text-primary font-semibold rounded-xl border border-border transition-all duration-150 active:scale-[0.97] disabled:opacity-50"
+            className="flex items-center gap-2 px-8 py-4 glass hover:bg-surface-hi text-text-primary font-semibold rounded-xl transition-all duration-150 active:scale-[0.97] disabled:opacity-50"
           >
             Try a Sample
           </button>
@@ -163,7 +165,7 @@ export default function HomePage() {
       </section>
 
       {/* UPLOAD ZONE */}
-      <section id="upload" className="max-w-3xl mx-auto px-4 pb-20">
+      <section id="upload" className="max-w-3xl mx-auto px-4 pb-20 relative z-10">
         {/* Mode selector */}
         <div className="flex gap-2 mb-4 justify-center">
           {(["teacher", "student"] as const).map(m => (
@@ -270,7 +272,7 @@ export default function HomePage() {
       </section>
 
       {/* HOW IT WORKS */}
-      <section id="how" className="max-w-6xl mx-auto px-4 py-20 scroll-mt-20">
+      <section id="how" className="max-w-6xl mx-auto px-4 py-20 scroll-mt-20 relative z-10">
         <p className="text-xs font-bold tracking-[0.2em] text-indigo text-center uppercase mb-3">How it works</p>
         <h2 className="text-4xl font-bold text-center text-text-primary mb-14">Four checks. Every citation.</h2>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -292,7 +294,7 @@ export default function HomePage() {
       </section>
 
       {/* VERDICT LEGEND */}
-      <section id="verdicts" className="max-w-6xl mx-auto px-4 pb-24 scroll-mt-20">
+      <section id="verdicts" className="max-w-6xl mx-auto px-4 pb-24 scroll-mt-20 relative z-10">
         <h2 className="text-3xl font-bold text-center text-text-primary mb-10">Verdict legend</h2>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {VERDICTS.map(v => (
@@ -308,7 +310,7 @@ export default function HomePage() {
       </section>
 
       {/* FOOTER */}
-      <footer className="border-t border-border bg-surface">
+      <footer className="border-t border-border bg-surface relative z-10">
         <div className="max-w-6xl mx-auto px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-text-dim">
           <div className="flex items-center gap-2">
             <div className="w-5 h-5 rounded bg-indigo flex items-center justify-center">

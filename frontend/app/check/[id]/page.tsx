@@ -95,7 +95,7 @@ export default function CheckPage({ params }: { params: Promise<{ id: string }> 
         </div>
       </nav>
 
-      <main className="max-w-6xl mx-auto px-4 py-8">
+      <main className="max-w-6xl mx-auto px-4 py-8 relative z-10">
         {/* PIPELINE PROGRESS */}
         {!done && (
           <div className="mb-8 rounded-2xl bg-surface border border-border p-6 animate-fade-in">
