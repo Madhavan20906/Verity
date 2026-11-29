@@ -38,7 +38,9 @@ async def security_headers_middleware(request: Request, call_next) -> Response:
     response.headers["X-Response-Time"] = f"{duration_ms:.1f}ms"
 
     # Remove server fingerprinting
-    response.headers.pop("server", None)
+    # MutableHeaders has no .pop() in current Starlette.
+    if "server" in response.headers:
+        del response.headers["server"]
 
     log.debug(
         "http.request",

@@ -107,3 +107,5 @@ class Job(BaseModel):
     cached: bool = False
     degraded_sources: list[str] = Field(default_factory=list)
     error: str | None = None
+    # Essay body (reference list removed); ClaimSpan.start/end index into this.
+    text: str | None = None

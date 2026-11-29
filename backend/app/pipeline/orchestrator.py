@@ -89,7 +89,14 @@ async def run_pipeline(
 
         # 4. Link claims
         claims, uncited = link_claims(body, refs)
-        await emit_event("claims.linked", {"count": len(claims), "uncited": uncited})
+        # Save the body now so the report can typeset the essay while citations stream in.
+        job_data["text"] = body
+        await upsert_job(job_id, job_data)
+        await emit_event("claims.linked", {
+            "count": len(claims),
+            "uncited": uncited,
+            "claims": [c.model_dump() for c in claims],
+        })
 
         # 5. Resolve each reference (concurrent, bounded)
         sem = asyncio.Semaphore(settings.max_concurrent_citations)
