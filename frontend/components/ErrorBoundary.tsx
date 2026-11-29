@@ -19,11 +19,11 @@ export class ErrorBoundary extends React.Component<
   render() {
     if (this.state.error) {
       return this.props.fallback ?? (
-        <div className="rounded-xl bg-red-50 border border-red-100 p-6 text-sm text-red-700">
-          <p className="font-semibold">Something went wrong</p>
-          <p className="mt-1 text-xs opacity-75">{this.state.error.message}</p>
+        <div role="alert" className="border-l-2 border-accent pl-4 font-serif text-md text-ink">
+          <p>Something on this page failed to draw.</p>
+          <p className="mono mt-1 text-xs text-graphite">{this.state.error.message}</p>
           <button
-            className="mt-3 text-xs underline underline-offset-2"
+            className="btn-text mt-3 text-sm"
             onClick={() => this.setState({ error: null })}
           >
             Try again

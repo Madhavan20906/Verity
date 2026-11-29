@@ -1,50 +1,110 @@
-import type { SourceVerdict, SupportVerdict } from "./types";
+// Single source of truth for how each verdict looks and reads. Components never hardcode verdict colours or labels.
+import type { Confidence, JobSummary, SourceVerdict, SupportVerdict } from "./types";
 
-interface VerdictUI {
+export type Verdict = SourceVerdict | SupportVerdict;
+export type MarkKind = "tick" | "query" | "caret" | "notequal" | "bracket" | "hollow" | "stamp";
+export type UnderlineVariant = "solid" | "dotted" | "wavy" | "double" | "dashed" | "pending";
+
+export interface VerdictStyle {
   label: string;
-  tailwind: string;      // text + bg + border tailwind classes
-  dot: string;           // bg color class for the dot
+  /** CSS custom property holding the verdict pigment (RGB triplet). */
+  token: string;
+  mark: MarkKind;
+  underline: UnderlineVariant;
+  /** Lower is more serious. */
   severity: number;
+  /** What the verdict means, in calm plain language. */
+  description: string;
+  /** Student mode: what to do about it. Null when nothing needs doing. */
+  fix: string | null;
 }
 
-export const VERDICT_UI: Record<SourceVerdict | SupportVerdict, VerdictUI> = {
-  VERIFIED:          { label: "Verified",           tailwind: "text-verified     bg-verified-dim     border-verified/25",     dot: "bg-verified",     severity: 0 },
-  METADATA_MISMATCH: { label: "Partial match",       tailwind: "text-partial      bg-partial-dim      border-partial/25",      dot: "bg-partial",      severity: 2 },
-  NOT_FOUND:         { label: "Not found",           tailwind: "text-not-found    bg-not-found-dim    border-not-found/25",    dot: "bg-not-found",    severity: 1 },
-  RETRACTED:         { label: "Retracted",           tailwind: "text-retracted    bg-retracted-dim    border-retracted/25",    dot: "bg-retracted",    severity: 0 },
-  UNVERIFIABLE_TYPE: { label: "Unverifiable",        tailwind: "text-not-found    bg-not-found-dim    border-not-found/25",    dot: "bg-not-found",    severity: 5 },
-  SUPPORTED:         { label: "Supported",           tailwind: "text-verified     bg-verified-dim     border-verified/25",     dot: "bg-verified",     severity: 0 },
-  PARTIAL:           { label: "Partially supported", tailwind: "text-partial      bg-partial-dim      border-partial/25",      dot: "bg-partial",      severity: 4 },
-  UNSUPPORTED:       { label: "Unsupported",         tailwind: "text-retracted    bg-retracted-dim    border-retracted/25",    dot: "bg-retracted",    severity: 3 },
-  CONTRADICTED:      { label: "Contradicted",        tailwind: "text-contradicted bg-contradicted-dim border-contradicted/25", dot: "bg-contradicted", severity: 2 },
-  NO_ACCESS:         { label: "No access",           tailwind: "text-not-found    bg-not-found-dim    border-not-found/25",    dot: "bg-not-found",    severity: 5 },
-  NEEDS_REVIEW:      { label: "Needs review",        tailwind: "text-mismatch     bg-mismatch-dim     border-mismatch/25",     dot: "bg-mismatch",     severity: 4 },
+export const VERDICTS: Record<Verdict, VerdictStyle> = {
+  NOT_FOUND: {
+    label: "Not found", token: "--v-notfound", mark: "query", underline: "wavy", severity: 0,
+    description: "Not found in Crossref, OpenAlex or Semantic Scholar.",
+    fix: "Check the title and authors against the original. If you can’t find the paper yourself, replace it with a source you have read.",
+  },
+  RETRACTED: {
+    label: "Retracted", token: "--v-retracted", mark: "stamp", underline: "double", severity: 1,
+    description: "The source exists, but its publisher has retracted it.",
+    fix: "Don’t rely on a retracted paper. Cite it only to discuss the retraction, and say so in the sentence.",
+  },
+  CONTRADICTED: {
+    label: "Contradicted", token: "--v-contradicted", mark: "notequal", underline: "double", severity: 2,
+    description: "The source says something different from the claim.",
+    fix: "The source points the other way. Rewrite the sentence, or cite a source that supports it.",
+  },
+  METADATA_MISMATCH: {
+    label: "Details differ", token: "--v-mismatch", mark: "caret", underline: "dotted", severity: 3,
+    description: "The source exists, but some details in the reference differ from the published record.",
+    fix: "Copy the corrected details below into your reference list.",
+  },
+  UNSUPPORTED: {
+    label: "Unsupported", token: "--v-unsupported", mark: "query", underline: "wavy", severity: 4,
+    description: "The text Verity could read doesn’t establish this claim.",
+    fix: "Reread the source. Narrow the sentence to what it actually shows, or find a source that supports it.",
+  },
+  PARTIAL: {
+    label: "Partly supported", token: "--v-partial", mark: "caret", underline: "dotted", severity: 5,
+    description: "The source supports part of the claim, not all of it.",
+    fix: "Qualify the sentence so it matches what the source covers.",
+  },
+  NEEDS_REVIEW: {
+    label: "Needs review", token: "--v-review", mark: "bracket", underline: "dashed", severity: 6,
+    description: "The signals disagree, so a person should read this one.",
+    fix: "Reread the passage around the quote below before you rely on it.",
+  },
+  NO_ACCESS: {
+    label: "No access", token: "--v-muted", mark: "hollow", underline: "dashed", severity: 7,
+    description: "Verity couldn’t read the source text, so it can’t judge the claim.",
+    fix: "Make sure you have read this source yourself; Verity can’t check it for you.",
+  },
+  UNVERIFIABLE_TYPE: {
+    label: "Not indexed", token: "--v-muted", mark: "hollow", underline: "dashed", severity: 8,
+    description: "A book, report or web page. Scholarly indexes don’t cover these reliably.",
+    fix: "Make sure you have read this source yourself; Verity can’t check it for you.",
+  },
+  VERIFIED: {
+    label: "Verified", token: "--v-verified", mark: "tick", underline: "solid", severity: 9,
+    description: "Found in the index, and the reference details match.",
+    fix: null,
+  },
+  SUPPORTED: {
+    label: "Supported", token: "--v-supported", mark: "tick", underline: "solid", severity: 10,
+    description: "The source says what the essay says it does.",
+    fix: null,
+  },
 };
 
-export const SEVERITY_ORDER: (SourceVerdict | SupportVerdict)[] = [
-  "NOT_FOUND", "RETRACTED", "CONTRADICTED", "METADATA_MISMATCH",
-  "UNSUPPORTED", "PARTIAL", "NEEDS_REVIEW", "NO_ACCESS",
-  "UNVERIFIABLE_TYPE", "VERIFIED", "SUPPORTED",
+export const pigment = (v: Verdict, alpha = 1) => `rgb(var(${VERDICTS[v].token}) / ${alpha})`;
+
+export function worstVerdict(verdicts: Verdict[]): Verdict | null {
+  let worst: Verdict | null = null;
+  for (const v of verdicts) if (!worst || VERDICTS[v].severity < VERDICTS[worst].severity) worst = v;
+  return worst;
+}
+
+/** A verdict that needs a person's attention (everything except the clean ones). */
+export const isIssue = (v: Verdict | null) => v !== null && VERDICTS[v].severity < 7;
+
+/** Ledger line order and wording; keys are JobSummary fields. */
+export const LEDGER: { key: keyof JobSummary; verdict: Verdict; label: string }[] = [
+  { key: "verified", verdict: "VERIFIED", label: "verified" },
+  { key: "metadata_mismatch", verdict: "METADATA_MISMATCH", label: "details differ" },
+  { key: "not_found", verdict: "NOT_FOUND", label: "not found" },
+  { key: "retracted", verdict: "RETRACTED", label: "retracted" },
+  { key: "unverifiable", verdict: "UNVERIFIABLE_TYPE", label: "not indexed" },
+  { key: "supported", verdict: "SUPPORTED", label: "supported" },
+  { key: "partial", verdict: "PARTIAL", label: "partly supported" },
+  { key: "unsupported", verdict: "UNSUPPORTED", label: "unsupported" },
+  { key: "contradicted", verdict: "CONTRADICTED", label: "contradicted" },
+  { key: "needs_review", verdict: "NEEDS_REVIEW", label: "need review" },
+  { key: "no_access", verdict: "NO_ACCESS", label: "no access" },
 ];
 
-export function worstVerdict(verdicts: (SourceVerdict | SupportVerdict)[]): SourceVerdict | SupportVerdict | null {
-  for (const v of SEVERITY_ORDER) {
-    if (verdicts.includes(v)) return v;
-  }
-  return verdicts[0] ?? null;
-}
+export const CONFIDENCE_TALLY: Record<Confidence, number> = { high: 3, medium: 2, low: 1 };
 
-// Border-left color for citation cards
-export const VERDICT_BORDER_COLOR: Record<string, string> = {
-  VERIFIED:          "border-l-verified",
-  METADATA_MISMATCH: "border-l-partial",
-  NOT_FOUND:         "border-l-not-found",
-  RETRACTED:         "border-l-retracted",
-  UNVERIFIABLE_TYPE: "border-l-not-found",
-  SUPPORTED:         "border-l-verified",
-  PARTIAL:           "border-l-partial",
-  UNSUPPORTED:       "border-l-retracted",
-  CONTRADICTED:      "border-l-contradicted",
-  NO_ACCESS:         "border-l-not-found",
-  NEEDS_REVIEW:      "border-l-mismatch",
-};
+export const BASIS_LABEL = { full_text: "Full text", abstract_only: "Abstract only", metadata_only: "Metadata only" } as const;
+
+export const SOURCE_NAME = { crossref: "Crossref", openalex: "OpenAlex", semantic_scholar: "Semantic Scholar" } as const;

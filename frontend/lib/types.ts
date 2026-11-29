@@ -106,10 +106,43 @@ export interface Job {
   cached: boolean;
   degraded_sources: string[];
   error: string | null;
+  /** Essay body without the reference list; ClaimSpan offsets index into it. Absent on older jobs. */
+  text?: string | null;
 }
 
 export interface SSEEvent {
   id: number;
   type: string;
   data: Record<string, unknown>;
+}
+
+export interface SampleInfo {
+  n: number;
+  label: string;
+  topic: string;
+}
+
+export interface EvalClass {
+  n: number;
+  correct: number;
+  accuracy: number;
+}
+
+export interface EvalResults {
+  run_at: string;
+  total: number;
+  source_accuracy: number;
+  support_accuracy: number;
+  precision: number;
+  recall: number;
+  f1: number;
+  by_class: Record<string, EvalClass>;
+  confusion: Record<string, Record<string, number>>;
+  notes?: string;
+}
+
+export interface LocalReview {
+  decision: "agree" | "override";
+  note: string | null;
+  reviewed_at: string;
 }

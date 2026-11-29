@@ -50,7 +50,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
 
       - name: Install
         run: npm ci
@@ -60,6 +60,12 @@ jobs:
 
       - name: Type check
         run: npm run typecheck
+
+      - name: Colour contrast (WCAG AA)
+        run: npm run contrast
+
+      - name: Unit self-checks
+        run: npm test
 
       - name: Build
         run: npm run build

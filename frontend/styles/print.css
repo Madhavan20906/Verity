@@ -1,8 +1,0 @@
-@media print {
-  nav, button, .no-print { display: none !important; }
-  body { background: white; color: black; font-size: 11pt; }
-  h1, h2, h3 { font-family: Georgia, serif; }
-  a { color: black; text-decoration: underline; }
-  .verdict-chip { border: 1px solid currentColor; }
-  page { margin: 2cm; }
-}
