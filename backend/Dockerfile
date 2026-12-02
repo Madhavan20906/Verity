@@ -11,6 +11,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY pyproject.toml .
 RUN pip install --no-cache-dir -e ".[dev]"
 
+# Model cache outside /root: Hugging Face Spaces runs the container as uid 1000
+ENV HF_HOME=/app/.cache/huggingface
+
 # Download models at build time so startup is instant
 RUN python -c "\
 from sentence_transformers import SentenceTransformer; \
@@ -22,7 +25,7 @@ print('Models downloaded.')"
 
 COPY app/ ./app/
 
-RUN mkdir -p /app/data
+RUN mkdir -p /app/data && chmod -R 777 /app/data /app/.cache
 
 EXPOSE 8000
 
