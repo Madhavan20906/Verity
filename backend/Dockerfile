@@ -9,7 +9,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # Install Python deps first (layer cache)
 COPY pyproject.toml .
-RUN pip install --no-cache-dir -e ".[dev]"
+RUN pip install --no-cache-dir -e ".[ml]"
 
 # Model cache outside /root: Hugging Face Spaces runs the container as uid 1000
 ENV HF_HOME=/app/.cache/huggingface

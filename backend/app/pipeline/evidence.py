@@ -121,6 +121,11 @@ async def retrieve_evidence(
     if not sentences:
         return [], basis
 
+    if not get_settings().local_models:
+        from rapidfuzz.fuzz import token_set_ratio
+        ranked = sorted(((s, token_set_ratio(claim, s) / 100.0) for s in sentences), key=lambda x: x[1], reverse=True)
+        return ranked[:5], basis
+
     try:
         embedder = _get_embedder()
         q_emb = embedder.encode([claim], normalize_embeddings=True, show_progress_bar=False)[0]

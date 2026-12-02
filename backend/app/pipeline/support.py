@@ -122,8 +122,10 @@ async def judge_support(
         )
 
     # NLI scoring of top chunks
+    from ..config import get_settings
+    local = get_settings().local_models
     pairs = [(text, claim.text) for text, _ in chunks]
-    nli_scores = await score_pairs_async(pairs)
+    nli_scores = await score_pairs_async(pairs) if local else [{} for _ in pairs]
 
     best_idx, verdict, confidence = _pick_best_chunk(chunks, nli_scores)
     best_text, best_sim = chunks[best_idx]
@@ -134,8 +136,8 @@ async def judge_support(
     use_llm = nli_max < _NLI_TRUST and bool(match)
 
     explanation = ""
+    judged = False
     if use_llm:
-        from ..config import get_settings
         if get_settings().gemini_api_key:
             llm_result = await _llm_judge(
                 claim=claim.text,
@@ -144,6 +146,7 @@ async def judge_support(
                 chunks=chunks[:5],
             )
             if llm_result:
+                judged = True
                 llm_v = _VERDICT_STR_MAP.get(llm_result.get("verdict", ""), verdict)
                 # LLM overrides NLI when NLI is uncertain
                 if nli_max < _NLI_TRUST:
@@ -155,6 +158,11 @@ async def judge_support(
                     best_text = llm_quote
                     best_idx = llm_result.get("chunk_index", best_idx)
                 explanation = llm_result.get("explanation", "")
+
+    if not local and not judged:
+        # No NLI to fall back on: abstain rather than report UNSUPPORTED.
+        verdict, confidence = SupportVerdict.NEEDS_REVIEW, Confidence.LOW
+        explanation = "Automatic judging is unavailable right now; read the quoted passage and decide."
 
     if not explanation:
         v_desc = {
@@ -169,7 +177,7 @@ async def judge_support(
         quote=best_text[:300],
         location=f"Chunk {best_idx} ({basis.value})",
         basis=basis,
-        nli=best_nli,
+        nli=best_nli if local else None,
         quote_verified=best_sim > 0.5,
     )
 

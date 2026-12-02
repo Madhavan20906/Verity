@@ -30,6 +30,8 @@ class Settings(BaseSettings):
     cache_ttl_days: int = 7
 
     # Models
+    # False on 512 MB hosts: lexical passage ranking + Gemini-only support judging, no torch.
+    local_models: bool = True
     embedding_model: str = "BAAI/bge-small-en-v1.5"
     nli_model: str = "cross-encoder/nli-deberta-v3-base"
 
