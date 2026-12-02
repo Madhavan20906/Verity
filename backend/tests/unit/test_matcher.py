@@ -164,6 +164,13 @@ def test_doi_verdict_verified():
     assert verdict == SourceVerdict.VERIFIED
 
 
+def test_doi_without_title_still_checks_year():
+    ref = _ref(year=1979, doi="10.1002/for.3980010406")
+    cand = _match(title="Forecasting time series", year=1982, doi="10.1002/for.3980010406")
+    _, verdict, _ = apply_doi_verdict(ref, cand)
+    assert verdict == SourceVerdict.METADATA_MISMATCH
+
+
 def test_doi_points_to_different_paper():
     ref = _ref(title="Learning outcomes in primary school", doi="10.1038/s12345")
     cand = _match(title="Completely unrelated paper on quantum physics", doi="10.1038/s12345")

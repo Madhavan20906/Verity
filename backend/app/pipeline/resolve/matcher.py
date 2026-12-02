@@ -112,6 +112,9 @@ def pick_best(
         return best, SourceVerdict.VERIFIED, None
 
     if score >= _MISMATCH_THRESHOLD:
+        if ref.ref_type not in _JOURNAL_TYPES:
+            # Books/reports are patchily indexed: a near miss is more likely a different record than a wrong citation.
+            return None, SourceVerdict.UNVERIFIABLE_TYPE, f"Closest indexed record: {best.title!r} ({best.year})."
         note = f"Did you mean: {best.title!r} ({best.year})?"
         return best, SourceVerdict.METADATA_MISMATCH, note
 
@@ -130,6 +133,8 @@ def apply_doi_verdict(
     if not ref.title:
         doi_match.field_diffs = compute_field_diffs(ref, doi_match)
         doi_match.score = 1.0  # trust the DOI
+        if _has_material_diff(ref, doi_match):
+            return doi_match, SourceVerdict.METADATA_MISMATCH, None
         return doi_match, SourceVerdict.VERIFIED, None
 
     ts = _title_sim(ref.title, doi_match.title)

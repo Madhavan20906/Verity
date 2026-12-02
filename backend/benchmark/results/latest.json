@@ -1,0 +1,51 @@
+{
+  "total": 65,
+  "source_accuracy": 0.8769230769230769,
+  "precision": 0.7368421052631579,
+  "recall": 0.9333333333333333,
+  "f1": 0.8235294117647058,
+  "by_class": {
+    "VERIFIED": {
+      "n": 40,
+      "correct": 37,
+      "accuracy": 0.925
+    },
+    "NOT_FOUND": {
+      "n": 5,
+      "correct": 4,
+      "accuracy": 0.8
+    },
+    "METADATA_MISMATCH": {
+      "n": 10,
+      "correct": 9,
+      "accuracy": 0.9
+    },
+    "UNVERIFIABLE_TYPE": {
+      "n": 10,
+      "correct": 7,
+      "accuracy": 0.7
+    }
+  },
+  "confusion": {
+    "VERIFIED": {
+      "VERIFIED": 37,
+      "METADATA_MISMATCH": 3
+    },
+    "NOT_FOUND": {
+      "METADATA_MISMATCH": 1,
+      "NOT_FOUND": 4
+    },
+    "METADATA_MISMATCH": {
+      "METADATA_MISMATCH": 9,
+      "VERIFIED": 1
+    },
+    "UNVERIFIABLE_TYPE": {
+      "UNVERIFIABLE_TYPE": 7,
+      "METADATA_MISMATCH": 2,
+      "VERIFIED": 1
+    }
+  },
+  "run_at": "2026-12-02T04:25:36.021541+00:00",
+  "support_accuracy": 0.0,
+  "notes": "Source verdicts only, on the all split (65 references: real papers, metadata-corrupted copies, fabricated references and books/reports). Precision and recall treat NOT_FOUND, METADATA_MISMATCH and RETRACTED as a flag. Claim-support accuracy is not reported: the dataset's support labels are auto-generated and not yet human-verified. Matcher bugs were fixed after inspecting errors on these items, so treat this as an optimistic estimate; the dev split alone scored 76.9% on 2 December 2026."
+}

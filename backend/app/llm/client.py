@@ -5,6 +5,7 @@ import json
 
 import structlog
 from google import genai
+from google.genai import errors as genai_errors
 from google.genai import types
 from tenacity import retry, stop_after_attempt, wait_exponential
 
@@ -18,7 +19,11 @@ _client: genai.Client | None = None
 def get_client() -> genai.Client:
     global _client
     if _client is None:
-        _client = genai.Client(api_key=get_settings().gemini_api_key)
+        # SDK retries back off up to 60 s per call; fail fast so the model fallback chain kicks in.
+        _client = genai.Client(
+            api_key=get_settings().gemini_api_key,
+            http_options=types.HttpOptions(retry_options=types.HttpRetryOptions(attempts=1)),
+        )
     return _client
 
 
@@ -26,21 +31,39 @@ def get_client() -> genai.Client:
 async def generate_json(system: str, user: str, schema: dict | None = None) -> dict | list:
     """
     Call Gemini with temperature=0 and return parsed JSON.
-    Retries once on failure then raises.
+    GEMINI_MODEL may list several comma-separated models: on quota (429), overload (503)
+    or retired (404) errors the next one is tried. Answers are cached by prompt (temperature 0).
     """
-    settings = get_settings()
-    client = get_client()
+    from ..store.cache import cache_get, cache_set
 
+    prompt = f"{system}\n\n{user}"
+    hit = await cache_get("gemini", "generate_json", {"prompt": prompt})
+    if hit is not None:
+        return hit["v"]
+
+    models = [m.strip() for m in get_settings().gemini_model.split(",") if m.strip()]
+    for i, model in enumerate(models):
+        try:
+            result = await _generate(model, prompt)
+        except genai_errors.APIError as e:
+            if e.code in (404, 429, 503) and i < len(models) - 1:
+                log.warning("llm.fallback", model=model, code=e.code)
+                continue
+            raise
+        await cache_set("gemini", "generate_json", {"prompt": prompt}, {"v": result})
+        return result
+    raise RuntimeError("GEMINI_MODEL is empty")
+
+
+async def _generate(model: str, prompt: str) -> dict | list:
     config = types.GenerateContentConfig(
         temperature=0,
         response_mime_type="application/json",
     )
-
-    prompt = f"{system}\n\n{user}"
-
+    text = ""
     try:
-        response = await client.aio.models.generate_content(
-            model=settings.gemini_model,
+        response = await get_client().aio.models.generate_content(
+            model=model,
             contents=prompt,
             config=config,
         )
@@ -52,7 +75,7 @@ async def generate_json(system: str, user: str, schema: dict | None = None) -> d
                 text = text[4:]
         return json.loads(text)
     except json.JSONDecodeError as e:
-        log.error("llm.json_parse_error", error=str(e), response=text[:200] if 'text' in dir() else "")
+        log.error("llm.json_parse_error", error=str(e), response=text[:200])
         raise
     except Exception as e:
         log.error("llm.generate_error", error=str(e))

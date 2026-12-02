@@ -24,6 +24,8 @@ AutoModelForSequenceClassification.from_pretrained('cross-encoder/nli-deberta-v3
 print('Models downloaded.')"
 
 COPY app/ ./app/
+COPY samples/ ./samples/
+COPY benchmark/results/ ./benchmark/results/
 
 RUN mkdir -p /app/data && chmod -R 777 /app/data /app/.cache
 

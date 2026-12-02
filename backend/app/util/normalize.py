@@ -26,19 +26,28 @@ def norm_for_match(text: str) -> str:
     return collapse_ws(t)
 
 
+_INITIALS_RE = re.compile(r"^(?:[A-Z]\.?-?){1,3}$")
+
+
 def extract_surnames(names: list[str]) -> list[str]:
-    """Extract the last token (surname) from each name, lowercased."""
+    """Surname key per name: last word of the surname, lowercased, accents stripped.
+    "Smith, John", "Smith J", "John Smith" -> "smith"; "van Beers, J" and "Joyce van Beers" -> "beers"."""
     out = []
     for n in names:
         n = n.strip()
         if not n:
             continue
-        # "Smith, John" or "Smith J" or "John Smith"
         if "," in n:
-            out.append(n.split(",")[0].strip().lower())
+            surname = n.split(",")[0]
         else:
             parts = n.split()
-            out.append(parts[-1].lower() if parts else n.lower())
+            words = [p for p in parts if not _INITIALS_RE.match(p)] or parts
+            surname = words[-1]
+        words = surname.split()
+        if not words:
+            continue
+        key = unicodedata.normalize("NFKD", words[-1]).encode("ascii", "ignore").decode().lower()
+        out.append(key or words[-1].lower())
     return out
 
 

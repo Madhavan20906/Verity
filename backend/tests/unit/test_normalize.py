@@ -59,6 +59,9 @@ def test_extract_surnames():
     assert extract_surnames(["Smith, John", "Jones, Anna"]) == ["smith", "jones"]
     assert extract_surnames(["John Smith", "Anna Jones"]) == ["smith", "jones"]
     assert extract_surnames([]) == []
+    assert extract_surnames(["Smith J", "Smith JB"]) == ["smith", "smith"]
+    assert extract_surnames(["Joyce J. B. C. van Beers", "van Beers, J"]) == ["beers", "beers"]
+    assert extract_surnames(["Petr Slavík", "Slavik, P"]) == ["slavik", "slavik"]
 
 
 def test_norm_authors_deduplication():
