@@ -7,7 +7,7 @@
 [![Next.js 15](https://img.shields.io/badge/Next.js-15-black)](https://nextjs.org)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-**Live demo:** [verity-backend.onrender.com](https://verity-backend.onrender.com) · **Submission:** SLAY HACKS 2026 (Dec 7, 2025)
+**Live demo:** _link added at deploy_ · **Submission:** [SLAY HACKS 2026](https://slayy-hacks.devpost.com/)
 
 ---
 
@@ -150,10 +150,11 @@ Results are displayed at `/eval`.
 
 ---
 
-## Deployment (Render)
+## Deployment
 
-Push to GitHub → connect at [render.com](https://render.com) → set env vars in dashboard.  
-`render.yaml` configures both services. Backend gets a 1 GB persistent disk for SQLite.
+- **Frontend → Vercel.** Import the repo, root directory `frontend`, set `NEXT_PUBLIC_API_URL` to the backend URL.
+- **Backend → Hugging Face Spaces (Docker, free CPU tier, 16 GB RAM).** Upload `backend/` as a Docker Space with `app_port: 8000`, set `GEMINI_API_KEY`, the mailto variables and `FRONTEND_ORIGIN` as Space secrets.
+- **Alternative:** `render.yaml` deploys both services to Render (the backend needs a paid plan; the NLI model does not fit in 512 MB).
 
 ---
 
@@ -174,7 +175,7 @@ verity/
 │   └── tests/            42 unit + 3 integration tests
 ├── frontend/
 │   ├── app/              Next.js App Router pages
-│   ├── components/       CitationCard, VerdictBadge, SummaryBar
+│   ├── components/       manuscript, marks, ledger, dossier, command palette
 │   └── lib/              API client, SSE subscription, verdict utils
 ├── .github/workflows/    CI (ruff+mypy+pytest+eslint+build) + keepalive
 ├── render.yaml           One-click Render deploy
@@ -200,4 +201,4 @@ See [/about](/about) for full principles and limitations.
 ## Author
 
 **Madhavan P** · 3rd-year CSE · Chennai Institute of Technology  
-Built for **SLAY HACKS 2026** · Deadline Dec 7, 2025
+Built for **SLAY HACKS 2026**
