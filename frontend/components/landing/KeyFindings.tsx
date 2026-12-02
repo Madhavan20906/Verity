@@ -17,7 +17,7 @@ export function KeyFindings() {
   const figures = [
     { value: pct(data.source_accuracy), label: "of references given the right source verdict" },
     ...(data.support_accuracy > 0 ? [{ value: pct(data.support_accuracy), label: "of claims given the right support verdict" }] : []),
-    { value: data.total.toLocaleString(), label: "held-out references in the test set" },
+    { value: data.total.toLocaleString(), label: "references in the benchmark" },
   ];
 
   return (
@@ -35,7 +35,7 @@ export function KeyFindings() {
         </dl>
       </div>
       <figcaption className="mt-3 text-xs text-graphite">
-        <span className="smallcaps text-ink">Fig. 3</span> Measured on {data.total} held-out references, run {new Date(data.run_at).toLocaleDateString(undefined, { dateStyle: "medium" })}.{" "}
+        <span className="smallcaps text-ink">Fig. 3</span> Measured on {data.total} references (optimistic; see methods), run {new Date(data.run_at).toLocaleDateString(undefined, { dateStyle: "medium" })}.{" "}
         <Link href="/eval" className="underline">Methods and full results</Link>
       </figcaption>
     </figure>

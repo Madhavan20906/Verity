@@ -8,13 +8,10 @@ import type { EvalResults } from "@/lib/types";
 const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
 
 const DATASET = [
-  ["Real, supported", "Real OpenAlex papers across 8 fields; a faithful claim written from the abstract, spot-checked by hand"],
-  ["Real, unsupported", "A claim from paper A cited to paper B in the same field"],
-  ["Real, contradicted", "A faithful claim negated or reversed, checked by hand"],
-  ["Fabricated", "Generated references confirmed absent from Crossref, OpenAlex, Semantic Scholar and Google Scholar"],
-  ["Details corrupted", "Real references with a perturbed year, author, venue or DOI"],
-  ["Retracted", "Real retracted papers from Crossref notices"],
-  ["Grey literature", "Real books, reports and web pages, expected to be marked as not indexed"],
+  ["Real (40)", "Real OpenAlex papers across 8 fields, cited with their true details; expected verified"],
+  ["Details corrupted (10)", "Real references with a perturbed year, first author or venue; expected a details mismatch"],
+  ["Fabricated (5)", "Invented references with fake DOIs; expected not found"],
+  ["Grey literature (10)", "Real books and reports, expected to be marked as not indexed"],
 ];
 
 export default function EvalPage() {
@@ -36,14 +33,16 @@ export default function EvalPage() {
           <h2 id="methods" className="section-label">1 · Methods</h2>
           <div className="mt-5 space-y-4 font-serif text-md leading-relaxed">
             <p>
-              The benchmark mixes real, fabricated, corrupted and retracted references, each paired with a claim. Items are split before any
-              tuning: 40% for setting thresholds, 60% held out for the numbers reported here and never used during development.
+              The benchmark mixes real, fabricated and detail-corrupted references with books and reports, 65 in all. Items were split 40/60
+              into dev and test sets, but matcher bugs were later fixed after looking at errors on both, so the figures below cover all 65
+              references and should be read as optimistic. The dev split alone scored 76.9%. Retracted papers and claim support are not yet
+              in the benchmark.
             </p>
             <p>
               Source verdicts are scored against the expected label for each reference. Support verdicts are scored per claim, and need a
               language-model key to run; when a run is source-only, the support figure is omitted rather than shown as zero.
             </p>
-            <p className="text-graphite">Some labels are semi-synthetic: claims were written by a language model and checked by hand. Fabricated items were confirmed by exhaustive index search.</p>
+            <p className="text-graphite">The set is small and built automatically: the fabricated references carry fake DOIs and were not hand-checked against every index, so treat these numbers as a smoke test, not a published result.</p>
           </div>
         </div>
         <div className="lg:col-span-7">
@@ -81,13 +80,13 @@ export default function EvalPage() {
                 {data.support_accuracy > 0 && <div className="flex flex-col-reverse"><dt className="mt-1 font-serif text-base text-graphite">support-verdict accuracy</dt><dd className="mono text-3xl font-medium">{pct(data.support_accuracy)}</dd></div>}
                 <div className="flex flex-col-reverse"><dt className="mt-1 font-serif text-base text-graphite">F1 (precision {data.precision.toFixed(3)}, recall {data.recall.toFixed(3)})</dt><dd className="mono text-3xl font-medium">{data.f1.toFixed(3)}</dd></div>
               </dl>
-              <figcaption className="mt-4 text-xs text-graphite">Measured on {data.total} held-out references · run {new Date(data.run_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}</figcaption>
+              <figcaption className="mt-4 text-xs text-graphite">Measured on {data.total} references · run {new Date(data.run_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}</figcaption>
             </figure>
 
             {Object.keys(data.by_class).length > 0 && (
               <div className="max-w-3xl">
                 <BooktabsTable
-                  caption={<><span className="smallcaps text-ink">Table 2</span> Accuracy by expected class on the held-out split.</>}
+                  caption={<><span className="smallcaps text-ink">Table 2</span> Accuracy by expected class, all references.</>}
                   head={["Class", "n", "Correct", "Accuracy"]}
                   rows={Object.entries(data.by_class).map(([k, v]) => [k.replace(/_/g, " ").toLowerCase(), v.n, v.correct, pct(v.accuracy)])}
                 />
@@ -97,7 +96,7 @@ export default function EvalPage() {
             {Object.keys(data.confusion).length > 0 && (
               <ConfusionGrid
                 confusion={data.confusion}
-                caption={<><span className="smallcaps text-ink">Fig. 1</span> Source-verdict confusion matrix on the held-out split, n = {data.total}. The diagonal (outlined) is correct.</>}
+                caption={<><span className="smallcaps text-ink">Fig. 1</span> Source-verdict confusion matrix, n = {data.total}. The diagonal (outlined) is correct.</>}
               />
             )}
 
