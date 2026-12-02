@@ -36,16 +36,16 @@
 - [x] Frontend "annotated manuscript": essay with hand-drawn marks on each cited claim, live ledger, evidence dossier per citation
 - [x] Keyboard shortcuts + command palette, verdict filters, teacher agree/override review, printable report
 - [x] Evaluation page (shows "no results yet" until the benchmark has run)
-- [ ] Run benchmark with GEMINI_API_KEY and commit `benchmark/results/latest.json`
-- [ ] Merge `redesign/annotated-manuscript` into `main` and push
+- [x] Run benchmark with GEMINI_API_KEY and commit `backend/benchmark/results/latest.json`
+- [x] Merge `redesign/annotated-manuscript` into `main` and push
 
 ### Deploy
+- [x] Frontend on Vercel: https://verity-bay-two.vercel.app (auto-deploys from `main`)
+- [ ] Backend on Render (free, no card): render.com → sign in with GitHub → New → Blueprint → Verity repo → enter `GEMINI_API_KEY` → Apply
+- [ ] Verify `https://verity-backend.onrender.com/api/health` returns 200
 - [ ] Push `BACKEND_URL` secret to GitHub (for keepalive workflow)
-- [ ] Deploy to Render via `render.yaml`
-- [ ] Set all env vars in Render dashboard
-- [ ] Verify `/api/health` returns 200
-- [ ] Verify frontend loads and sample button works
-- [ ] Add live demo URL to README
+- [ ] Verify a sample essay runs end to end on the live site
+- [x] Add live demo URL to README
 
 ### Submission
 - [ ] Record 3-minute demo video
@@ -87,7 +87,9 @@
 - **Deterministic checks** for existence and metadata: Crossref, OpenAlex and Semantic Scholar, plus retraction notices. Fuzzy matching turns fabricated references into "Did you mean…?" suggestions.
 - **Responsible use:** abstains (`NO_ACCESS` / `NEEDS_REVIEW`) rather than guessing, no single "integrity score", no AI-authorship detection, essays expire after 24 h and are never used for training.
 
-**4. Working demo.** <frontend URL> (built-in sample essays, no sign-up). The backend runs on a free CPU host; the first request after idle may take ~30 s to wake.
+**4. Working demo.** https://verity-bay-two.vercel.app (built-in sample essays, no sign-up). The backend runs on Render's free tier, so the first check after it has been idle takes about a minute to wake. Disclosure: free hosting has 512 MB RAM, so the hosted demo skips the local DeBERTa/bge models and lets Gemini judge claim support alone (it abstains with NEEDS_REVIEW if Gemini is unavailable). The full NLI pipeline runs with `docker compose up` (README).
+
+**Accuracy.** Source verdicts are 87.7% correct (F1 0.824 at catching problem citations) on a 65-reference benchmark of real, metadata-corrupted, fabricated and grey-literature references. That figure is optimistic because matcher bugs were fixed while inspecting these items; the dev split alone scored 76.9%. Claim-support accuracy is not yet measured.
 
 **5. Screenshots.** Landing page, a live report mid-check, the evidence dossier, the printed report, the phone layout.
 

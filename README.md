@@ -7,7 +7,7 @@
 [![Next.js 15](https://img.shields.io/badge/Next.js-15-black)](https://nextjs.org)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-**Live demo:** _link added at deploy_ · **Submission:** [SLAY HACKS 2026](https://slayy-hacks.devpost.com/)
+**Live demo:** [verity-bay-two.vercel.app](https://verity-bay-two.vercel.app) (free hosting: the first check after the backend has been idle takes ~1 minute to wake it) · **Submission:** [SLAY HACKS 2026](https://slayy-hacks.devpost.com/)
 
 ---
 
@@ -39,7 +39,7 @@ Pipeline:
   → aggregate → SSE stream to browser
 ```
 
-**Models (downloaded at Docker build time):**
+**Models (full pipeline; downloaded at Docker build time, skipped on the free hosted demo):**
 - `BAAI/bge-small-en-v1.5` — 100 MB sentence embeddings
 - `cross-encoder/nli-deberta-v3-base` — 700 MB NLI scoring
 
@@ -86,7 +86,7 @@ Frontend → `http://localhost:3000`
 # Backend
 cd backend
 python -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
+pip install -e ".[dev,ml]"   # drop ml and set LOCAL_MODELS=false for a light install
 cp ../.env.example ../.env   # fill in keys
 uvicorn app.main:app --reload
 
@@ -153,8 +153,9 @@ Results are displayed at `/eval`.
 ## Deployment
 
 - **Frontend → Vercel.** Import the repo, root directory `frontend`, set `NEXT_PUBLIC_API_URL` to the backend URL.
-- **Backend → Hugging Face Spaces (Docker, free CPU tier, 16 GB RAM).** Upload `backend/` as a Docker Space with `app_port: 8000`, set `GEMINI_API_KEY`, the mailto variables and `FRONTEND_ORIGIN` as Space secrets.
-- **Alternative:** `render.yaml` deploys both services to Render (the backend needs a paid plan; the NLI model does not fit in 512 MB).
+- **Backend → Render free tier** via `render.yaml` (New → Blueprint, then enter `GEMINI_API_KEY`). Free hosts give 512 MB, so the hosted demo runs with `LOCAL_MODELS=false`: evidence passages are ranked lexically and Gemini judges claim support on its own, abstaining with `NEEDS_REVIEW` when it is unavailable. No torch is installed.
+- **Full pipeline (DeBERTa NLI + bge embeddings):** `docker compose up --build` locally, or any host with ~2 GB RAM using `backend/Dockerfile`, which installs the `[ml]` extra.
+- **Gemini quota:** `GEMINI_MODEL` takes a comma-separated fallback chain; answers are cached by prompt, so repeated sample runs cost nothing.
 
 ---
 
