@@ -8,7 +8,7 @@
 Path: `D:\verity`. All relative imports and scripts assume this root.
 
 **D2: Gemini Flash as LLM**
-Model ID set via `GEMINI_MODEL` env var (default `gemini-2.0-flash-exp`).
+Model ID set via `GEMINI_MODEL` env var (default `gemini-3.5-flash`).
 Confirm live model ID before Phase 2 by calling the API.
 
 **D3: SQLite for all storage**

@@ -8,7 +8,7 @@ class Settings(BaseSettings):
 
     # LLM
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-2.0-flash-exp"
+    gemini_model: str = "gemini-3.5-flash"
 
     # Scholarly APIs
     crossref_mailto: str = "verity@example.com"

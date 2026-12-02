@@ -11,7 +11,7 @@ services:
       - key: GEMINI_API_KEY
         sync: false
       - key: GEMINI_MODEL
-        value: gemini-2.0-flash-exp
+        value: gemini-3.5-flash
       - key: CROSSREF_MAILTO
         sync: false
       - key: OPENALEX_MAILTO

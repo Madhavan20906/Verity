@@ -5,7 +5,7 @@ Never correct, complete, or invent any field. If a field is absent, return null.
 Classify ref_type from cues in the string only.
 Valid ref_type values: journal, conference, preprint, book, chapter, web, report, thesis, dataset, other."""
 
-REF_PARSER_USER = """References (JSON array of {ref_id, raw}):
+REF_PARSER_USER = """References (JSON array of {{ref_id, raw}}):
 {refs_json}
 
 Return a JSON array where each element has:

@@ -10,10 +10,6 @@ import structlog
 
 log = structlog.get_logger()
 
-# DeBERTa-v3 label order: contradiction=0, neutral=1, entailment=2
-_LABEL_MAP = {0: "contradiction", 1: "neutral", 2: "entailment"}
-
-
 @lru_cache(maxsize=1)
 def _get_nli_pipeline():
     from transformers import pipeline
@@ -24,7 +20,6 @@ def _get_nli_pipeline():
     p = pipeline(
         "text-classification",
         model=settings.nli_model,
-        return_all_scores=True,
         device=-1,  # CPU
     )
     log.info("nli.model_loaded")
@@ -35,15 +30,13 @@ def score_pairs(pairs: list[tuple[str, str]]) -> list[dict[str, float]]:
     """
     Score a list of (premise, hypothesis) pairs.
     Returns list of {"entailment": float, "contradiction": float, "neutral": float}.
-    NLI input format: premise + " [SEP] " + hypothesis (DeBERTa accepts this directly).
     """
     if not pairs:
         return []
     try:
         pipe = _get_nli_pipeline()
-        # DeBERTa-v3-base expects [CLS] premise [SEP] hypothesis format
-        inputs = [f"{premise} [SEP] {hypothesis}" for premise, hypothesis in pairs]
-        raw = pipe(inputs, truncation=True, max_length=512)
+        inputs = [{"text": premise, "text_pair": hypothesis} for premise, hypothesis in pairs]
+        raw = pipe(inputs, top_k=None, truncation=True, max_length=512)
         results: list[dict[str, float]] = []
         for item in raw:
             d: dict[str, float] = {"entailment": 0.0, "contradiction": 0.0, "neutral": 0.0}
