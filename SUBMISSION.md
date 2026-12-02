@@ -41,9 +41,9 @@
 
 ### Deploy
 - [x] Frontend on Vercel: https://verity-bay-two.vercel.app (auto-deploys from `main`)
-- [ ] Backend on Render (free, no card): render.com → sign in with GitHub → New → Blueprint → Verity repo → enter `GEMINI_API_KEY` → Apply
-- [ ] Verify `https://verity-backend.onrender.com/api/health` returns 200
-- [ ] Push `BACKEND_URL` secret to GitHub (for keepalive workflow)
+- [x] Backend on Render free tier (Blueprint `verity`): https://verity-backend-t0t0.onrender.com
+- [x] `/api/health` returns 200; CORS allows the Vercel origin
+- [x] Keep-alive workflow pings the backend every 10 min, Dec 2–20
 - [ ] Verify a sample essay runs end to end on the live site
 - [x] Add live demo URL to README
 
@@ -51,14 +51,6 @@
 - [ ] Record 3-minute demo video
 - [ ] Submit project URL to hackathon platform
 - [ ] Add demo video link to README
-
----
-
-## GitHub Secrets to add before submit
-
-| Secret | Value |
-|--------|-------|
-| `BACKEND_URL` | Your Render backend URL (e.g. `https://verity-backend.onrender.com`) |
 
 ---
 

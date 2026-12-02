@@ -2,8 +2,8 @@ name: Keep-alive ping
 
 on:
   schedule:
-    # Every 12 minutes, Dec 5–20 (runs against the backend deploy)
-    - cron: "*/12 * 5-20 12 *"
+    # Render's free tier sleeps after 15 idle minutes; GitHub cron often runs late, so ping every 10 (Dec 2–20).
+    - cron: "*/10 * 2-20 12 *"
   workflow_dispatch:
 
 jobs:
@@ -12,6 +12,6 @@ jobs:
     steps:
       - name: Ping health endpoint
         run: |
-          curl -f "${{ secrets.BACKEND_URL }}/api/health" \
+          curl -f "https://verity-backend-t0t0.onrender.com/api/health" \
             -H "User-Agent: verity-keepalive/1.0" \
-            --max-time 15 || echo "Ping failed but continuing"
+            --max-time 90 || echo "Ping failed but continuing"
