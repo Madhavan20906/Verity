@@ -1,19 +1,19 @@
 {
-  "total": 65,
-  "source_accuracy": 0.8769230769230769,
-  "precision": 0.7368421052631579,
+  "total": 53,
+  "source_accuracy": 0.9245283018867925,
+  "precision": 0.9333333333333333,
   "recall": 0.9333333333333333,
-  "f1": 0.8235294117647058,
+  "f1": 0.9333333333333333,
   "by_class": {
     "VERIFIED": {
-      "n": 40,
-      "correct": 37,
-      "accuracy": 0.925
+      "n": 28,
+      "correct": 28,
+      "accuracy": 1.0
     },
     "NOT_FOUND": {
       "n": 5,
-      "correct": 4,
-      "accuracy": 0.8
+      "correct": 5,
+      "accuracy": 1.0
     },
     "METADATA_MISMATCH": {
       "n": 10,
@@ -28,12 +28,10 @@
   },
   "confusion": {
     "VERIFIED": {
-      "VERIFIED": 37,
-      "METADATA_MISMATCH": 3
+      "VERIFIED": 28
     },
     "NOT_FOUND": {
-      "METADATA_MISMATCH": 1,
-      "NOT_FOUND": 4
+      "NOT_FOUND": 5
     },
     "METADATA_MISMATCH": {
       "METADATA_MISMATCH": 9,
@@ -41,11 +39,332 @@
     },
     "UNVERIFIABLE_TYPE": {
       "UNVERIFIABLE_TYPE": 7,
-      "METADATA_MISMATCH": 2,
-      "VERIFIED": 1
+      "METADATA_MISMATCH": 1,
+      "VERIFIED": 2
     }
   },
-  "run_at": "2026-12-02T04:25:36.021541+00:00",
+  "run_at": "2026-12-22T04:17:42.127548+00:00",
   "support_accuracy": 0.0,
-  "notes": "Source verdicts only, on the all split (65 references: real papers, metadata-corrupted copies, fabricated references and books/reports). Precision and recall treat NOT_FOUND, METADATA_MISMATCH and RETRACTED as a flag. Claim-support accuracy is not reported: the dataset's support labels are auto-generated and not yet human-verified. Matcher bugs were fixed after inspecting errors on these items, so treat this as an optimistic estimate; the dev split alone scored 76.9% on 2 December 2026."
+  "items": [
+    {
+      "id": "bench_real_002",
+      "split": "dev",
+      "expected": "VERIFIED",
+      "got": "VERIFIED"
+    },
+    {
+      "id": "bench_real_003",
+      "split": "test",
+      "expected": "VERIFIED",
+      "got": "VERIFIED"
+    },
+    {
+      "id": "bench_real_004",
+      "split": "test",
+      "expected": "VERIFIED",
+      "got": "VERIFIED"
+    },
+    {
+      "id": "bench_real_005",
+      "split": "test",
+      "expected": "VERIFIED",
+      "got": "VERIFIED"
+    },
+    {
+      "id": "bench_real_008",
+      "split": "test",
+      "expected": "VERIFIED",
+      "got": "VERIFIED"
+    },
+    {
+      "id": "bench_real_012",
+      "split": "dev",
+      "expected": "VERIFIED",
+      "got": "VERIFIED"
+    },
+    {
+      "id": "bench_real_014",
+      "split": "test",
+      "expected": "VERIFIED",
+      "got": "VERIFIED"
+    },
+    {
+      "id": "bench_real_017",
+      "split": "dev",
+      "expected": "VERIFIED",
+      "got": "VERIFIED"
+    },
+    {
+      "id": "bench_real_018",
+      "split": "test",
+      "expected": "VERIFIED",
+      "got": "VERIFIED"
+    },
+    {
+      "id": "bench_real_019",
+      "split": "test",
+      "expected": "VERIFIED",
+      "got": "VERIFIED"
+    },
+    {
+      "id": "bench_real_020",
+      "split": "test",
+      "expected": "VERIFIED",
+      "got": "VERIFIED"
+    },
+    {
+      "id": "bench_real_021",
+      "split": "dev",
+      "expected": "VERIFIED",
+      "got": "VERIFIED"
+    },
+    {
+      "id": "bench_real_022",
+      "split": "dev",
+      "expected": "VERIFIED",
+      "got": "VERIFIED"
+    },
+    {
+      "id": "bench_real_023",
+      "split": "test",
+      "expected": "VERIFIED",
+      "got": "VERIFIED"
+    },
+    {
+      "id": "bench_real_024",
+      "split": "test",
+      "expected": "VERIFIED",
+      "got": "VERIFIED"
+    },
+    {
+      "id": "bench_real_025",
+      "split": "test",
+      "expected": "VERIFIED",
+      "got": "VERIFIED"
+    },
+    {
+      "id": "bench_real_007",
+      "split": "dev",
+      "expected": "VERIFIED",
+      "got": "VERIFIED"
+    },
+    {
+      "id": "bench_real_015",
+      "split": "test",
+      "expected": "VERIFIED",
+      "got": "VERIFIED"
+    },
+    {
+      "id": "bench_real_030",
+      "split": "test",
+      "expected": "VERIFIED",
+      "got": "VERIFIED"
+    },
+    {
+      "id": "bench_real_006",
+      "split": "dev",
+      "expected": "VERIFIED",
+      "got": "VERIFIED"
+    },
+    {
+      "id": "bench_real_013",
+      "split": "test",
+      "expected": "VERIFIED",
+      "got": "VERIFIED"
+    },
+    {
+      "id": "bench_real_009",
+      "split": "test",
+      "expected": "VERIFIED",
+      "got": "VERIFIED"
+    },
+    {
+      "id": "bench_real_010",
+      "split": "test",
+      "expected": "VERIFIED",
+      "got": "VERIFIED"
+    },
+    {
+      "id": "bench_real_011",
+      "split": "dev",
+      "expected": "VERIFIED",
+      "got": "VERIFIED"
+    },
+    {
+      "id": "bench_real_001",
+      "split": "dev",
+      "expected": "VERIFIED",
+      "got": "VERIFIED"
+    },
+    {
+      "id": "bench_real_038",
+      "split": "test",
+      "expected": "VERIFIED",
+      "got": "VERIFIED"
+    },
+    {
+      "id": "bench_real_039",
+      "split": "test",
+      "expected": "VERIFIED",
+      "got": "VERIFIED"
+    },
+    {
+      "id": "bench_real_040",
+      "split": "test",
+      "expected": "VERIFIED",
+      "got": "VERIFIED"
+    },
+    {
+      "id": "bench_fab_001",
+      "split": "dev",
+      "expected": "NOT_FOUND",
+      "got": "NOT_FOUND"
+    },
+    {
+      "id": "bench_fab_002",
+      "split": "dev",
+      "expected": "NOT_FOUND",
+      "got": "NOT_FOUND"
+    },
+    {
+      "id": "bench_fab_003",
+      "split": "test",
+      "expected": "NOT_FOUND",
+      "got": "NOT_FOUND"
+    },
+    {
+      "id": "bench_fab_004",
+      "split": "test",
+      "expected": "NOT_FOUND",
+      "got": "NOT_FOUND"
+    },
+    {
+      "id": "bench_fab_005",
+      "split": "test",
+      "expected": "NOT_FOUND",
+      "got": "NOT_FOUND"
+    },
+    {
+      "id": "bench_corrupt_001",
+      "split": "dev",
+      "expected": "METADATA_MISMATCH",
+      "got": "METADATA_MISMATCH"
+    },
+    {
+      "id": "bench_corrupt_002",
+      "split": "dev",
+      "expected": "METADATA_MISMATCH",
+      "got": "METADATA_MISMATCH"
+    },
+    {
+      "id": "bench_corrupt_003",
+      "split": "test",
+      "expected": "METADATA_MISMATCH",
+      "got": "METADATA_MISMATCH"
+    },
+    {
+      "id": "bench_corrupt_004",
+      "split": "test",
+      "expected": "METADATA_MISMATCH",
+      "got": "METADATA_MISMATCH"
+    },
+    {
+      "id": "bench_corrupt_005",
+      "split": "test",
+      "expected": "METADATA_MISMATCH",
+      "got": "METADATA_MISMATCH"
+    },
+    {
+      "id": "bench_corrupt_006",
+      "split": "dev",
+      "expected": "METADATA_MISMATCH",
+      "got": "METADATA_MISMATCH"
+    },
+    {
+      "id": "bench_corrupt_007",
+      "split": "dev",
+      "expected": "METADATA_MISMATCH",
+      "got": "METADATA_MISMATCH"
+    },
+    {
+      "id": "bench_corrupt_008",
+      "split": "test",
+      "expected": "METADATA_MISMATCH",
+      "got": "VERIFIED"
+    },
+    {
+      "id": "bench_corrupt_009",
+      "split": "test",
+      "expected": "METADATA_MISMATCH",
+      "got": "METADATA_MISMATCH"
+    },
+    {
+      "id": "bench_corrupt_010",
+      "split": "test",
+      "expected": "METADATA_MISMATCH",
+      "got": "METADATA_MISMATCH"
+    },
+    {
+      "id": "bench_grey_001",
+      "split": "dev",
+      "expected": "UNVERIFIABLE_TYPE",
+      "got": "UNVERIFIABLE_TYPE"
+    },
+    {
+      "id": "bench_grey_002",
+      "split": "dev",
+      "expected": "UNVERIFIABLE_TYPE",
+      "got": "METADATA_MISMATCH"
+    },
+    {
+      "id": "bench_grey_003",
+      "split": "test",
+      "expected": "UNVERIFIABLE_TYPE",
+      "got": "UNVERIFIABLE_TYPE"
+    },
+    {
+      "id": "bench_grey_004",
+      "split": "test",
+      "expected": "UNVERIFIABLE_TYPE",
+      "got": "UNVERIFIABLE_TYPE"
+    },
+    {
+      "id": "bench_grey_005",
+      "split": "test",
+      "expected": "UNVERIFIABLE_TYPE",
+      "got": "VERIFIED"
+    },
+    {
+      "id": "bench_grey_006",
+      "split": "dev",
+      "expected": "UNVERIFIABLE_TYPE",
+      "got": "UNVERIFIABLE_TYPE"
+    },
+    {
+      "id": "bench_grey_007",
+      "split": "dev",
+      "expected": "UNVERIFIABLE_TYPE",
+      "got": "VERIFIED"
+    },
+    {
+      "id": "bench_grey_008",
+      "split": "test",
+      "expected": "UNVERIFIABLE_TYPE",
+      "got": "UNVERIFIABLE_TYPE"
+    },
+    {
+      "id": "bench_grey_009",
+      "split": "test",
+      "expected": "UNVERIFIABLE_TYPE",
+      "got": "UNVERIFIABLE_TYPE"
+    },
+    {
+      "id": "bench_grey_010",
+      "split": "test",
+      "expected": "UNVERIFIABLE_TYPE",
+      "got": "UNVERIFIABLE_TYPE"
+    }
+  ],
+  "duplicates_skipped": 12,
+  "notes": "Source verdicts only, on the all split (53 unique references: real papers, metadata-corrupted copies, fabricated references and books/reports; repeated rows are counted once). Precision and recall treat NOT_FOUND, METADATA_MISMATCH and RETRACTED as a flag. Claim-support accuracy is not reported: the dataset's support labels are auto-generated and not yet human-verified. Every item has now been inspected while fixing matcher bugs, so this is a development-set figure, not a held-out score. Before those fixes, the then-untouched dev split scored 76.9% (2 December 2026)."
 }

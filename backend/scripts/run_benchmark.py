@@ -63,13 +63,16 @@ async def _run() -> None:
 
     items = [json.loads(line) for line in DATASET.read_text(encoding="utf-8").splitlines() if line.strip()]
     items = [i for i in items if args.split == "all" or i.get("split") == args.split]
-    print(f"Loaded {len(items)} {args.split} items from {DATASET}")
+    unique = list({i["reference_raw"]: i for i in reversed(items)}.values())[::-1]  # the dataset repeats some rows
+    duplicates, items = len(items) - len(unique), unique
+    print(f"Loaded {len(items)} unique {args.split} items from {DATASET} ({duplicates} duplicate rows skipped)")
 
     # One block → the parser batches 10 references per LLM call, same as a real essay.
     refs = await parse_references("\n\n".join(i["reference_raw"] for i in items))
     assert len(refs) == len(items), f"split {len(refs)} refs from {len(items)} items"
 
     rows: list[tuple[str, str]] = []
+    items_out: list[dict] = []
     for item, ref in zip(items, refs, strict=True):
         expected = item["label_source"]
         try:
@@ -79,19 +82,22 @@ async def _run() -> None:
             print(f"  error on {item['id']}: {e}")
             got = "ERROR"
         rows.append((expected, got))
+        items_out.append({"id": item["id"], "split": item.get("split"), "expected": expected, "got": got})
         print(f"  [{'ok' if got == expected else 'XX'}] {item['id']}: expected={expected} got={got}")
 
     result = score(rows)
     result.update({
         "run_at": datetime.now(UTC).isoformat(),
         "support_accuracy": 0.0,
+        "items": items_out,
+        "duplicates_skipped": duplicates,
         "notes": (
-            f"Source verdicts only, on the {args.split} split ({result['total']} references: real papers, "
-            "metadata-corrupted copies, fabricated references and books/reports). Precision and recall treat "
-            "NOT_FOUND, METADATA_MISMATCH and RETRACTED as a flag. Claim-support accuracy is not reported: "
-            "the dataset's support labels are auto-generated and not yet human-verified. Matcher bugs were fixed "
-            "after inspecting errors on these items, so treat this as an optimistic estimate; the dev split alone "
-            "scored 76.9% on 2 December 2026."
+            f"Source verdicts only, on the {args.split} split ({result['total']} unique references: real papers, "
+            "metadata-corrupted copies, fabricated references and books/reports; repeated rows are counted once). "
+            "Precision and recall treat NOT_FOUND, METADATA_MISMATCH and RETRACTED as a flag. Claim-support accuracy "
+            "is not reported: the dataset's support labels are auto-generated and not yet human-verified. Every item "
+            "has now been inspected while fixing matcher bugs, so this is a development-set figure, not a held-out "
+            "score. Before those fixes, the then-untouched dev split scored 76.9% (2 December 2026)."
         ),
     })
     OUT.parent.mkdir(parents=True, exist_ok=True)
