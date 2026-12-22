@@ -67,3 +67,8 @@ def test_extract_surnames():
 def test_norm_authors_deduplication():
     result = norm_authors(["Smith, J.", "Smith, John"])
     assert "smith" in result
+
+
+def test_unicode_hyphen_in_surname():
+    from app.util.normalize import extract_surnames
+    assert extract_surnames(["Adam Okulicz‐Kozaryn"]) == extract_surnames(["Okulicz-Kozaryn, A"]) == ["okuliczkozaryn"]

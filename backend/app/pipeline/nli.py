@@ -55,7 +55,7 @@ def score_pairs(pairs: list[tuple[str, str]]) -> list[dict[str, float]]:
         return results
     except Exception as e:
         log.error("nli.score_error", error=str(e))
-        return [{"entailment": 0.0, "contradiction": 0.0, "neutral": 1.0}] * len(pairs)
+        return [{} for _ in pairs]  # no score, not a fake "neutral": callers fall back to the LLM judge
 
 
 async def score_pairs_async(pairs: list[tuple[str, str]]) -> list[dict[str, float]]:

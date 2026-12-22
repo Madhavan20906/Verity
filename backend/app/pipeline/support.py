@@ -131,9 +131,9 @@ async def judge_support(
     best_text, best_sim = chunks[best_idx]
     best_nli = nli_scores[best_idx]
 
-    # If NLI confidence is low, use Gemini to arbitrate
-    nli_max = max(best_nli.get("entailment", 0), best_nli.get("contradiction", 0))
-    use_llm = nli_max < _NLI_TRUST and bool(match)
+    # Only confident support skips Gemini. NLI "contradictions" often come from background sentences
+    # ("It has been suggested that X causes Y"), so a contradiction always gets a second opinion.
+    use_llm = not (verdict == SupportVerdict.SUPPORTED and best_nli.get("entailment", 0) >= _NLI_TRUST)
 
     explanation = ""
     judged = False
@@ -143,21 +143,23 @@ async def judge_support(
                 claim=claim.text,
                 title=match.title,
                 year=match.year,
-                chunks=chunks[:5],
+                chunks=chunks,
             )
             if llm_result:
                 judged = True
-                llm_v = _VERDICT_STR_MAP.get(llm_result.get("verdict", ""), verdict)
-                # LLM overrides NLI when NLI is uncertain
-                if nli_max < _NLI_TRUST:
-                    verdict = llm_v
-                    confidence = Confidence.MEDIUM
+                verdict = _VERDICT_STR_MAP.get(llm_result.get("verdict", ""), verdict)
+                confidence = Confidence.MEDIUM
                 # Use LLM quote if provided
                 llm_quote = llm_result.get("quote", "")
                 if llm_quote and len(llm_quote) > 15:
                     best_text = llm_quote
                     best_idx = llm_result.get("chunk_index", best_idx)
                 explanation = llm_result.get("explanation", "")
+
+    if local and use_llm and not judged and verdict == SupportVerdict.CONTRADICTED:
+        # Never accuse on NLI alone.
+        verdict, confidence = SupportVerdict.NEEDS_REVIEW, Confidence.LOW
+        explanation = "A passage may conflict with this claim, but it could not be double-checked; read it and decide."
 
     if not local and not judged:
         # No NLI to fall back on: abstain rather than report UNSUPPORTED.
@@ -177,7 +179,7 @@ async def judge_support(
         quote=best_text[:300],
         location=f"Chunk {best_idx} ({basis.value})",
         basis=basis,
-        nli=best_nli if local else None,
+        nli=best_nli or None,  # None when the NLI model did not run
         quote_verified=best_sim > 0.5,
     )
 

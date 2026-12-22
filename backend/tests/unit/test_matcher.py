@@ -194,3 +194,28 @@ def test_field_diffs_no_diff():
     cand = _match(title="Test", year=2020, authors=["Smith John"])
     diffs = compute_field_diffs(ref, cand)
     assert "year" not in diffs
+
+
+def test_same_topic_different_paper_is_not_found_not_mismatch():
+    # bench_fab_003: a fabricated review whose title resembles a real one by other authors.
+    from app.models.schemas import ParsedReference, SourceMatch
+    from app.models.verdicts import SourceVerdict
+    from app.pipeline.resolve.matcher import pick_best
+    ref = ParsedReference(ref_id="r1", raw="x", title="Machine learning approaches to climate prediction: A comprehensive review",
+                          authors=["Brown, M. T.", "Davis, S. R."], year=2022, venue="Nature Climate Intelligence", ref_type="journal")
+    real = SourceMatch(source="openalex", id="W1", title="Groundwater level prediction using machine learning models: A comprehensive review",
+                       authors=["Tao Hai"], year=2022, venue="Neurocomputing", url="u", score=0)
+    match, verdict, note = pick_best(ref, [real])
+    assert (match, verdict) == (None, SourceVerdict.NOT_FOUND) and note and "Closest indexed record" in note
+
+
+def test_wrong_author_and_year_is_a_different_paper():
+    # bench_fab_002: the cited title's words all appear in a real 1992 report by someone else.
+    from app.models.schemas import ParsedReference, SourceMatch
+    from app.models.verdicts import SourceVerdict
+    from app.pipeline.resolve.matcher import pick_best
+    ref = ParsedReference(ref_id="r1", raw="x", title="Correlates of creative problem solving", authors=["Williams, A. B."],
+                          year=2019, ref_type="journal")
+    other = SourceMatch(source="crossref", id="d", title="Correlates of Creative Problem Solving", authors=["Stewart, S"],
+                        year=1992, url="u", score=0)
+    assert pick_best(ref, [other])[1] == SourceVerdict.NOT_FOUND

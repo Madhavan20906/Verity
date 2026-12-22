@@ -139,7 +139,7 @@ async def run_pipeline(
                     support = list(await asyncio.gather(*support_coros, return_exceptions=False))
                 else:
                     for claim in ref_claims:
-                        support.append(_stub_support(claim.claim_id))
+                        support.append(_stub_support(claim.claim_id, source_verdict))
 
                 await emit_event("citation.done", {"ref_id": ref.ref_id})
 
@@ -180,13 +180,19 @@ async def run_pipeline(
         raise
 
 
-def _stub_support(claim_id: str):
-    """Fallback for unresolved or non-journal sources."""
+_STUB_REASON = {
+    SourceVerdict.NOT_FOUND: "No record of this paper exists in the scholarly indexes, so there is nothing to check the claim against.",
+    SourceVerdict.RETRACTED: "The paper was retracted, so its findings cannot support this claim.",
+}
+
+
+def _stub_support(claim_id: str, source_verdict: SourceVerdict):
+    """Fallback for unresolved, retracted or non-journal sources."""
     from ..models.schemas import SupportResult
     return SupportResult(
         claim_id=claim_id,
         verdict=SupportVerdict.NO_ACCESS,
         confidence=Confidence.LOW,
         evidence=None,
-        explanation="Cannot retrieve source text for this reference type.",
+        explanation=_STUB_REASON.get(source_verdict, "Books, reports and webpages can't be read automatically; check this one by hand."),
     )

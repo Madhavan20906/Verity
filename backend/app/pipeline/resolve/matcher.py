@@ -12,6 +12,7 @@ _JOURNAL_TYPES = {"journal", "conference", "preprint"}
 # Thresholds — tuned on dev split in Phase 3; initial values in DECISIONS.md
 _VERIFIED_THRESHOLD = 0.85
 _MISMATCH_THRESHOLD = 0.60
+_SAME_TITLE = 0.90
 
 
 def _title_sim(a: str | None, b: str | None) -> float:
@@ -112,6 +113,11 @@ def pick_best(
         return best, SourceVerdict.VERIFIED, None
 
     if score >= _MISMATCH_THRESHOLD:
+        if "first_author" in best.field_diffs and ("year" in best.field_diffs or _title_sim(ref.title, best.title) < _SAME_TITLE):
+            # A miscitation usually gets one thing wrong. A different lead author plus a different title or year
+            # is another paper on the same topic (token_set_ratio scores a short title inside a longer one as 1.0).
+            verdict = SourceVerdict.NOT_FOUND if ref.ref_type in _JOURNAL_TYPES else SourceVerdict.UNVERIFIABLE_TYPE
+            return None, verdict, f"Closest indexed record: {best.title!r} ({best.year})."
         if ref.ref_type not in _JOURNAL_TYPES:
             # Books/reports are patchily indexed: a near miss is more likely a different record than a wrong citation.
             return None, SourceVerdict.UNVERIFIABLE_TYPE, f"Closest indexed record: {best.title!r} ({best.year})."

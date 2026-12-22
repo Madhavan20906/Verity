@@ -25,16 +25,17 @@ def _make_headers(mailto: str) -> dict:
 
 
 def _parse_work(w: dict) -> SourceMatch:
-    authors = [a.get("author", {}).get("display_name", "") for a in w.get("authorships", [])]
+    # OpenAlex sends explicit nulls (source, author, title), so `.get(k, {})` is not enough.
+    authors = [n for a in w.get("authorships") or [] if (n := (a.get("author") or {}).get("display_name"))]
     doi = (w.get("doi") or "").replace("https://doi.org/", "").strip() or None
-    venue = (w.get("primary_location") or {}).get("source", {}).get("display_name", "") or ""
+    venue = ((w.get("primary_location") or {}).get("source") or {}).get("display_name") or ""
     year = w.get("publication_year")
 
     return SourceMatch(
         source="openalex",
         id=w.get("id", ""),
         doi=doi,
-        title=w.get("title", ""),
+        title=w.get("title") or "",
         authors=authors,
         year=year,
         venue=venue,

@@ -24,9 +24,10 @@ _AUTHOR_YEAR_RE = re.compile(
     r"(?:;\s*[A-Z][A-Za-z\-]+(?:\s+et\s+al\.)?(?:\s+(?:&|and)\s+[A-Z][A-Za-z\-]+)?(?:,\s*\d{4}[a-z]?)?)*)\)"
 )
 
-# Narrative: Smith (2020) or Smith and Lee (2020)
+# Narrative: Smith (2020), Smith and Lee (2020), Smith and colleagues (2020)
 _NARRATIVE_RE = re.compile(
-    r"([A-Z][A-Za-z\-]+(?:\s+(?:and|&)\s+[A-Z][A-Za-z\-]+)?(?:\s+et\s+al\.)?)\s+\((\d{4}[a-z]?)\)"
+    r"([A-Z][A-Za-z\-]+(?:\s+(?:and|&)\s+[A-Z][A-Za-z\-]+)?"
+    r"(?:\s+et\s+al\.|\s+and\s+(?:colleagues|co-?workers|co-?authors))?)\s+\((\d{4}[a-z]?)\)"
 )
 
 

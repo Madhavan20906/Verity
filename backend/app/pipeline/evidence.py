@@ -14,8 +14,9 @@ from ..models.verdicts import EvidenceBasis
 
 log = structlog.get_logger()
 
-_ABSTRACT_MAX_CHUNKS = 8
+_ABSTRACT_MAX_CHUNKS = 30  # structured abstracts put their findings last, so never cut the tail
 _FULLTEXT_MAX_CHUNKS = 400
+_FULLTEXT_TOP_K = 5
 
 
 @lru_cache(maxsize=1)
@@ -121,16 +122,19 @@ async def retrieve_evidence(
     if not sentences:
         return [], basis
 
+    # An abstract is short enough to judge whole; full text is cut to the best few sentences.
+    k = _FULLTEXT_TOP_K if basis == EvidenceBasis.FULL_TEXT else len(sentences)
+
     if not get_settings().local_models:
         from rapidfuzz.fuzz import token_set_ratio
         ranked = sorted(((s, token_set_ratio(claim, s) / 100.0) for s in sentences), key=lambda x: x[1], reverse=True)
-        return ranked[:5], basis
+        return ranked[:k], basis
 
     try:
         embedder = _get_embedder()
         q_emb = embedder.encode([claim], normalize_embeddings=True, show_progress_bar=False)[0]
         s_emb = embedder.encode(sentences, normalize_embeddings=True, show_progress_bar=False, batch_size=64)
-        return _cosine_top_k(q_emb, s_emb, sentences, k=5), basis
+        return _cosine_top_k(q_emb, s_emb, sentences, k=k), basis
     except Exception as e:
         log.error("evidence.embed_error", error=str(e))
         return [], basis

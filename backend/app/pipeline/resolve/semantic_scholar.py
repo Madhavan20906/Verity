@@ -30,15 +30,15 @@ def _make_headers(api_key: str = "") -> dict:
 def _parse_paper(p: dict) -> SourceMatch:
     ext = p.get("externalIds", {}) or {}
     doi = ext.get("DOI") or None
-    authors = [a.get("name", "") for a in p.get("authors", [])]
+    authors = [a["name"] for a in p.get("authors") or [] if a.get("name")]
     return SourceMatch(
         source="semantic_scholar",
         id=p.get("paperId", ""),
         doi=doi,
-        title=p.get("title", ""),
+        title=p.get("title") or "",
         authors=authors,
         year=p.get("year"),
-        venue=p.get("venue", ""),
+        venue=p.get("venue") or "",
         url=f"https://doi.org/{doi}" if doi else f"https://www.semanticscholar.org/paper/{p.get('paperId','')}",
         score=0.0,
         field_diffs={},

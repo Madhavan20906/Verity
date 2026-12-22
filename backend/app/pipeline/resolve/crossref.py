@@ -45,7 +45,7 @@ def _parse_work(work: dict, source: Literal["crossref", "openalex", "semantic_sc
     title = titles[0] if titles else ""
 
     venues = work.get("container-title", [])
-    venue = venues[0] if venues else work.get("publisher", "")
+    venue = venues[0] if venues else ""  # the publisher is not a venue (SSRN preprints read "Elsevier BV")
 
     doi = work.get("DOI", "")
     strip_jats(work.get("abstract", "") or "")
@@ -64,18 +64,21 @@ def _parse_work(work: dict, source: Literal["crossref", "openalex", "semantic_sc
     )
 
 
+class RateLimited(Exception):
+    """429 from Crossref: retry, and never cache it as 'DOI not found'."""
+
+
 @retry(
     stop=stop_after_attempt(3),
     wait=wait_exponential(multiplier=1, min=1, max=8),
-    retry=retry_if_exception_type((httpx.TimeoutException, httpx.NetworkError)),
+    retry=retry_if_exception_type((httpx.TimeoutException, httpx.NetworkError, RateLimited)),
     reraise=True,
 )
 async def _get(client: httpx.AsyncClient, url: str, params: dict) -> dict | None:
     async with _SEM:
         resp = await client.get(url, params=params)
     if resp.status_code == 429:
-        await asyncio.sleep(2)
-        return None
+        raise RateLimited()
     if resp.status_code == 404:
         return None
     resp.raise_for_status()
@@ -155,31 +158,28 @@ async def get_retraction_info(doi: str) -> dict | None:
     if not work:
         return None
 
-    # Check update-to list
-    for update in work.get("update-to", []):
-        utype = update.get("type", "").lower()
-        if utype in ("retraction", "expression-of-concern", "correction"):
-            return {
-                "type": utype,
-                "notice_doi": update.get("DOI"),
-                "date": update.get("updated", {}).get("date-parts", [[None]])[0][0],
-                "source": "crossref",
-            }
+    return retraction_from_work(work)
 
-    # Check relation
-    relation = work.get("relation", {})
-    if "is-retracted-by" in relation:
-        notices = relation["is-retracted-by"]
-        if notices:
-            return {
-                "type": "retraction",
-                "notice_doi": notices[0].get("id"),
-                "date": None,
-                "source": "crossref",
-            }
 
-    # Check is-retracted boolean (newer Crossref schema)
+_SERIOUS = ("retraction", "withdrawal", "expression-of-concern")  # corrections are not flags
+
+
+def retraction_from_work(work: dict) -> dict | None:
+    """Pick the most serious retraction-type notice from a Crossref work record."""
+    # `updated-by` carries Retraction Watch data on the original article; `update-to` is the older form.
+    notices = [n for n in (work.get("updated-by") or []) + (work.get("update-to") or [])
+               if (n.get("type") or "").lower() in _SERIOUS]
+    if notices:
+        n = min(notices, key=lambda n: _SERIOUS.index(n["type"].lower()))
+        return {
+            "type": "retraction" if n["type"].lower() == "withdrawal" else n["type"].lower(),
+            "notice_doi": n.get("DOI"),
+            "date": (n.get("updated", {}).get("date-parts") or [[None]])[0][0],
+            "source": n.get("source") or "crossref",
+        }
+    retracted_by = (work.get("relation") or {}).get("is-retracted-by")
+    if retracted_by:
+        return {"type": "retraction", "notice_doi": retracted_by[0].get("id"), "date": None, "source": "crossref"}
     if work.get("is-retracted"):
         return {"type": "retraction", "notice_doi": None, "date": None, "source": "crossref"}
-
     return None

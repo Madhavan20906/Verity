@@ -47,6 +47,7 @@ def extract_surnames(names: list[str]) -> list[str]:
         if not words:
             continue
         key = unicodedata.normalize("NFKD", words[-1]).encode("ascii", "ignore").decode().lower()
+        key = re.sub(r"[^a-z0-9]", "", key)  # hyphens vary: "Okulicz‐Kozaryn" (U+2010) vs "Okulicz-Kozaryn"
         out.append(key or words[-1].lower())
     return out
 
