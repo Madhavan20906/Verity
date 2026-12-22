@@ -64,7 +64,7 @@ async def _get(client: httpx.AsyncClient, url: str, params: dict) -> dict | None
     return resp.json()
 
 
-async def lookup_doi(doi: str) -> SourceMatch | None:
+async def _fetch_doi(doi: str) -> dict | None:
     settings = get_settings()
     path = f"/graph/v1/paper/DOI:{doi}"
     params = {"fields": _FIELDS}
@@ -82,8 +82,18 @@ async def lookup_doi(doi: str) -> SourceMatch | None:
                 return None
         if cached:
             await cache_set(_HOST, path, params, cached, settings.cache_ttl_days)
+    return cached if cached and cached.get("paperId") else None
 
-    return _parse_paper(cached) if cached and cached.get("paperId") else None
+
+async def lookup_doi(doi: str) -> SourceMatch | None:
+    paper = await _fetch_doi(doi)
+    return _parse_paper(paper) if paper else None
+
+
+async def get_abstract(doi: str) -> str | None:
+    """Fallback abstract source when OpenAlex has none (or refuses a cloud host's requests)."""
+    paper = await _fetch_doi(doi)
+    return (paper or {}).get("abstract") or None
 
 
 async def search(ref: ParsedReference, limit: int = 5) -> list[SourceMatch]:

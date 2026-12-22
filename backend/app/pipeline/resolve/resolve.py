@@ -30,7 +30,7 @@ async def resolve(ref: ParsedReference) -> tuple[SourceMatch | None, SourceVerdi
             match: SourceMatch | None
             match, verdict, note = apply_doi_verdict(ref, doi_match)
             if verdict in (SourceVerdict.VERIFIED, SourceVerdict.METADATA_MISMATCH):
-                return match, verdict, note, abstract, oa_pdf_url
+                return match, verdict, note, abstract or await semantic_scholar.get_abstract(doi), oa_pdf_url
         else:
             log.info("resolve.doi_not_found", doi=doi)
 
@@ -41,7 +41,7 @@ async def resolve(ref: ParsedReference) -> tuple[SourceMatch | None, SourceVerdi
     abstract, oa_url = None, None
     if match and match.doi:
         _, abstract_txt, oa_url = await openalex.lookup_doi(match.doi)
-        abstract = abstract_txt
+        abstract = abstract_txt or await semantic_scholar.get_abstract(match.doi)
     return match, verdict, note, abstract, oa_url
 
 

@@ -67,6 +67,7 @@ async def _get(client: httpx.AsyncClient, url: str, params: dict) -> dict | None
     async with _SEM:
         resp = await client.get(url, params=params)
     if resp.status_code in (429, 503):
+        log.warning("openalex.throttled", status=resp.status_code)
         await asyncio.sleep(2)
         return None
     if resp.status_code == 404:
