@@ -121,8 +121,11 @@ python scripts/verity_check.py samples/sample1_homework.txt
 
 ## Sample essays
 
+The hosted demo replays a saved run of each sample (recorded by `scripts/record_samples.py`; the report says whether the local NLI model took part), so samples open in seconds and never depend on free-tier quotas. The report says so, and **Re-run it live** starts a fresh check. Pasted essays always run live.
+
 | # | Topic | Expected |
 |---|-------|---------|
+| 4 | Chatbot answer: do vaccines cause autism? | One of every problem: fabricated study (NOT\_FOUND), Wakefield 1998 (RETRACTED, with the 2010 notice), Hviid 2019 cited for the opposite of its finding (CONTRADICTED), Madsen 2002 with the wrong year (METADATA\_MISMATCH), Jain 2015 (SUPPORTED), a WHO web page (UNVERIFIABLE) |
 | 1 | Homework & achievement | 2× VERIFIED journal articles; 2× UNVERIFIABLE books |
 | 2 | Metacognition in higher education | 4–5× VERIFIED; real DOIs throughout |
 | 3 | Climate change mitigation | 2× real refs; 2× fabricated → NOT\_FOUND |
@@ -172,7 +175,7 @@ verity/
 │   │   ├── store/        SQLite (aiosqlite) + cache + TTL cleanup
 │   │   └── util/         text normalization + DOI extraction
 │   ├── scripts/          CLI tools + benchmark runner
-│   ├── samples/          3 built-in essays
+│   ├── samples/          4 built-in essays + recorded runs
 │   └── tests/            42 unit + 3 integration tests
 ├── frontend/
 │   ├── app/              Next.js App Router pages

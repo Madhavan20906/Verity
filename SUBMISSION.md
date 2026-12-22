@@ -43,7 +43,7 @@
 - [x] Frontend on Vercel: https://verity-bay-two.vercel.app (auto-deploys from `main`)
 - [x] Backend on Render free tier (Blueprint `verity`): https://verity-backend-t0t0.onrender.com
 - [x] `/api/health` returns 200; CORS allows the Vercel origin
-- [x] Keep-alive workflow pings the backend every 10 min, Dec 2–20
+- [x] Keep-alive workflow pings the backend every 10 min, through January (judging)
 - [ ] Verify a sample essay runs end to end on the live site
 - [x] Add live demo URL to README
 
@@ -58,9 +58,9 @@
 
 1. **[0:00] The problem (20 s).** AI tools invent references that look real; teachers can't check 30 essays × 15 citations by hand.
 2. **[0:20] Landing page.** Show the specimen: a marked-up essay page, the proofreader's stamp.
-3. **[0:35] Run the fabricated-references sample.** Marks appear on the essay as each citation resolves over SSE; the ledger counts up live.
-4. **[1:10] Open a NOT_FOUND citation.** Dossier shows what was written vs. the closest real paper ("Did you mean…?").
-5. **[1:40] Open a SUPPORTED / PARTIAL claim.** Show the verbatim quote from the source and the NLI + Gemini judgment.
+3. **[0:35] Open the "AI chatbot answer" sample (vaccines and autism).** Marks appear on the essay as each citation resolves over SSE; the ledger fills with every kind of problem.
+4. **[1:00] The contradicted claim.** Click "Hviid et al. (2019)": the essay says MMR raised autism risk by 20%; the source says hazard ratio 0.93. Side by side.
+5. **[1:25] The retracted and fabricated ones.** Wakefield 1998 gets the RETRACTED stamp with a link to the 2010 notice; the invented "Henderson & Okafor" study is in no index. Then Madsen: real paper, wrong year, claim still supported.
 6. **[2:10] Teacher workflow.** Filter by verdict, keyboard through flags (j/k), agree or override a verdict (a/o), print the report.
 7. **[2:35] /eval and /about.** Benchmark numbers, then the limits: verification not accusation, no AI-text detection, essays deleted after 24 h.
 
@@ -79,9 +79,9 @@
 - **Deterministic checks** for existence and metadata: Crossref, OpenAlex and Semantic Scholar, plus retraction notices. Fuzzy matching turns fabricated references into "Did you mean…?" suggestions.
 - **Responsible use:** abstains (`NO_ACCESS` / `NEEDS_REVIEW`) rather than guessing, no single "integrity score", no AI-authorship detection, essays expire after 24 h and are never used for training.
 
-**4. Working demo.** https://verity-bay-two.vercel.app (built-in sample essays, no sign-up). The backend runs on Render's free tier, so the first check after it has been idle takes about a minute to wake. Disclosure: free hosting has 512 MB RAM, so the hosted demo skips the local DeBERTa/bge models and lets Gemini judge claim support alone (it abstains with NEEDS_REVIEW if Gemini is unavailable). The full NLI pipeline runs with `docker compose up` (README).
+**4. Working demo.** https://verity-bay-two.vercel.app (built-in sample essays, no sign-up). Samples replay a saved run of the real pipeline, so they open in seconds; the report says it is a saved run and has a "Re-run it live" button. Pasted or uploaded essays always run live. The backend runs on Render's free tier, so the first check after it has been idle takes about a minute to wake. Disclosure: free hosting has 512 MB RAM, so the hosted demo skips the local DeBERTa/bge models and lets Gemini judge claim support alone (it abstains with NEEDS_REVIEW if Gemini is unavailable). The full NLI pipeline runs with `docker compose up` (README).
 
-**Accuracy.** Source verdicts are 87.7% correct (F1 0.824 at catching problem citations) on a 65-reference benchmark of real, metadata-corrupted, fabricated and grey-literature references. That figure is optimistic because matcher bugs were fixed while inspecting these items; the dev split alone scored 76.9%. Claim-support accuracy is not yet measured.
+**Accuracy.** Source verdicts are 92.5% correct (precision and recall 0.933 at flagging problem citations) on 53 unique references: real, metadata-corrupted, fabricated and grey-literature. All 28 real papers passed with no false flag and all 5 fabricated ones were caught. This is a development-set figure: matcher bugs were fixed after inspecting errors on every item, and before those fixes the untouched dev split scored 76.9%. Claim-support accuracy is not yet measured.
 
 **5. Screenshots.** Landing page, a live report mid-check, the evidence dossier, the printed report, the phone layout.
 
