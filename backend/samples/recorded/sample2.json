@@ -1,0 +1,544 @@
+{
+ "recorded_at": "2026-12-22",
+ "local_models": true,
+ "nli_used": false,
+ "events": [
+  {
+   "type": "job.started",
+   "data": {
+    "job_id": "0a79fa7b-5080-4782-9aef-3c1b5bb9e972"
+   }
+  },
+  {
+   "type": "ingest.done",
+   "data": {
+    "words": 369,
+    "pages": 0
+   }
+  },
+  {
+   "type": "refs.parsed",
+   "data": {
+    "count": 5,
+    "refs": [
+     {
+      "ref_id": "R1",
+      "raw": "Coutinho, S. A. (2007). The relationship between goals, metacognition, and acade",
+      "doi": null
+     },
+     {
+      "ref_id": "R2",
+      "raw": "Dignath, C., & Büttner, G. (2008). Components of fostering self-regulated learni",
+      "doi": "10.1007/s11409-008-9029-x"
+     },
+     {
+      "ref_id": "R3",
+      "raw": "Flavell, J. H. (1979). Metacognition and cognitive monitoring: A new area of cog",
+      "doi": "10.1037/0003-066X.34.10.906"
+     },
+     {
+      "ref_id": "R4",
+      "raw": "Schraw, G., & Dennison, R. S. (1994). Assessing metacognitive awareness. Contemp",
+      "doi": "10.1006/ceps.1994.1033"
+     },
+     {
+      "ref_id": "R5",
+      "raw": "Zimmerman, B. J. (2000). Attaining self-regulation: A social cognitive perspecti",
+      "doi": "10.1016/B978-012109890-2/50031-7"
+     }
+    ]
+   }
+  },
+  {
+   "type": "claims.linked",
+   "data": {
+    "count": 4,
+    "uncited": [
+     "R2"
+    ],
+    "claims": [
+     {
+      "claim_id": "C1",
+      "text": "Flavell (1979) introduced the term metacognition and distinguished between metacognitive knowledge (what a learner knows about cognition) and metacognitive regulation (how a learner monitors and controls cognitive processes).",
+      "start": 335,
+      "end": 561,
+      "ref_ids": [
+       "R3"
+      ],
+      "link_method": "author_year"
+     },
+     {
+      "claim_id": "C2",
+      "text": "Zimmerman (2000) developed a cyclical model of self-regulated learning in which metacognition plays a central role.",
+      "start": 644,
+      "end": 760,
+      "ref_ids": [
+       "R5"
+      ],
+      "link_method": "author_year"
+     },
+     {
+      "claim_id": "C3",
+      "text": "Schraw and Dennison (1994) developed the Metacognitive Awareness Inventory (MAI), a widely used self-report measure of metacognitive knowledge and regulation.",
+      "start": 1380,
+      "end": 1539,
+      "ref_ids": [
+       "R4"
+      ],
+      "link_method": "author_year"
+     },
+     {
+      "claim_id": "C4",
+      "text": "Subsequent research using the MAI has confirmed its predictive validity for GPA and course performance in undergraduate populations (Coutinho, 2007).",
+      "start": 1539,
+      "end": 1690,
+      "ref_ids": [
+       "R1"
+      ],
+      "link_method": "author_year"
+     }
+    ]
+   }
+  },
+  {
+   "type": "citation.resolved",
+   "data": {
+    "ref_id": "R2",
+    "source_verdict": "VERIFIED",
+    "match": {
+     "source": "crossref",
+     "id": "10.1007/s11409-008-9029-x",
+     "doi": "10.1007/s11409-008-9029-x",
+     "title": "Components of fostering self-regulated learning among students. A meta-analysis on intervention studies at primary and secondary school level",
+     "authors": [
+      "Dignath, C",
+      "Büttner, G"
+     ],
+     "year": 2008,
+     "venue": "Metacognition and Learning",
+     "url": "https://doi.org/10.1007/s11409-008-9029-x",
+     "score": 1.0,
+     "field_diffs": {}
+    }
+   }
+  },
+  {
+   "type": "citation.resolved",
+   "data": {
+    "ref_id": "R3",
+    "source_verdict": "VERIFIED",
+    "match": {
+     "source": "crossref",
+     "id": "10.1037/0003-066x.34.10.906",
+     "doi": "10.1037/0003-066x.34.10.906",
+     "title": "Metacognition and cognitive monitoring: A new area of cognitive–developmental inquiry.",
+     "authors": [
+      "Flavell, J"
+     ],
+     "year": 1979,
+     "venue": "American Psychologist",
+     "url": "https://doi.org/10.1037/0003-066x.34.10.906",
+     "score": 1.0,
+     "field_diffs": {}
+    }
+   }
+  },
+  {
+   "type": "citation.resolved",
+   "data": {
+    "ref_id": "R4",
+    "source_verdict": "VERIFIED",
+    "match": {
+     "source": "crossref",
+     "id": "10.1006/ceps.1994.1033",
+     "doi": "10.1006/ceps.1994.1033",
+     "title": "Assessing Metacognitive Awareness",
+     "authors": [
+      "Schraw, G",
+      "Dennison, R"
+     ],
+     "year": 1994,
+     "venue": "Contemporary Educational Psychology",
+     "url": "https://doi.org/10.1006/ceps.1994.1033",
+     "score": 1.0,
+     "field_diffs": {}
+    }
+   }
+  },
+  {
+   "type": "citation.resolved",
+   "data": {
+    "ref_id": "R5",
+    "source_verdict": "VERIFIED",
+    "match": {
+     "source": "crossref",
+     "id": "10.1016/b978-012109890-2/50031-7",
+     "doi": "10.1016/b978-012109890-2/50031-7",
+     "title": "Attaining Self-Regulation",
+     "authors": [
+      "Zimmerman, B"
+     ],
+     "year": 2000,
+     "venue": "Handbook of Self-Regulation",
+     "url": "https://doi.org/10.1016/b978-012109890-2/50031-7",
+     "score": 1.0,
+     "field_diffs": {}
+    }
+   }
+  },
+  {
+   "type": "citation.done",
+   "data": {
+    "ref_id": "R2"
+   }
+  },
+  {
+   "type": "citation.done",
+   "data": {
+    "ref_id": "R5"
+   }
+  },
+  {
+   "type": "citation.done",
+   "data": {
+    "ref_id": "R4"
+   }
+  },
+  {
+   "type": "citation.done",
+   "data": {
+    "ref_id": "R3"
+   }
+  },
+  {
+   "type": "citation.resolved",
+   "data": {
+    "ref_id": "R1",
+    "source_verdict": "VERIFIED",
+    "match": {
+     "source": "openalex",
+     "id": "https://openalex.org/W1592460624",
+     "doi": null,
+     "title": "The relationship between goals, metacognition, and academic success",
+     "authors": [
+      "Savia A. Coutinho"
+     ],
+     "year": 2007,
+     "venue": "Educate~/Educate",
+     "url": "https://openalex.org/W1592460624",
+     "score": 1.0,
+     "field_diffs": {}
+    }
+   }
+  },
+  {
+   "type": "citation.done",
+   "data": {
+    "ref_id": "R1"
+   }
+  },
+  {
+   "type": "job.completed",
+   "data": {
+    "summary": {
+     "total": 5,
+     "verified": 5,
+     "metadata_mismatch": 0,
+     "not_found": 0,
+     "retracted": 0,
+     "unverifiable": 0,
+     "supported": 0,
+     "partial": 0,
+     "unsupported": 0,
+     "contradicted": 0,
+     "no_access": 4,
+     "needs_review": 0,
+     "uncited": 0
+    }
+   }
+  }
+ ],
+ "job": {
+  "words": 369,
+  "pages": 0,
+  "summary": {
+   "total": 5,
+   "verified": 5,
+   "metadata_mismatch": 0,
+   "not_found": 0,
+   "retracted": 0,
+   "unverifiable": 0,
+   "supported": 0,
+   "partial": 0,
+   "unsupported": 0,
+   "contradicted": 0,
+   "no_access": 4,
+   "needs_review": 0,
+   "uncited": 0
+  },
+  "results": [
+   {
+    "ref": {
+     "ref_id": "R1",
+     "raw": "Coutinho, S. A. (2007). The relationship between goals, metacognition, and academic success. Educate, 7(1), 39-47.",
+     "marker": null,
+     "title": "The relationship between goals, metacognition, and academic success",
+     "authors": [
+      "Coutinho, S. A."
+     ],
+     "year": 2007,
+     "venue": "Educate",
+     "doi": null,
+     "url": null,
+     "ref_type": "journal",
+     "parse_confidence": 1.0
+    },
+    "claims": [
+     {
+      "claim_id": "C4",
+      "text": "Subsequent research using the MAI has confirmed its predictive validity for GPA and course performance in undergraduate populations (Coutinho, 2007).",
+      "start": 1539,
+      "end": 1690,
+      "ref_ids": [
+       "R1"
+      ],
+      "link_method": "author_year"
+     }
+    ],
+    "match": {
+     "source": "openalex",
+     "id": "https://openalex.org/W1592460624",
+     "doi": null,
+     "title": "The relationship between goals, metacognition, and academic success",
+     "authors": [
+      "Savia A. Coutinho"
+     ],
+     "year": 2007,
+     "venue": "Educate~/Educate",
+     "url": "https://openalex.org/W1592460624",
+     "score": 1.0,
+     "field_diffs": {}
+    },
+    "source_verdict": "VERIFIED",
+    "retraction": null,
+    "support": [
+     {
+      "claim_id": "C4",
+      "verdict": "NO_ACCESS",
+      "confidence": "low",
+      "evidence": null,
+      "explanation": "No accessible text found for this source."
+     }
+    ],
+    "reviewed": null
+   },
+   {
+    "ref": {
+     "ref_id": "R3",
+     "raw": "Flavell, J. H. (1979). Metacognition and cognitive monitoring: A new area of cognitive-developmental inquiry. American Psychologist, 34(10), 906-911. https://doi.org/10.1037/0003-066X.34.10.906",
+     "marker": null,
+     "title": "Metacognition and cognitive monitoring: A new area of cognitive-developmental inquiry",
+     "authors": [
+      "Flavell, J. H."
+     ],
+     "year": 1979,
+     "venue": "American Psychologist",
+     "doi": "10.1037/0003-066X.34.10.906",
+     "url": "https://doi.org/10.1037/0003-066X.34.10.906",
+     "ref_type": "journal",
+     "parse_confidence": 1.0
+    },
+    "claims": [
+     {
+      "claim_id": "C1",
+      "text": "Flavell (1979) introduced the term metacognition and distinguished between metacognitive knowledge (what a learner knows about cognition) and metacognitive regulation (how a learner monitors and controls cognitive processes).",
+      "start": 335,
+      "end": 561,
+      "ref_ids": [
+       "R3"
+      ],
+      "link_method": "author_year"
+     }
+    ],
+    "match": {
+     "source": "crossref",
+     "id": "10.1037/0003-066x.34.10.906",
+     "doi": "10.1037/0003-066x.34.10.906",
+     "title": "Metacognition and cognitive monitoring: A new area of cognitive–developmental inquiry.",
+     "authors": [
+      "Flavell, J"
+     ],
+     "year": 1979,
+     "venue": "American Psychologist",
+     "url": "https://doi.org/10.1037/0003-066x.34.10.906",
+     "score": 1.0,
+     "field_diffs": {}
+    },
+    "source_verdict": "VERIFIED",
+    "retraction": null,
+    "support": [
+     {
+      "claim_id": "C1",
+      "verdict": "NO_ACCESS",
+      "confidence": "low",
+      "evidence": null,
+      "explanation": "No accessible text found for this source."
+     }
+    ],
+    "reviewed": null
+   },
+   {
+    "ref": {
+     "ref_id": "R4",
+     "raw": "Schraw, G., & Dennison, R. S. (1994). Assessing metacognitive awareness. Contemporary Educational Psychology, 19(4), 460-475. https://doi.org/10.1006/ceps.1994.1033",
+     "marker": null,
+     "title": "Assessing metacognitive awareness",
+     "authors": [
+      "Schraw, G.",
+      "Dennison, R. S."
+     ],
+     "year": 1994,
+     "venue": "Contemporary Educational Psychology",
+     "doi": "10.1006/ceps.1994.1033",
+     "url": "https://doi.org/10.1006/ceps.1994.1033",
+     "ref_type": "journal",
+     "parse_confidence": 1.0
+    },
+    "claims": [
+     {
+      "claim_id": "C3",
+      "text": "Schraw and Dennison (1994) developed the Metacognitive Awareness Inventory (MAI), a widely used self-report measure of metacognitive knowledge and regulation.",
+      "start": 1380,
+      "end": 1539,
+      "ref_ids": [
+       "R4"
+      ],
+      "link_method": "author_year"
+     }
+    ],
+    "match": {
+     "source": "crossref",
+     "id": "10.1006/ceps.1994.1033",
+     "doi": "10.1006/ceps.1994.1033",
+     "title": "Assessing Metacognitive Awareness",
+     "authors": [
+      "Schraw, G",
+      "Dennison, R"
+     ],
+     "year": 1994,
+     "venue": "Contemporary Educational Psychology",
+     "url": "https://doi.org/10.1006/ceps.1994.1033",
+     "score": 1.0,
+     "field_diffs": {}
+    },
+    "source_verdict": "VERIFIED",
+    "retraction": null,
+    "support": [
+     {
+      "claim_id": "C3",
+      "verdict": "NO_ACCESS",
+      "confidence": "low",
+      "evidence": null,
+      "explanation": "No accessible text found for this source."
+     }
+    ],
+    "reviewed": null
+   },
+   {
+    "ref": {
+     "ref_id": "R5",
+     "raw": "Zimmerman, B. J. (2000). Attaining self-regulation: A social cognitive perspective. In M. Boekaerts, P. R. Pintrich, & M. Zeidner (Eds.), Handbook of self-regulation (pp. 13-39). Academic Press. https://doi.org/10.1016/B978-012109890-2/50031-7",
+     "marker": null,
+     "title": "Attaining self-regulation: A social cognitive perspective",
+     "authors": [
+      "Zimmerman, B. J."
+     ],
+     "year": 2000,
+     "venue": "Handbook of self-regulation",
+     "doi": "10.1016/B978-012109890-2/50031-7",
+     "url": "https://doi.org/10.1016/B978-012109890-2/50031-7",
+     "ref_type": "chapter",
+     "parse_confidence": 1.0
+    },
+    "claims": [
+     {
+      "claim_id": "C2",
+      "text": "Zimmerman (2000) developed a cyclical model of self-regulated learning in which metacognition plays a central role.",
+      "start": 644,
+      "end": 760,
+      "ref_ids": [
+       "R5"
+      ],
+      "link_method": "author_year"
+     }
+    ],
+    "match": {
+     "source": "crossref",
+     "id": "10.1016/b978-012109890-2/50031-7",
+     "doi": "10.1016/b978-012109890-2/50031-7",
+     "title": "Attaining Self-Regulation",
+     "authors": [
+      "Zimmerman, B"
+     ],
+     "year": 2000,
+     "venue": "Handbook of Self-Regulation",
+     "url": "https://doi.org/10.1016/b978-012109890-2/50031-7",
+     "score": 1.0,
+     "field_diffs": {}
+    },
+    "source_verdict": "VERIFIED",
+    "retraction": null,
+    "support": [
+     {
+      "claim_id": "C2",
+      "verdict": "NO_ACCESS",
+      "confidence": "low",
+      "evidence": null,
+      "explanation": "No accessible text found for this source."
+     }
+    ],
+    "reviewed": null
+   },
+   {
+    "ref": {
+     "ref_id": "R2",
+     "raw": "Dignath, C., & Büttner, G. (2008). Components of fostering self-regulated learning among students. A meta-analysis on intervention studies at primary and secondary school level. Metacognition and Learning, 3(3), 231-264. https://doi.org/10.1007/s11409-008-9029-x",
+     "marker": null,
+     "title": "Components of fostering self-regulated learning among students. A meta-analysis on intervention studies at primary and secondary school level",
+     "authors": [
+      "Dignath, C.",
+      "Büttner, G."
+     ],
+     "year": 2008,
+     "venue": "Metacognition and Learning",
+     "doi": "10.1007/s11409-008-9029-x",
+     "url": "https://doi.org/10.1007/s11409-008-9029-x",
+     "ref_type": "journal",
+     "parse_confidence": 1.0
+    },
+    "claims": [],
+    "match": {
+     "source": "crossref",
+     "id": "10.1007/s11409-008-9029-x",
+     "doi": "10.1007/s11409-008-9029-x",
+     "title": "Components of fostering self-regulated learning among students. A meta-analysis on intervention studies at primary and secondary school level",
+     "authors": [
+      "Dignath, C",
+      "Büttner, G"
+     ],
+     "year": 2008,
+     "venue": "Metacognition and Learning",
+     "url": "https://doi.org/10.1007/s11409-008-9029-x",
+     "score": 1.0,
+     "field_diffs": {}
+    },
+    "source_verdict": "VERIFIED",
+    "retraction": null,
+    "support": [],
+    "reviewed": null
+   }
+  ],
+  "degraded_sources": [],
+  "text": "Metacognition and Self-Regulated Learning in Higher Education\n\nMetacognition-the capacity to think about one's own thinking-has emerged as one of the strongest predictors of academic success in higher education. This literature review synthesizes evidence on metacognitive interventions and their transfer effects across disciplines.\n\nFlavell (1979) introduced the term metacognition and distinguished between metacognitive knowledge (what a learner knows about cognition) and metacognitive regulation (how a learner monitors and controls cognitive processes). This foundational distinction continues to frame empirical research in the field.\n\nZimmerman (2000) developed a cyclical model of self-regulated learning in which metacognition plays a central role. According to this model, students who plan, monitor, and reflect on their learning outperform those who engage with material passively. Zimmerman's model has been validated in university samples across mathematics, science, and writing.\n\nA meta-analysis by Dignath and Büttner (2008) examined 74 studies on self-regulation training in primary and secondary school and reported an average effect size of d = 0.69. Although their sample was not limited to higher education, the magnitude of effects supports the view that metacognitive strategy instruction is among the more powerful educational interventions available.\n\nSchraw and Dennison (1994) developed the Metacognitive Awareness Inventory (MAI), a widely used self-report measure of metacognitive knowledge and regulation. Subsequent research using the MAI has confirmed its predictive validity for GPA and course performance in undergraduate populations (Coutinho, 2007).\n\nTaken together, this evidence supports the integration of explicit metacognitive instruction into university curricula, particularly in first-year courses where students transition from externally regulated high school environments to the greater autonomy of higher education."
+ }
+}

@@ -17,8 +17,9 @@ export function KeyFindings() {
   const figures = [
     { value: pct(data.source_accuracy), label: "of references given the right source verdict" },
     ...(data.support_accuracy > 0 ? [{ value: pct(data.support_accuracy), label: "of claims given the right support verdict" }] : []),
-    { value: data.total.toLocaleString(), label: "references in the benchmark" },
-  ];
+    ...(data.by_class.VERIFIED ? [{ value: `${data.by_class.VERIFIED.correct}/${data.by_class.VERIFIED.n}`, label: "real papers passed with no false flag" }] : []),
+    { value: data.total.toLocaleString(), label: "unique references in the benchmark" },
+  ].slice(0, 3);
 
   return (
     <figure className="mb-24 max-w-4xl">
@@ -35,7 +36,7 @@ export function KeyFindings() {
         </dl>
       </div>
       <figcaption className="mt-3 text-xs text-graphite">
-        <span className="smallcaps text-ink">Fig. 3</span> Measured on {data.total} references (optimistic; see methods), run {new Date(data.run_at).toLocaleDateString(undefined, { dateStyle: "medium" })}.{" "}
+        <span className="smallcaps text-ink">Fig. 3</span> Measured on {data.total} references (development set, not held out; see methods), run {new Date(data.run_at).toLocaleDateString(undefined, { dateStyle: "medium" })}.{" "}
         <Link href="/eval" className="underline">Methods and full results</Link>
       </figcaption>
     </figure>

@@ -1,6 +1,6 @@
 "use client";
 import { useReduced } from "@/lib/useReduced";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { getSamples, submitSample } from "@/lib/api";
@@ -20,15 +20,22 @@ function Lines({ widths, cols = 1 }: { widths: number[]; cols?: 1 | 2 }) {
   );
 }
 
-const LAYOUTS = [
-  (s: SampleInfo) => (
+const LAYOUTS: Record<number, (s: SampleInfo) => ReactNode> = {
+  4: (s) => (
+    <>
+      <p className="smallcaps text-graphite">Pasted from a chatbot</p>
+      <p className="mt-2 border-l-2 border-rule-strong pl-3 font-display text-lg leading-tight">{s.topic}</p>
+      <div className="mt-4"><Lines widths={[100, 97, 100, 91, 100, 64, 0, 100, 95, 100, 100, 58]} /></div>
+    </>
+  ),
+  1: (s) => (
     <>
       <p className="text-center font-serif text-xs italic text-graphite">Year 11 · English</p>
       <p className="mt-1 text-center font-display text-lg leading-tight">{s.topic}</p>
       <div className="mt-4"><Lines widths={[100, 96, 100, 88, 100, 72, 0, 100, 94, 100, 61]} /></div>
     </>
   ),
-  (s: SampleInfo) => (
+  2: (s) => (
     <>
       <p className="smallcaps text-graphite">Literature review</p>
       <p className="mt-1 font-display text-lg leading-tight">{s.topic}</p>
@@ -36,14 +43,14 @@ const LAYOUTS = [
       <div className="mt-2"><Lines cols={2} widths={[100, 100, 94, 98, 100, 90, 70, 100, 96, 52]} /></div>
     </>
   ),
-  (s: SampleInfo) => (
+  3: (s) => (
     <>
       <p className="font-display text-lg leading-tight">{s.topic}</p>
       <div className="mt-1 h-px w-12 bg-ink" />
       <div className="mt-4"><Lines widths={[100, 100, 98, 100, 84, 0, 100, 100, 96, 100, 100, 44]} /></div>
     </>
   ),
-];
+};
 
 /** Sample manuscripts laid on the desk, slightly askew. Opening one turns it into the report. */
 export function ManuscriptSheets() {
@@ -111,14 +118,14 @@ export function ManuscriptSheets() {
               >
                 <span className="sheet block min-h-[300px] px-6 pb-6 pt-5 transition-shadow duration-200 group-hover:shadow-[0_1px_0_rgb(var(--rule)),0_18px_36px_-16px_rgb(28_27_24/0.3)]">
                   <span className="mb-4 flex items-baseline justify-between border-b border-rule pb-2">
-                    <span className="mono text-xs text-graphite">Sample №&nbsp;{s.n}</span>
+                    <span className="mono shrink-0 whitespace-nowrap text-xs text-graphite">Sample №&nbsp;{s.n}</span>
                     <span className="smallcaps text-graphite">{s.label}</span>
                   </span>
-                  {LAYOUTS[i % LAYOUTS.length](s)}
+                  {(LAYOUTS[s.n] ?? LAYOUTS[3])(s)}
                 </span>
               </button>
               <p id={`sample-${s.n}-meta`} className="mt-3 px-1 text-sm text-graphite">
-                {isOpening ? "Opening the report…" : <><span className="font-semibold text-ink">Check this essay</span> · runs live against the indexes</>}
+                {isOpening ? "Opening the report…" : <><span className="font-semibold text-ink">Open the report</span> · a saved check, replayed</>}
               </p>
             </motion.li>
           );

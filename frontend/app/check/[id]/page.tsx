@@ -20,7 +20,7 @@ import { EvidenceThread, type ThreadPair } from "@/components/thread/EvidenceThr
 import { ShortcutSheet } from "@/components/command/ShortcutSheet";
 import { useHotkeys } from "@/components/command/useHotkeys";
 import type { PaletteItem } from "@/components/command/CommandPalette";
-import { deleteJob, getJob, jobEventsUrl } from "@/lib/api";
+import { deleteJob, getJob, jobEventsUrl, submitSample } from "@/lib/api";
 import { subscribeToJob } from "@/lib/sse";
 import { EASE_ENTER } from "@/lib/motion";
 import {
@@ -76,6 +76,7 @@ export default function CheckPage({ params }: { params: Promise<{ id: string }> 
   const [matches, setMatches] = useState(0);
   const [hint, setHint] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [rerunning, setRerunning] = useState(false);
   const [reviews, setReview] = useLocalReviews(id);
 
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -284,6 +285,13 @@ export default function CheckPage({ params }: { params: Promise<{ id: string }> 
     return () => clearTimeout(t);
   }, [completed, results.length]);
 
+  const rerunLive = async () => {
+    if (!job?.sample) return;
+    setRerunning(true);
+    try { router.push(`/check/${await submitSample(job.sample, student ? "student" : "teacher", true)}`); }
+    catch (e) { setError(e instanceof Error ? e.message : "Couldn’t start a live check."); setRerunning(false); }
+  };
+
   const onDelete = async () => {
     if (!confirmDelete) { setConfirmDelete(true); return; }
     try { await deleteJob(id); router.push("/"); } catch (e) { setError(e instanceof Error ? e.message : "Couldn’t delete this report."); }
@@ -435,8 +443,20 @@ export default function CheckPage({ params }: { params: Promise<{ id: string }> 
                     <p className="smallcaps text-graphite">{student ? "Your essay" : "Submitted manuscript"}</p>
                     <h1 className="mt-2 max-w-[22ch] text-balance font-display text-2xl md:text-3xl">{manuscript?.title ?? "Untitled manuscript"}</h1>
                     <p className="mt-3 font-serif text-base italic text-graphite">
-                      {[job?.words ? `${job.words.toLocaleString()} words` : null, counts.total ? `${counts.total} references` : null, created ? `checked ${created.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}` : null, job?.expires_at ? `deleted ${new Date(job.expires_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}` : null].filter(Boolean).join(" · ")}
+                      {[job?.words ? `${job.words.toLocaleString()} words` : null, counts.total ? `${counts.total} references` : null, job?.recorded_at ? `saved check from ${new Date(job.recorded_at).toLocaleDateString(undefined, { dateStyle: "medium" })}` : created ? `checked ${created.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}` : null, job?.expires_at ? `deleted ${new Date(job.expires_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}` : null].filter(Boolean).join(" · ")}
                     </p>
+                    {job?.recorded_at && (
+                      <p className="no-print mt-4 max-w-measure border-l-2 border-rule-strong pl-3 text-sm text-graphite">
+                        A saved run of a built-in sample, {job.recorded_nli ? "made with the full pipeline (local NLI model plus Gemini)" : "with Gemini judging the claims"}, replayed so it opens instantly.{" "}
+                        {job.sample ? (
+                          <button type="button" className="btn-text" onClick={rerunLive} disabled={rerunning}>
+                            {rerunning ? "Starting a live check…" : "Re-run it live"}
+                          </button>
+                        ) : null}{" "}
+                        or paste your own essay. Live checks on the free server use Gemini without the NLI model and can take a minute.
+                        {error && <span role="alert" className="mt-1 block" style={{ color: pigment("NOT_FOUND") }}>{error}</span>}
+                      </p>
+                    )}
                     {completed && !job?.text && (
                       <p className="mt-4 text-sm text-graphite">This report was made before Verity kept the essay text, so only the reference list is shown.</p>
                     )}

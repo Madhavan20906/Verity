@@ -104,6 +104,12 @@ export interface Job {
   summary: JobSummary;
   results: CitationResult[];
   cached: boolean;
+  /** Built-in sample number, when the report came from one. */
+  sample?: number | null;
+  /** Set when a sample was replayed from a saved run (ISO date of that run). */
+  recorded_at?: string | null;
+  /** Whether that saved run used the local NLI model as well as Gemini. */
+  recorded_nli?: boolean | null;
   degraded_sources: string[];
   error: string | null;
   /** Essay body without the reference list; ClaimSpan offsets index into it. Absent on older jobs. */

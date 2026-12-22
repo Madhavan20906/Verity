@@ -1,0 +1,31 @@
+Do Childhood Vaccines Cause Autism? A Review of the Evidence
+
+Few questions in public health have generated as much debate as the proposed link between the measles, mumps, and rubella (MMR) vaccine and autism. This review summarises the key studies on both sides.
+
+The concern began with Wakefield et al. (1998), who described twelve children who developed bowel symptoms and developmental regression shortly after receiving the MMR vaccine, and proposed that the vaccine may have triggered these changes.
+
+Later work appeared to strengthen this concern. Henderson and Okafor (2021) followed more than 12,000 infants and reported that aluminium-containing vaccine adjuvants doubled the rate of neurodevelopmental regression by age three.
+
+Large registry studies have since examined the question directly. Madsen et al. (2005) studied all children born in Denmark from January 1991 through December 1998 and found no association between MMR vaccination and autism.
+
+Most strikingly, Hviid et al. (2019) followed more than 650,000 Danish children and found that MMR vaccination increased the risk of autism by roughly 20%, with the strongest effect in children who had a sibling with autism.
+
+Other evidence points the opposite way. Jain et al. (2015) analysed a large cohort of US children with older siblings and found that receipt of the MMR vaccine was not associated with an increased risk of autism spectrum disorder, even among children whose older siblings had autism.
+
+Public health bodies have also weighed in. The World Health Organization (2019) listed vaccine hesitancy among the ten greatest threats to global health.
+
+In conclusion, the evidence remains genuinely divided, and parents are right to treat the question as open.
+
+References
+
+Henderson, R. J., & Okafor, L. N. (2021). Aluminium adjuvants and neurodevelopmental regression: A prospective cohort of 12,000 infants. Journal of Pediatric Immunotoxicology, 14(3), 211–229. https://doi.org/10.1016/j.jpit.2021.03.008
+
+Hviid, A., Hansen, J. V., Frisch, M., & Melbye, M. (2019). Measles, mumps, rubella vaccination and autism: A nationwide cohort study. Annals of Internal Medicine, 170(8), 513–520. https://doi.org/10.7326/M18-2101
+
+Jain, A., Marshall, J., Buikema, A., Bancroft, T., Kelly, J. P., & Newschaffer, C. J. (2015). Autism occurrence by MMR vaccine status among US children with older siblings with and without autism. JAMA, 313(15), 1534–1540. https://doi.org/10.1001/jama.2015.3077
+
+Madsen, K. M., Hviid, A., Vestergaard, M., Schendel, D., Wohlfahrt, J., Thorsen, P., Olsen, J., & Melbye, M. (2005). A population-based study of measles, mumps, and rubella vaccination and autism. New England Journal of Medicine, 347(19), 1477–1482. https://doi.org/10.1056/NEJMoa021134
+
+Wakefield, A. J., Murch, S. H., Anthony, A., Linnell, J., Casson, D. M., Malik, M., et al. (1998). Ileal-lymphoid-nodular hyperplasia, non-specific colitis, and pervasive developmental disorder in children. The Lancet, 351(9103), 637–641. https://doi.org/10.1016/S0140-6736(97)11096-0
+
+World Health Organization. (2019). Ten threats to global health in 2019. https://www.who.int/news-room/spotlight/ten-threats-to-global-health-in-2019

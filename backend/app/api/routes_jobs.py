@@ -1,3 +1,5 @@
+import asyncio
+import json
 import tempfile
 import uuid
 from datetime import UTC, datetime, timedelta
@@ -89,6 +91,7 @@ async def delete_job(job_id: str):
 
 
 _SAMPLES = [
+    {"n": 4, "label": "AI chatbot answer", "topic": "Do childhood vaccines cause autism?", "file": "sample4_chatbot.txt"},
     {"n": 1, "label": "Student essay (mixed issues)", "topic": "Does homework improve learning?", "file": "sample1_homework.txt"},
     {"n": 2, "label": "Clean literature review", "topic": "Metacognition in higher education", "file": "sample2_metacognition.txt"},
     {"n": 3, "label": "LLM-generated essay (fabricated refs)", "topic": "Climate change mitigation strategies", "file": "sample3_fabricated.txt"},
@@ -108,15 +111,45 @@ async def submit_sample(
     request: Request,
     background_tasks: BackgroundTasks,
     mode: Literal["teacher", "student"] = "teacher",
+    live: bool = False,
 ):
     sample = next((s for s in _SAMPLES if s["n"] == n), None)
     if not sample:
         raise HTTPException(status_code=404, detail="Sample not found.")
+    recording = _RECORDED_DIR / f"sample{n}.json"
+    job = _new_job(mode)
+    job.sample = n
+    if not live and recording.exists():
+        await upsert_job(job.job_id, job.model_dump())
+        background_tasks.add_task(_replay, job.job_id, json.loads(recording.read_text(encoding="utf-8")))
+        return {"job_id": job.job_id}
     sample_path = _SAMPLES_DIR / str(sample["file"])
     if not sample_path.exists():
         raise HTTPException(status_code=503, detail="Sample file not available.")
     text = sample_path.read_text(encoding="utf-8")
-    job = _new_job(mode)
     await upsert_job(job.job_id, job.model_dump())
     background_tasks.add_task(_run_pipeline, job.job_id, None, text)
     return {"job_id": job.job_id}
+
+
+_RECORDED_DIR = _SAMPLES_DIR / "recorded"
+_REPLAY_PAUSE = {"citation.resolved": 0.45, "citation.done": 0.25, "claims.linked": 0.6, "refs.parsed": 0.6}
+
+
+async def _replay(job_id: str, recording: dict) -> None:
+    """Stream a saved run of a sample at a readable pace, so the demo never waits on free-tier quotas."""
+    from ..store.db import append_event, get_job
+    job = await get_job(job_id)
+    if not job:
+        return
+    job.update(status="running", recorded_at=recording["recorded_at"], recorded_nli=bool(recording.get("nli_used")))
+    await upsert_job(job_id, job)
+    for i, ev in enumerate(recording["events"], start=1):
+        if ev["type"] == "claims.linked":  # the report typesets the essay as soon as claims arrive
+            job["text"] = recording["job"].get("text")
+            await upsert_job(job_id, job)
+        await append_event(job_id, i, ev["type"], ev["data"])
+        if ev["type"] == "job.completed":
+            job.update(recording["job"], status="completed")
+            await upsert_job(job_id, job)
+        await asyncio.sleep(_REPLAY_PAUSE.get(ev["type"], 0.2))

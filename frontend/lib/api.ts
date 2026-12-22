@@ -16,8 +16,9 @@ export async function createJob(formData: FormData): Promise<string> {
   return ((await res.json()) as { job_id: string }).job_id;
 }
 
-export async function submitSample(n: number, mode: "teacher" | "student"): Promise<string> {
-  const res = await fetch(`${API}/api/samples/${n}/submit?mode=${mode}`, { method: "POST" });
+/** Samples replay a saved run unless `live` asks for a fresh check. */
+export async function submitSample(n: number, mode: "teacher" | "student", live = false): Promise<string> {
+  const res = await fetch(`${API}/api/samples/${n}/submit?mode=${mode}${live ? "&live=true" : ""}`, { method: "POST" });
   if (!res.ok) throw new Error(await detail(res, "Verity couldn’t open that sample."));
   return ((await res.json()) as { job_id: string }).job_id;
 }

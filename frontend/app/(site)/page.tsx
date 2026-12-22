@@ -37,7 +37,7 @@ export default function HomePage() {
 
       <section className="border-y border-rule bg-paper-sunk/50 py-20" aria-labelledby="desk-title">
         <div className="wrap">
-          <SectionHead id="desk-title" label="Manuscripts on the desk" title="Open a sample report" deck="Three essays with known problems. Each runs the full check live, so the first open takes a few seconds." />
+          <SectionHead id="desk-title" label="Manuscripts on the desk" title="Open a sample report" deck="From a chatbot answer that cites a retracted study to a clean literature review. Each opens a saved check, replayed in a few seconds, and any report can be re-run live." />
           <ManuscriptSheets />
         </div>
       </section>

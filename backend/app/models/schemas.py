@@ -105,6 +105,9 @@ class Job(BaseModel):
     summary: JobSummary = Field(default_factory=JobSummary)
     results: list[CitationResult] = Field(default_factory=list)
     cached: bool = False
+    sample: int | None = None
+    recorded_at: str | None = None  # set when a built-in sample is replayed from a saved run
+    recorded_nli: bool | None = None  # whether that saved run used the local NLI model
     degraded_sources: list[str] = Field(default_factory=list)
     error: str | None = None
     # Essay body (reference list removed); ClaimSpan.start/end index into this.

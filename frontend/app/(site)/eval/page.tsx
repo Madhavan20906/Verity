@@ -8,7 +8,7 @@ import type { EvalResults } from "@/lib/types";
 const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
 
 const DATASET = [
-  ["Real (40)", "Real OpenAlex papers across 8 fields, cited with their true details; expected verified"],
+  ["Real (28)", "Real OpenAlex papers across 8 fields, cited with their true details; expected verified"],
   ["Details corrupted (10)", "Real references with a perturbed year, first author or venue; expected a details mismatch"],
   ["Fabricated (5)", "Invented references with fake DOIs; expected not found"],
   ["Grey literature (10)", "Real books and reports, expected to be marked as not indexed"],
@@ -33,10 +33,11 @@ export default function EvalPage() {
           <h2 id="methods" className="section-label">1 · Methods</h2>
           <div className="mt-5 space-y-4 font-serif text-md leading-relaxed">
             <p>
-              The benchmark mixes real, fabricated and detail-corrupted references with books and reports, 65 in all. Items were split 40/60
-              into dev and test sets, but matcher bugs were later fixed after looking at errors on both, so the figures below cover all 65
-              references and should be read as optimistic. The dev split alone scored 76.9%. Retracted papers and claim support are not yet
-              in the benchmark.
+              The benchmark mixes real, fabricated and detail-corrupted references with books and reports: 53 unique references (the file
+              has 65 rows, and repeated rows are counted once). Items were split into dev and test sets, but matcher bugs were then fixed after
+              looking at errors on both, so the figures below are a development-set result, not a held-out score. Before those fixes, the
+              untouched dev split scored 76.9%. Retracted papers and claim support are not yet in the benchmark; the chatbot sample on the
+              front page shows both working on real papers.
             </p>
             <p>
               Source verdicts are scored against the expected label for each reference. Support verdicts are scored per claim, and need a

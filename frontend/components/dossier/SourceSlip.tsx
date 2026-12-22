@@ -21,7 +21,7 @@ function Tally({ confidence }: { confidence: Confidence }) {
   );
 }
 
-const str = (v: unknown) => (typeof v === "string" && v ? v : null);
+const str = (v: unknown) => (typeof v === "number" ? String(v) : typeof v === "string" && v ? v : null);
 
 export interface SourceSlipProps {
   result: CitationResult;
@@ -83,7 +83,7 @@ export function SourceSlip({ result, claims, expanded, lit, dimmed, student, deg
             <div className="-mx-4 -mt-4 flex flex-wrap items-center gap-4 px-4 py-3 text-paper-raised" style={{ background: pigment("RETRACTED") }}>
               <span className="rounded-sm bg-paper-raised px-1 py-0.5"><StampRetracted width={110} date={str(retraction.date)} animate /></span>
               <p className="flex-1 text-sm">
-                {str(retraction.type) ?? "Retraction"} notice{str(retraction.date) ? ` dated ${str(retraction.date)}` : ""}.
+                {(str(retraction.type) ?? "retraction").replace(/^./, (c) => c.toUpperCase()).replace(/-/g, " ")} notice{str(retraction.date) ? ` from ${str(retraction.date)}` : ""}.
                 {str(retraction.url) && (
                   <> <a className="font-semibold underline" href={str(retraction.url)!} target="_blank" rel="noopener noreferrer">Read the notice<span className="sr-only"> (opens in a new tab)</span></a></>
                 )}
