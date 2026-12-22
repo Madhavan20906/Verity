@@ -44,7 +44,7 @@
 - [x] Backend on Render free tier (Blueprint `verity`): https://verity-backend-t0t0.onrender.com
 - [x] `/api/health` returns 200; CORS allows the Vercel origin
 - [x] Keep-alive workflow pings the backend every 10 min, through January (judging)
-- [ ] Verify a sample essay runs end to end on the live site
+- [x] Verify a sample essay runs end to end on the live site (replay and live re-run, 22 Dec)
 - [x] Add live demo URL to README
 
 ### Submission
