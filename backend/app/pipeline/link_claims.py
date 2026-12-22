@@ -18,17 +18,27 @@ _NUMERIC_RE = re.compile(
 )
 
 # --- Author-year markers ---
-# Matches: (Smith, 2020), (Smith et al., 2020), (Smith & Lee, 2019; Jones 2021)
-_AUTHOR_YEAR_RE = re.compile(
-    r"\(([A-Z][A-Za-z\-]+(?:\s+et\s+al\.)?(?:\s+(?:&|and)\s+[A-Z][A-Za-z\-]+)?(?:,\s*\d{4}[a-z]?)"
-    r"(?:;\s*[A-Z][A-Za-z\-]+(?:\s+et\s+al\.)?(?:\s+(?:&|and)\s+[A-Z][A-Za-z\-]+)?(?:,\s*\d{4}[a-z]?)?)*)\)"
-)
+_NAME = r"[A-Z][\w'’\-\u2010\u2011]+"  # \w is Unicode (Büttner); U+2010/2011 hyphens (Okulicz‐Kozaryn)
+_AUTHORS = rf"{_NAME}(?:,\s+{_NAME})*(?:,?\s+(?:&|and)\s+{_NAME})?(?:\s+et\s+al\.)?"
+# Matches: (Smith, 2020), (Smith et al., 2020), (Smith & Lee, 2019; Jones 2021), (Cooper, Robinson, & Patall, 2006)
+_AUTHOR_YEAR_RE = re.compile(rf"\(({_AUTHORS},\s*\d{{4}}[a-z]?(?:;\s*{_AUTHORS},?\s*\d{{4}}[a-z]?)*)\)")
 
-# Narrative: Smith (2020), Smith and Lee (2020), Smith and colleagues (2020)
+# Narrative: Smith (2020), Cooper, Robinson, and Patall (2006), Smith and colleagues (2020)
 _NARRATIVE_RE = re.compile(
-    r"([A-Z][A-Za-z\-]+(?:\s+(?:and|&)\s+[A-Z][A-Za-z\-]+)?"
+    rf"({_NAME}(?:,\s+{_NAME})*(?:,?\s+(?:and|&)\s+{_NAME})?"
     r"(?:\s+et\s+al\.|\s+and\s+(?:colleagues|co-?workers|co-?authors))?)\s+\((\d{4}[a-z]?)\)"
 )
+
+
+def _lookup(names: str, year: str, ay_map: dict[tuple[str, str], str], first_only: bool = False) -> str | None:
+    """Try each capitalised name in order: "However, Jacobson et al." should find Jacobson.
+    In parentheses the first name is the first author, so later names are not tried."""
+    from ..util.normalize import extract_surnames
+    for name in re.findall(_NAME, names)[: 1 if first_only else None]:
+        key = extract_surnames([name])
+        if key and (rid := ay_map.get((key[0], year))):
+            return rid
+    return None
 
 
 def _expand_range(s: str) -> list[int]:
@@ -133,19 +143,15 @@ def link_claims(
             # Parse individual citations separated by ;
             for cite in re.split(r";", inner):
                 cite = cite.strip()
-                yr_m = re.search(r",\s*(\d{4}[a-z]?)", cite)
-                auth_m = re.match(r"([A-Z][A-Za-z\-]+)", cite)
-                if yr_m and auth_m:
-                    key = (auth_m.group(1).lower(), yr_m.group(1)[:4])
-                    rid = ay_map.get(key)
+                yr_m = re.search(r",?\s*(\d{4})[a-z]?$", cite)
+                if yr_m:
+                    rid = _lookup(cite[: yr_m.start()], yr_m.group(1), ay_map, first_only=True)
                     if rid and rid not in ref_ids_in_sent:
                         ref_ids_in_sent.append(rid)
 
         # Narrative author-year
         for m in _NARRATIVE_RE.finditer(sent):
-            surname = m.group(1).split()[0].lower()
-            year = m.group(2)[:4]
-            rid = ay_map.get((surname, year))
+            rid = _lookup(m.group(1), m.group(2)[:4], ay_map)
             if rid and rid not in ref_ids_in_sent:
                 ref_ids_in_sent.append(rid)
 

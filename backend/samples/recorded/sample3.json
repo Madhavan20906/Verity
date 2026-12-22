@@ -1,12 +1,12 @@
 {
  "recorded_at": "2026-12-22",
  "local_models": true,
- "nli_used": false,
+ "nli_used": true,
  "events": [
   {
    "type": "job.started",
    "data": {
-    "job_id": "236488f5-0e45-4f96-8087-6ecfe1acaa47"
+    "job_id": "56165d50-c498-4fb9-b926-ff06f91b9b94"
    }
   },
   {
@@ -189,29 +189,9 @@
    }
   },
   {
-   "type": "citation.resolved",
-   "data": {
-    "ref_id": "R2",
-    "source_verdict": "UNVERIFIABLE_TYPE",
-    "match": null
-   }
-  },
-  {
    "type": "citation.done",
    "data": {
     "ref_id": "R3"
-   }
-  },
-  {
-   "type": "citation.done",
-   "data": {
-    "ref_id": "R2"
-   }
-  },
-  {
-   "type": "citation.done",
-   "data": {
-    "ref_id": "R1"
    }
   },
   {
@@ -226,6 +206,26 @@
    "type": "citation.done",
    "data": {
     "ref_id": "R5"
+   }
+  },
+  {
+   "type": "citation.resolved",
+   "data": {
+    "ref_id": "R2",
+    "source_verdict": "UNVERIFIABLE_TYPE",
+    "match": null
+   }
+  },
+  {
+   "type": "citation.done",
+   "data": {
+    "ref_id": "R2"
+   }
+  },
+  {
+   "type": "citation.done",
+   "data": {
+    "ref_id": "R1"
    }
   },
   {
@@ -253,8 +253,8 @@
      "retracted": 0,
      "unverifiable": 1,
      "supported": 0,
-     "partial": 0,
-     "unsupported": 1,
+     "partial": 1,
+     "unsupported": 0,
      "contradicted": 0,
      "no_access": 3,
      "needs_review": 0,
@@ -274,8 +274,8 @@
    "retracted": 0,
    "unverifiable": 1,
    "supported": 0,
-   "partial": 0,
-   "unsupported": 1,
+   "partial": 1,
+   "unsupported": 0,
    "contradicted": 0,
    "no_access": 3,
    "needs_review": 0,
@@ -441,16 +441,20 @@
     "support": [
      {
       "claim_id": "C4",
-      "verdict": "UNSUPPORTED",
+      "verdict": "PARTIAL",
       "confidence": "medium",
       "evidence": {
        "quote": "In particular, we point out that this work used invalid modeling tools, contained modeling errors, and made implausible and inadequately supported assumptions.",
        "location": "Chunk 1 (abstract_only)",
        "basis": "abstract_only",
-       "nli": null,
+       "nli": {
+        "entailment": 2.459722054481972e-05,
+        "contradiction": 0.002792619401589036,
+        "neutral": 0.9971828460693359
+       },
        "quote_verified": true
       },
-      "explanation": "The passages mention that the evaluated study had modeling errors and invalid assumptions, but they do not state that a diverse portfolio including nuclear and carbon capture was argued to be necessary for reliability."
+      "explanation": "The source supports the claim about errors in modeling assumptions, but it does not mention nuclear power or carbon capture in that context."
      }
     ],
     "reviewed": null

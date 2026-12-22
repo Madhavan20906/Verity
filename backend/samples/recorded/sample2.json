@@ -6,7 +6,7 @@
   {
    "type": "job.started",
    "data": {
-    "job_id": "0a79fa7b-5080-4782-9aef-3c1b5bb9e972"
+    "job_id": "26045a48-f54a-43bd-94d5-796d118545ab"
    }
   },
   {
@@ -52,10 +52,8 @@
   {
    "type": "claims.linked",
    "data": {
-    "count": 4,
-    "uncited": [
-     "R2"
-    ],
+    "count": 5,
+    "uncited": [],
     "claims": [
      {
       "claim_id": "C1",
@@ -79,6 +77,16 @@
      },
      {
       "claim_id": "C3",
+      "text": "A meta-analysis by Dignath and Büttner (2008) examined 74 studies on self-regulation training in primary and secondary school and reported an average effect size of d = 0.69.",
+      "start": 998,
+      "end": 1173,
+      "ref_ids": [
+       "R2"
+      ],
+      "link_method": "author_year"
+     },
+     {
+      "claim_id": "C4",
       "text": "Schraw and Dennison (1994) developed the Metacognitive Awareness Inventory (MAI), a widely used self-report measure of metacognitive knowledge and regulation.",
       "start": 1380,
       "end": 1539,
@@ -88,7 +96,7 @@
       "link_method": "author_year"
      },
      {
-      "claim_id": "C4",
+      "claim_id": "C5",
       "text": "Subsequent research using the MAI has confirmed its predictive validity for GPA and course performance in undergraduate populations (Coutinho, 2007).",
       "start": 1539,
       "end": 1690,
@@ -195,6 +203,12 @@
   {
    "type": "citation.done",
    "data": {
+    "ref_id": "R3"
+   }
+  },
+  {
+   "type": "citation.done",
+   "data": {
     "ref_id": "R5"
    }
   },
@@ -202,12 +216,6 @@
    "type": "citation.done",
    "data": {
     "ref_id": "R4"
-   }
-  },
-  {
-   "type": "citation.done",
-   "data": {
-    "ref_id": "R3"
    }
   },
   {
@@ -251,7 +259,7 @@
      "partial": 0,
      "unsupported": 0,
      "contradicted": 0,
-     "no_access": 4,
+     "no_access": 5,
      "needs_review": 0,
      "uncited": 0
     }
@@ -272,7 +280,7 @@
    "partial": 0,
    "unsupported": 0,
    "contradicted": 0,
-   "no_access": 4,
+   "no_access": 5,
    "needs_review": 0,
    "uncited": 0
   },
@@ -295,7 +303,7 @@
     },
     "claims": [
      {
-      "claim_id": "C4",
+      "claim_id": "C5",
       "text": "Subsequent research using the MAI has confirmed its predictive validity for GPA and course performance in undergraduate populations (Coutinho, 2007).",
       "start": 1539,
       "end": 1690,
@@ -323,7 +331,64 @@
     "retraction": null,
     "support": [
      {
-      "claim_id": "C4",
+      "claim_id": "C5",
+      "verdict": "NO_ACCESS",
+      "confidence": "low",
+      "evidence": null,
+      "explanation": "No accessible text found for this source."
+     }
+    ],
+    "reviewed": null
+   },
+   {
+    "ref": {
+     "ref_id": "R2",
+     "raw": "Dignath, C., & Büttner, G. (2008). Components of fostering self-regulated learning among students. A meta-analysis on intervention studies at primary and secondary school level. Metacognition and Learning, 3(3), 231-264. https://doi.org/10.1007/s11409-008-9029-x",
+     "marker": null,
+     "title": "Components of fostering self-regulated learning among students. A meta-analysis on intervention studies at primary and secondary school level",
+     "authors": [
+      "Dignath, C.",
+      "Büttner, G."
+     ],
+     "year": 2008,
+     "venue": "Metacognition and Learning",
+     "doi": "10.1007/s11409-008-9029-x",
+     "url": "https://doi.org/10.1007/s11409-008-9029-x",
+     "ref_type": "journal",
+     "parse_confidence": 1.0
+    },
+    "claims": [
+     {
+      "claim_id": "C3",
+      "text": "A meta-analysis by Dignath and Büttner (2008) examined 74 studies on self-regulation training in primary and secondary school and reported an average effect size of d = 0.69.",
+      "start": 998,
+      "end": 1173,
+      "ref_ids": [
+       "R2"
+      ],
+      "link_method": "author_year"
+     }
+    ],
+    "match": {
+     "source": "crossref",
+     "id": "10.1007/s11409-008-9029-x",
+     "doi": "10.1007/s11409-008-9029-x",
+     "title": "Components of fostering self-regulated learning among students. A meta-analysis on intervention studies at primary and secondary school level",
+     "authors": [
+      "Dignath, C",
+      "Büttner, G"
+     ],
+     "year": 2008,
+     "venue": "Metacognition and Learning",
+     "url": "https://doi.org/10.1007/s11409-008-9029-x",
+     "score": 1.0,
+     "field_diffs": {}
+    },
+    "source_verdict": "VERIFIED",
+    "retraction": null,
+    "support": [
+     {
+      "claim_id": "C3",
       "verdict": "NO_ACCESS",
       "confidence": "low",
       "evidence": null,
@@ -406,7 +471,7 @@
     },
     "claims": [
      {
-      "claim_id": "C3",
+      "claim_id": "C4",
       "text": "Schraw and Dennison (1994) developed the Metacognitive Awareness Inventory (MAI), a widely used self-report measure of metacognitive knowledge and regulation.",
       "start": 1380,
       "end": 1539,
@@ -435,7 +500,7 @@
     "retraction": null,
     "support": [
      {
-      "claim_id": "C3",
+      "claim_id": "C4",
       "verdict": "NO_ACCESS",
       "confidence": "low",
       "evidence": null,
@@ -497,44 +562,6 @@
       "explanation": "No accessible text found for this source."
      }
     ],
-    "reviewed": null
-   },
-   {
-    "ref": {
-     "ref_id": "R2",
-     "raw": "Dignath, C., & Büttner, G. (2008). Components of fostering self-regulated learning among students. A meta-analysis on intervention studies at primary and secondary school level. Metacognition and Learning, 3(3), 231-264. https://doi.org/10.1007/s11409-008-9029-x",
-     "marker": null,
-     "title": "Components of fostering self-regulated learning among students. A meta-analysis on intervention studies at primary and secondary school level",
-     "authors": [
-      "Dignath, C.",
-      "Büttner, G."
-     ],
-     "year": 2008,
-     "venue": "Metacognition and Learning",
-     "doi": "10.1007/s11409-008-9029-x",
-     "url": "https://doi.org/10.1007/s11409-008-9029-x",
-     "ref_type": "journal",
-     "parse_confidence": 1.0
-    },
-    "claims": [],
-    "match": {
-     "source": "crossref",
-     "id": "10.1007/s11409-008-9029-x",
-     "doi": "10.1007/s11409-008-9029-x",
-     "title": "Components of fostering self-regulated learning among students. A meta-analysis on intervention studies at primary and secondary school level",
-     "authors": [
-      "Dignath, C",
-      "Büttner, G"
-     ],
-     "year": 2008,
-     "venue": "Metacognition and Learning",
-     "url": "https://doi.org/10.1007/s11409-008-9029-x",
-     "score": 1.0,
-     "field_diffs": {}
-    },
-    "source_verdict": "VERIFIED",
-    "retraction": null,
-    "support": [],
     "reviewed": null
    }
   ],

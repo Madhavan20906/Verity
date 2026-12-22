@@ -1,12 +1,12 @@
 {
  "recorded_at": "2026-12-22",
  "local_models": true,
- "nli_used": false,
+ "nli_used": true,
  "events": [
   {
    "type": "job.started",
    "data": {
-    "job_id": "e9ec2e89-5d37-451c-9e1d-605c2c72ed49"
+    "job_id": "4e3373d9-ba93-4ca7-8567-d093c2aacd95"
    }
   },
   {
@@ -47,13 +47,21 @@
   {
    "type": "claims.linked",
    "data": {
-    "count": 3,
-    "uncited": [
-     "R1"
-    ],
+    "count": 4,
+    "uncited": [],
     "claims": [
      {
       "claim_id": "C1",
+      "text": "Cooper, Robinson, and Patall (2006) conducted the most comprehensive meta-analysis on the homework-achievement relationship, reviewing over 60 studies.",
+      "start": 356,
+      "end": 508,
+      "ref_ids": [
+       "R1"
+      ],
+      "link_method": "author_year"
+     },
+     {
+      "claim_id": "C2",
       "text": "Kohn (2006) presented a more critical perspective, arguing that most homework studies confound the quantity of homework with its quality and that correlational designs cannot establish causal relationships.",
       "start": 820,
       "end": 1027,
@@ -63,7 +71,7 @@
       "link_method": "author_year"
      },
      {
-      "claim_id": "C2",
+      "claim_id": "C3",
       "text": "Hattie (2009) synthesized hundreds of meta-analyses relating to achievement and found that homework ranked among the factors with modest evidence of effectiveness (d = 0.29).",
       "start": 1228,
       "end": 1403,
@@ -73,7 +81,7 @@
       "link_method": "author_year"
      },
      {
-      "claim_id": "C3",
+      "claim_id": "C4",
       "text": "A more recent analysis by Fan, Xu, Cai, He, and Fan (2017) examined homework in the context of Chinese students and found that homework volume negatively predicted academic outcomes beyond a certain threshold.",
       "start": 1517,
       "end": 1727,
@@ -115,6 +123,12 @@
    }
   },
   {
+   "type": "citation.done",
+   "data": {
+    "ref_id": "R4"
+   }
+  },
+  {
    "type": "citation.resolved",
    "data": {
     "ref_id": "R1",
@@ -140,7 +154,7 @@
   {
    "type": "citation.done",
    "data": {
-    "ref_id": "R4"
+    "ref_id": "R3"
    }
   },
   {
@@ -171,19 +185,13 @@
   {
    "type": "citation.done",
    "data": {
-    "ref_id": "R3"
+    "ref_id": "R2"
    }
   },
   {
    "type": "citation.done",
    "data": {
     "ref_id": "R1"
-   }
-  },
-  {
-   "type": "citation.done",
-   "data": {
-    "ref_id": "R2"
    }
   },
   {
@@ -198,7 +206,7 @@
      "unverifiable": 1,
      "supported": 0,
      "partial": 0,
-     "unsupported": 0,
+     "unsupported": 1,
      "contradicted": 0,
      "no_access": 3,
      "needs_review": 0,
@@ -219,13 +227,82 @@
    "unverifiable": 1,
    "supported": 0,
    "partial": 0,
-   "unsupported": 0,
+   "unsupported": 1,
    "contradicted": 0,
    "no_access": 3,
    "needs_review": 0,
    "uncited": 0
   },
   "results": [
+   {
+    "ref": {
+     "ref_id": "R1",
+     "raw": "Cooper, H., Robinson, J. C., & Patall, E. A. (2006). Does homework improve academic achievement? A synthesis of research, 1987-2003. Review of Educational Research, 76(1), 1-62. https://doi.org/10.3102/00346543076001001",
+     "marker": null,
+     "title": "Does homework improve academic achievement? A synthesis of research, 1987-2003",
+     "authors": [
+      "Cooper, H.",
+      "Robinson, J. C.",
+      "Patall, E. A."
+     ],
+     "year": 2006,
+     "venue": "Review of Educational Research",
+     "doi": "10.3102/00346543076001001",
+     "url": null,
+     "ref_type": "journal",
+     "parse_confidence": 1.0
+    },
+    "claims": [
+     {
+      "claim_id": "C1",
+      "text": "Cooper, Robinson, and Patall (2006) conducted the most comprehensive meta-analysis on the homework-achievement relationship, reviewing over 60 studies.",
+      "start": 356,
+      "end": 508,
+      "ref_ids": [
+       "R1"
+      ],
+      "link_method": "author_year"
+     }
+    ],
+    "match": {
+     "source": "crossref",
+     "id": "10.3102/00346543076001001",
+     "doi": "10.3102/00346543076001001",
+     "title": "Does Homework Improve Academic Achievement? A Synthesis of Research, 1987–2003",
+     "authors": [
+      "Cooper, H",
+      "Robinson, J",
+      "Patall, E"
+     ],
+     "year": 2006,
+     "venue": "Review of Educational Research",
+     "url": "https://doi.org/10.3102/00346543076001001",
+     "score": 1.0,
+     "field_diffs": {}
+    },
+    "source_verdict": "VERIFIED",
+    "retraction": null,
+    "support": [
+     {
+      "claim_id": "C1",
+      "verdict": "UNSUPPORTED",
+      "confidence": "medium",
+      "evidence": {
+       "quote": "In this article, research conducted in the United States since 1987 on the effects of homework is summarized.",
+       "location": "Chunk 2 (abstract_only)",
+       "basis": "abstract_only",
+       "nli": {
+        "entailment": 4.3155960156582296e-05,
+        "contradiction": 0.000614864518865943,
+        "neutral": 0.9993419051170349
+       },
+       "quote_verified": true
+      },
+      "explanation": "The provided passages discuss homework research and findings, but do not mention that Cooper, Robinson, and Patall conducted a comprehensive meta-analysis reviewing over 60 studies."
+     }
+    ],
+    "reviewed": null
+   },
    {
     "ref": {
      "ref_id": "R2",
@@ -248,7 +325,7 @@
     },
     "claims": [
      {
-      "claim_id": "C3",
+      "claim_id": "C4",
       "text": "A more recent analysis by Fan, Xu, Cai, He, and Fan (2017) examined homework in the context of Chinese students and found that homework volume negatively predicted academic outcomes beyond a certain threshold.",
       "start": 1517,
       "end": 1727,
@@ -280,7 +357,7 @@
     "retraction": null,
     "support": [
      {
-      "claim_id": "C3",
+      "claim_id": "C4",
       "verdict": "NO_ACCESS",
       "confidence": "low",
       "evidence": null,
@@ -307,7 +384,7 @@
     },
     "claims": [
      {
-      "claim_id": "C2",
+      "claim_id": "C3",
       "text": "Hattie (2009) synthesized hundreds of meta-analyses relating to achievement and found that homework ranked among the factors with modest evidence of effectiveness (d = 0.29).",
       "start": 1228,
       "end": 1403,
@@ -335,7 +412,7 @@
     "retraction": null,
     "support": [
      {
-      "claim_id": "C2",
+      "claim_id": "C3",
       "verdict": "NO_ACCESS",
       "confidence": "low",
       "evidence": null,
@@ -362,7 +439,7 @@
     },
     "claims": [
      {
-      "claim_id": "C1",
+      "claim_id": "C2",
       "text": "Kohn (2006) presented a more critical perspective, arguing that most homework studies confound the quantity of homework with its quality and that correlational designs cannot establish causal relationships.",
       "start": 820,
       "end": 1027,
@@ -377,53 +454,13 @@
     "retraction": null,
     "support": [
      {
-      "claim_id": "C1",
+      "claim_id": "C2",
       "verdict": "NO_ACCESS",
       "confidence": "low",
       "evidence": null,
       "explanation": "Books, reports and webpages can't be read automatically; check this one by hand."
      }
     ],
-    "reviewed": null
-   },
-   {
-    "ref": {
-     "ref_id": "R1",
-     "raw": "Cooper, H., Robinson, J. C., & Patall, E. A. (2006). Does homework improve academic achievement? A synthesis of research, 1987-2003. Review of Educational Research, 76(1), 1-62. https://doi.org/10.3102/00346543076001001",
-     "marker": null,
-     "title": "Does homework improve academic achievement? A synthesis of research, 1987-2003",
-     "authors": [
-      "Cooper, H.",
-      "Robinson, J. C.",
-      "Patall, E. A."
-     ],
-     "year": 2006,
-     "venue": "Review of Educational Research",
-     "doi": "10.3102/00346543076001001",
-     "url": null,
-     "ref_type": "journal",
-     "parse_confidence": 1.0
-    },
-    "claims": [],
-    "match": {
-     "source": "crossref",
-     "id": "10.3102/00346543076001001",
-     "doi": "10.3102/00346543076001001",
-     "title": "Does Homework Improve Academic Achievement? A Synthesis of Research, 1987–2003",
-     "authors": [
-      "Cooper, H",
-      "Robinson, J",
-      "Patall, E"
-     ],
-     "year": 2006,
-     "venue": "Review of Educational Research",
-     "url": "https://doi.org/10.3102/00346543076001001",
-     "score": 1.0,
-     "field_diffs": {}
-    },
-    "source_verdict": "VERIFIED",
-    "retraction": null,
-    "support": [],
     "reviewed": null
    }
   ],

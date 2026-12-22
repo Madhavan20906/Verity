@@ -447,7 +447,7 @@ export default function CheckPage({ params }: { params: Promise<{ id: string }> 
                     </p>
                     {job?.recorded_at && (
                       <p className="no-print mt-4 max-w-measure border-l-2 border-rule-strong pl-3 text-sm text-graphite">
-                        A saved run of a built-in sample, {job.recorded_nli ? "made with the full pipeline (local NLI model plus Gemini)" : "with Gemini judging the claims"}, replayed so it opens instantly.{" "}
+                        A saved run of a built-in sample{job.recorded_nli ? ", made with the full pipeline (local NLI model plus Gemini)," : ""} replayed so it opens instantly.{" "}
                         {job.sample ? (
                           <button type="button" className="btn-text" onClick={rerunLive} disabled={rerunning}>
                             {rerunning ? "Starting a live check…" : "Re-run it live"}

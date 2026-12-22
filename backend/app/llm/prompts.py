@@ -25,6 +25,8 @@ Verdicts:
 - UNSUPPORTED: passages are related but do not establish the claim.
 - CONTRADICTED: a passage states the opposite of the claim.
 
+The passages come FROM the cited source itself. Ignore the citation in the claim (author names, "et al.", year, "a meta-analysis by…"):
+judge only what the claim says the source found or did. Never mark a claim down because the passages don't name their own authors.
 Watch for: correlation presented as causation, changed numbers, overgeneralized populations, hedged findings stated as certain.
 You MUST copy a supporting or contradicting quote VERBATIM from one passage (8–60 words) and give its index.
 For UNSUPPORTED, quote the most relevant passage.

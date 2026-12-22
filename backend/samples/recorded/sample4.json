@@ -1,12 +1,12 @@
 {
  "recorded_at": "2026-12-22",
  "local_models": true,
- "nli_used": false,
+ "nli_used": true,
  "events": [
   {
    "type": "job.started",
    "data": {
-    "job_id": "34c84953-2a23-4d10-a713-6aa03bb6f7dd"
+    "job_id": "4a86cb88-bcfb-456c-9d44-5fbf6e9101e0"
    }
   },
   {
@@ -246,24 +246,6 @@
    }
   },
   {
-   "type": "citation.done",
-   "data": {
-    "ref_id": "R4"
-   }
-  },
-  {
-   "type": "citation.done",
-   "data": {
-    "ref_id": "R3"
-   }
-  },
-  {
-   "type": "citation.done",
-   "data": {
-    "ref_id": "R2"
-   }
-  },
-  {
    "type": "citation.resolved",
    "data": {
     "ref_id": "R6",
@@ -275,6 +257,24 @@
    "type": "citation.done",
    "data": {
     "ref_id": "R6"
+   }
+  },
+  {
+   "type": "citation.done",
+   "data": {
+    "ref_id": "R4"
+   }
+  },
+  {
+   "type": "citation.done",
+   "data": {
+    "ref_id": "R2"
+   }
+  },
+  {
+   "type": "citation.done",
+   "data": {
+    "ref_id": "R3"
    }
   },
   {
@@ -511,7 +511,11 @@
        "quote": "Comparing MMR-vaccinated with MMR-unvaccinated children yielded a fully adjusted autism hazard ratio of 0.93 (95% CI, 0.85 to 1.02).",
        "location": "Chunk 2 (abstract_only)",
        "basis": "abstract_only",
-       "nli": null,
+       "nli": {
+        "entailment": 1.196393532154616e-05,
+        "contradiction": 0.9998574256896973,
+        "neutral": 0.00013062864309176803
+       },
        "quote_verified": true
       },
       "explanation": "The source explicitly states that MMR vaccination does not increase the risk of autism and found a hazard ratio of 0.93, which contradicts the claim that it increased the risk by 20%."
@@ -591,7 +595,11 @@
        "quote": "We conducted a retrospective cohort study of all children born in Denmark from January 1991 through December 1998. There was no association between the age at the time of vaccination, the time since vaccination, or the date of vaccination and the development of autistic disorder.",
        "location": "Chunk 0 (abstract_only)",
        "basis": "abstract_only",
-       "nli": null,
+       "nli": {
+        "entailment": 2.5284025468863547e-05,
+        "contradiction": 0.997019350528717,
+        "neutral": 0.0029552497435361147
+       },
        "quote_verified": true
       },
       "explanation": "The study confirms the population scope and the specific time frame mentioned in the claim. It also explicitly states that no association was found between the MMR vaccine and autism."
@@ -704,7 +712,11 @@
        "quote": "In this large sample of privately insured children with older siblings, receipt of the MMR vaccine was not associated with increased risk of ASD, regardless of whether older siblings had ASD.",
        "location": "Chunk 0 (abstract_only)",
        "basis": "abstract_only",
-       "nli": null,
+       "nli": {
+        "entailment": 2.778475572995376e-05,
+        "contradiction": 0.9973171353340149,
+        "neutral": 0.0026550302281975746
+       },
        "quote_verified": true
       },
       "explanation": "The source explicitly states that MMR vaccination was not associated with an increased risk of ASD in children with older siblings, including those whose siblings had ASD."
