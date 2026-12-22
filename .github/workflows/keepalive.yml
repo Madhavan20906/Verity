@@ -2,8 +2,10 @@ name: Keep-alive ping
 
 on:
   schedule:
-    # Render's free tier sleeps after 15 idle minutes; GitHub cron often runs late, so ping every 10 (Dec 2–20).
-    - cron: "*/10 * 2-20 12 *"
+    # Render's free tier sleeps after 15 idle minutes; GitHub cron often runs late, so ping every 10.
+    # December through January covers submission and judging.
+    - cron: "*/10 * * 12 *"
+    - cron: "*/10 * * 1 *"
   workflow_dispatch:
 
 jobs:
