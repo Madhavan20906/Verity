@@ -177,7 +177,7 @@ async def judge_support(
 
     evidence = Evidence(
         quote=best_text[:300],
-        location=f"Chunk {best_idx} ({basis.value})",
+        location="",  # the basis tag already says where the quote came from; rank order means nothing to a reader
         basis=basis,
         nli=best_nli or None,  # None when the NLI model did not run
         quote_verified=best_sim > 0.5,

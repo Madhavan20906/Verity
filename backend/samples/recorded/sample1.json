@@ -289,7 +289,7 @@
       "confidence": "medium",
       "evidence": {
        "quote": "In this article, research conducted in the United States since 1987 on the effects of homework is summarized.",
-       "location": "Chunk 2 (abstract_only)",
+       "location": "",
        "basis": "abstract_only",
        "nli": {
         "entailment": 4.3155960156582296e-05,

@@ -445,7 +445,7 @@
       "confidence": "medium",
       "evidence": {
        "quote": "In particular, we point out that this work used invalid modeling tools, contained modeling errors, and made implausible and inadequately supported assumptions.",
-       "location": "Chunk 1 (abstract_only)",
+       "location": "",
        "basis": "abstract_only",
        "nli": {
         "entailment": 2.459722054481972e-05,

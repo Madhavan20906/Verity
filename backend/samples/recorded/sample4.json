@@ -509,7 +509,7 @@
       "confidence": "medium",
       "evidence": {
        "quote": "Comparing MMR-vaccinated with MMR-unvaccinated children yielded a fully adjusted autism hazard ratio of 0.93 (95% CI, 0.85 to 1.02).",
-       "location": "Chunk 2 (abstract_only)",
+       "location": "",
        "basis": "abstract_only",
        "nli": {
         "entailment": 1.196393532154616e-05,
@@ -593,7 +593,7 @@
       "confidence": "medium",
       "evidence": {
        "quote": "We conducted a retrospective cohort study of all children born in Denmark from January 1991 through December 1998. There was no association between the age at the time of vaccination, the time since vaccination, or the date of vaccination and the development of autistic disorder.",
-       "location": "Chunk 0 (abstract_only)",
+       "location": "",
        "basis": "abstract_only",
        "nli": {
         "entailment": 2.5284025468863547e-05,
@@ -710,7 +710,7 @@
       "confidence": "medium",
       "evidence": {
        "quote": "In this large sample of privately insured children with older siblings, receipt of the MMR vaccine was not associated with increased risk of ASD, regardless of whether older siblings had ASD.",
-       "location": "Chunk 0 (abstract_only)",
+       "location": "",
        "basis": "abstract_only",
        "nli": {
         "entailment": 2.778475572995376e-05,
