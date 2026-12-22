@@ -10,7 +10,7 @@ import structlog
 
 from ...models.schemas import ParsedReference, SourceMatch
 from ...models.verdicts import SourceVerdict
-from . import crossref, openalex, semantic_scholar
+from . import crossref, europepmc, openalex, semantic_scholar
 from .matcher import apply_doi_verdict, pick_best
 
 log = structlog.get_logger()
@@ -30,7 +30,7 @@ async def resolve(ref: ParsedReference) -> tuple[SourceMatch | None, SourceVerdi
             match: SourceMatch | None
             match, verdict, note = apply_doi_verdict(ref, doi_match)
             if verdict in (SourceVerdict.VERIFIED, SourceVerdict.METADATA_MISMATCH):
-                return match, verdict, note, abstract or await semantic_scholar.get_abstract(doi), oa_pdf_url
+                return match, verdict, note, abstract or await _abstract_fallback(doi), oa_pdf_url
         else:
             log.info("resolve.doi_not_found", doi=doi)
 
@@ -41,8 +41,13 @@ async def resolve(ref: ParsedReference) -> tuple[SourceMatch | None, SourceVerdi
     abstract, oa_url = None, None
     if match and match.doi:
         _, abstract_txt, oa_url = await openalex.lookup_doi(match.doi)
-        abstract = abstract_txt or await semantic_scholar.get_abstract(match.doi)
+        abstract = abstract_txt or await _abstract_fallback(match.doi)
     return match, verdict, note, abstract, oa_url
+
+
+async def _abstract_fallback(doi: str) -> str | None:
+    """OpenAlex has no abstract (or refused a shared cloud IP): try Europe PMC, then Semantic Scholar."""
+    return await europepmc.get_abstract(doi) or await semantic_scholar.get_abstract(doi)
 
 
 async def _doi_lookup_all(doi: str) -> tuple[SourceMatch | None, str | None, str | None]:

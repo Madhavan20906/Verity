@@ -33,6 +33,10 @@ async def test_abstract_falls_back_to_semantic_scholar(monkeypatch):
 
     monkeypatch.setattr(resolve.openalex, "lookup_doi", oa_blocked)
     monkeypatch.setattr(crossref, "lookup_doi", cr)
+    async def epmc_none(doi):
+        return None
+
+    monkeypatch.setattr(resolve.europepmc, "get_abstract", epmc_none)
     monkeypatch.setattr(resolve.semantic_scholar, "get_abstract", s2_abstract)
     ref = ParsedReference(ref_id="r1", raw="x", title="Measles vaccination and autism", authors=["Hviid, A."], year=2019, doi="10.1/x")
     _, _, _, abstract, _ = await resolve.resolve(ref)
