@@ -17,7 +17,7 @@ from ..util.text import extract_doi
 log = structlog.get_logger()
 
 # Numbered reference starters: [1], 1., 1)
-_NUMBERED_RE = re.compile(r"(?m)^(?:\[?\d+\]?\.?\s+|\d+\.\s+)")
+_NUMBERED_RE = re.compile(r"(?m)^[ \t]*\[?(\d+)\]?[.)]?\s+")
 # DOI pattern
 _URL_RE = re.compile(r"https?://\S+")
 
@@ -31,29 +31,45 @@ _CONF_SIGNALS = {"proceedings", "conference", "symposium", "workshop", "annual m
 _PREPRINT_SIGNALS = {"arxiv", "biorxiv", "medrxiv", "ssrn", "psyarxiv", "preprint"}
 
 
+def _has_signal(signals: set[str], text: str) -> bool:
+    """Whole words only: "synthesis" is not a thesis."""
+    return any(re.search(rf"(?<!\w){re.escape(s)}(?!\w)", text) for s in signals)
+
+
 def _classify_type(raw: str) -> str:
     r = raw.lower()
-    if any(s in r for s in _PREPRINT_SIGNALS):
+    if _has_signal(_PREPRINT_SIGNALS, r):
         return "preprint"
-    if any(s in r for s in _CONF_SIGNALS):
+    if _has_signal(_CONF_SIGNALS, r):
         return "conference"
-    if any(s in r for s in _THESIS_SIGNALS):
+    if _has_signal(_THESIS_SIGNALS, r):
         return "thesis"
     if any(s in r for s in _WEB_SIGNALS):
         return "web"
-    if any(s in r for s in _REPORT_SIGNALS):
+    if _has_signal(_REPORT_SIGNALS, r):
         return "report"
-    if any(s in r for s in _BOOK_SIGNALS):
+    if _has_signal(_BOOK_SIGNALS, r):
         return "book"
     return "journal"  # default
+
+
+def _split_numbered(block: str) -> list[str]:
+    """Entries of a list that counts 1, 2, 3… Wrapped lines such as "45 (3), 123-145" don't follow the count."""
+    starts: list[re.Match[str]] = []
+    for m in _NUMBERED_RE.finditer(block):
+        if int(m.group(1)) == len(starts) + 1:
+            starts.append(m)
+    if not starts or len(block[: starts[0].start()].strip()) > 30:  # only a heading may come before entry 1
+        return []
+    ends = [m.start() for m in starts[1:]] + [len(block)]
+    return [block[m.end():end] for m, end in zip(starts, ends, strict=True)]
 
 
 def split_references(refs_block: str) -> list[str]:
     """Split the reference block into individual reference strings."""
     # Try numbered splitting first
-    if _NUMBERED_RE.search(refs_block):
-        entries = _NUMBERED_RE.split(refs_block)
-        return [e.strip() for e in entries if e.strip() and len(e.strip()) > 10]
+    if numbered := _split_numbered(refs_block):
+        return [" ".join(e.split()) for e in numbered if len(e.strip()) > 10]
 
     # Blank-line splitting
     entries = re.split(r"\n{2,}", refs_block)
@@ -182,6 +198,7 @@ async def parse_references(
         for ref in refs:
             llm = llm_by_id.get(ref.ref_id, {})
             if not llm:
+                ref.parsed = False
                 continue
 
             validated_title, confidence = _validate_llm_title(ref.raw, llm.get("title"))
@@ -210,4 +227,7 @@ async def parse_references(
             if llm_type in {"journal","conference","preprint","book","chapter","web","report","thesis","dataset","other"}:
                 ref.ref_type = llm_type
 
+    if not use_llm:
+        for ref in refs:
+            ref.parsed = False
     return refs

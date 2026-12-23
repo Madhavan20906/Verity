@@ -50,7 +50,7 @@ async def generate_json(system: str, user: str, schema: dict | None = None) -> d
                 log.warning("llm.fallback", model=model, code=e.code)
                 continue
             raise
-        await cache_set("gemini", "generate_json", {"prompt": prompt}, {"v": result})
+        await cache_set("gemini", "generate_json", {"prompt": prompt}, {"v": result}, get_settings().llm_cache_ttl_days)
         return result
     raise RuntimeError("GEMINI_MODEL is empty")
 

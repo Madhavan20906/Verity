@@ -11,6 +11,16 @@
 
 ---
 
+## Judges: the 60-second path
+
+1. Open the [live demo](https://verity-bay-two.vercel.app) and choose **Check a sample essay** (a saved run of the real pipeline, so it opens in seconds).
+2. Click the **Hviid et al. (2019)** claim: the essay says the opposite of what the paper found. Read both side by side.
+3. Click **Wakefield (1998)**: retracted, with a link to the notice. Then the invented study, which is in no index.
+
+Then paste your own essay, or press **Re-run it live**.
+
+---
+
 Verity checks every reference in an academic essay against the scholarly record:
 
 | Check | What it verifies |
@@ -43,7 +53,7 @@ Pipeline:
 - `BAAI/bge-small-en-v1.5` — 100 MB sentence embeddings
 - `cross-encoder/nli-deberta-v3-base` — 700 MB NLI scoring
 
-**Storage:** SQLite via aiosqlite. Jobs expire after 24 h. API responses cached 7 days.
+**Storage:** SQLite via aiosqlite. Essays, reports and cached model answers expire after 24 h; public index records are cached 7 days.
 
 ---
 
@@ -57,6 +67,7 @@ Pipeline:
 | `NOT_FOUND` | No indexed match (score < 0.60): not proof of fabrication, check by hand |
 | `RETRACTED` | Paper has a retraction or expression-of-concern notice |
 | `UNVERIFIABLE_TYPE` | Book/thesis/report — not in scholarly indexes |
+| `COULD_NOT_CHECK` | A service was down, so nothing is claimed about the source |
 
 ### Support verdicts
 | Verdict | Meaning |
@@ -136,7 +147,7 @@ The hosted demo replays a saved run of each sample (recorded by `scripts/record_
 
 ```bash
 cd backend
-pytest tests/unit/ -v                           # 42 unit tests, no network
+pytest tests/unit/ -v                           # 111 unit tests, no network
 VERITY_INTEGRATION=1 pytest tests/integration/  # end-to-end, needs API keys
 ```
 
@@ -176,7 +187,7 @@ verity/
 │   │   └── util/         text normalization + DOI extraction
 │   ├── scripts/          CLI tools + benchmark runner
 │   ├── samples/          4 built-in essays + recorded runs
-│   └── tests/            42 unit + 3 integration tests
+│   └── tests/            111 unit + 3 integration tests
 ├── frontend/
 │   ├── app/              Next.js App Router pages
 │   ├── components/       manuscript, marks, ledger, dossier, command palette
@@ -193,7 +204,7 @@ verity/
 ## Responsible AI
 
 - **Verification, not accusation.** A flagged citation may be an honest mistake or a database gap.
-- **Evidence or abstain.** Every support verdict includes a verbatim quote. No quote → `NO_ACCESS`.
+- **Evidence or abstain.** `SUPPORTED`, `PARTIAL` and `CONTRADICTED` need a passage found word for word in the source. No quote → `NEEDS_REVIEW`; no text → `NO_ACCESS`.
 - **Human review.** Results are for teachers and students to review; nothing is automated.
 - **No AI-text detection.** Excluded by design — biased against non-native writers.
 - **No PII stored.** Essays are processed, stored for ≤ 24 h (expired reports are refused at once and deleted by an hourly sweep), and never used for training.

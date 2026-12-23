@@ -7,6 +7,7 @@ class SourceVerdict(StrEnum):
     NOT_FOUND = "NOT_FOUND"
     RETRACTED = "RETRACTED"
     UNVERIFIABLE_TYPE = "UNVERIFIABLE_TYPE"
+    COULD_NOT_CHECK = "COULD_NOT_CHECK"
 
 
 class SupportVerdict(StrEnum):
@@ -61,6 +62,12 @@ VERDICT_UI = {
         "color": "#6b7280",
         "icon": "help-circle",
         "severity": 5,
+    },
+    SourceVerdict.COULD_NOT_CHECK: {
+        "label": "Couldn't check (service unavailable)",
+        "color": "#2563eb",
+        "icon": "refresh",
+        "severity": 4,
     },
     SupportVerdict.SUPPORTED: {
         "label": "Supports the claim",

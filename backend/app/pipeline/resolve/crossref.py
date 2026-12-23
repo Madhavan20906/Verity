@@ -12,6 +12,7 @@ from ...config import get_settings
 from ...models.schemas import ParsedReference, SourceMatch
 from ...store.cache import cache_get, cache_set
 from ...util.text import strip_jats
+from .outage import report
 
 log = structlog.get_logger()
 
@@ -101,6 +102,7 @@ async def lookup_doi(doi: str) -> SourceMatch | None:
             data = await _get(client, f"{_BASE}/works/{doi}", {})
         except Exception as e:
             log.warning("crossref.doi_lookup.error", doi=doi, error=str(e))
+            report("Crossref", e)
             return None
 
     if data:

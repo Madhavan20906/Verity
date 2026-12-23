@@ -1,0 +1,209 @@
+"""Verity must fail safely: an outage, a deleted essay or a missing quote never turns into a false statement."""
+import asyncio
+from datetime import UTC, datetime, timedelta
+
+import httpx
+import pytest
+
+from app.api import routes_jobs
+from app.config import get_settings
+from app.llm import client
+from app.models.schemas import ClaimSpan, ParsedReference, SourceMatch, SupportResult
+from app.models.verdicts import Confidence, EvidenceBasis, SourceVerdict, SupportVerdict
+from app.pipeline import evidence, orchestrator, support
+from app.pipeline.link_claims import link_claims
+from app.pipeline.parse_refs import _classify_type, parse_references, split_references
+from app.pipeline.resolve import crossref, openalex, semantic_scholar
+from app.pipeline.resolve.matcher import apply_doi_verdict
+from app.pipeline.resolve.resolve import IndexesUnavailable, resolve
+from app.store import db, ttl
+
+
+@pytest.fixture
+async def database(tmp_path):
+    await db.init_db(f"sqlite+aiosqlite:///{tmp_path / 't.db'}")
+    yield db
+    await (await db.get_db()).close()
+
+
+def _serve(monkeypatch, handler):
+    init = httpx.AsyncClient.__init__
+    monkeypatch.setattr(httpx.AsyncClient, "__init__",
+                        lambda self, **kw: init(self, **{**kw, "transport": httpx.MockTransport(handler)}))
+    real_sleep = asyncio.sleep
+    monkeypatch.setattr(asyncio, "sleep", lambda _s: real_sleep(0))
+
+
+def _ref(**kw):
+    return ParsedReference(**{"ref_id": "R1", "raw": "x", "ref_type": "journal", "title": "Homework and achievement",
+                              "authors": ["Cooper, H."], "year": 2006, **kw})
+
+
+async def _verdict(ref):
+    try:
+        return (await resolve(ref))[1]
+    except IndexesUnavailable:  # the orchestrator reports this as COULD_NOT_CHECK
+        return SourceVerdict.COULD_NOT_CHECK
+
+
+EMPTY = {"message": {"items": []}, "results": [], "data": []}
+
+
+@pytest.mark.parametrize(("down", "verdict"), [
+    (set(), SourceVerdict.NOT_FOUND),
+    ({"api.semanticscholar.org"}, SourceVerdict.NOT_FOUND),
+    ({"api.crossref.org"}, SourceVerdict.COULD_NOT_CHECK),
+    ({"api.openalex.org", "api.semanticscholar.org"}, SourceVerdict.COULD_NOT_CHECK),
+])
+@pytest.mark.parametrize("status", [429, 503])
+async def test_outage_is_not_not_found(database, monkeypatch, down, verdict, status):
+    _serve(monkeypatch, lambda r: httpx.Response(status if r.url.host in down else 200, json=EMPTY))
+    assert await _verdict(_ref()) == verdict
+
+
+async def test_unrelated_hits_do_not_hide_a_crossref_outage(database, monkeypatch):
+    junk = {"results": [{"id": "W1", "title": "Soil bacteria in alpine lakes", "publication_year": 1990}], "data": []}
+    _serve(monkeypatch, lambda r: httpx.Response(503) if r.url.host == "api.crossref.org" else httpx.Response(200, json=junk))
+    assert await _verdict(_ref()) == SourceVerdict.COULD_NOT_CHECK
+
+
+async def test_outage_reaches_the_report(database, monkeypatch):
+    async def parse(*_, **__):
+        return [_ref()]
+
+    monkeypatch.setattr(orchestrator, "parse_references", parse)
+    _serve(monkeypatch, lambda _r: httpx.Response(503))
+    job = _job()
+    await db.upsert_job(job["job_id"], job)
+    done = await orchestrator.run_pipeline(job["job_id"], raw_text="A claim (Cooper, 2006).\n\nReferences\n\nCooper")
+    assert done.results[0].source_verdict == SourceVerdict.COULD_NOT_CHECK
+    assert done.summary.could_not_check == 1 and "Crossref" in done.degraded_sources
+
+
+async def test_llm_outage_is_not_not_found(database, monkeypatch):
+    async def down(*_):
+        raise RuntimeError("429")
+
+    monkeypatch.setattr(client, "generate_json", down)
+    _serve(monkeypatch, lambda _r: httpx.Response(200, json=EMPTY))
+    refs = await parse_references("Hviid, A. (2019). Measles and autism. Annals of Internal Medicine, 170(8), 513-520.")
+    assert await _verdict(refs[0]) == SourceVerdict.COULD_NOT_CHECK
+
+
+def _job(hours=1):
+    now = datetime.now(UTC)
+    job = routes_jobs._new_job("teacher").model_dump()
+    return {**job, "expires_at": (now + timedelta(hours=hours)).isoformat()}
+
+
+MATCH = SourceMatch(source="crossref", id="d", doi="10.1/w", title="Ileal hyperplasia in children", authors=["Wakefield, A."],
+                    year=1998, venue="The Lancet", url="", score=0)
+
+
+@pytest.mark.parametrize(("title", "year", "verdict"), [
+    (MATCH.title, 1998, SourceVerdict.RETRACTED),
+    (MATCH.title, 1999, SourceVerdict.RETRACTED),
+    ("Reading speed among adults", 1998, SourceVerdict.METADATA_MISMATCH),  # wrong DOI: another paper's retraction
+])
+async def test_wrong_details_do_not_hide_a_retraction(database, monkeypatch, title, year, verdict):
+    ref = _ref(title=title, authors=["Wakefield, A."], year=year, doi="10.1/w")
+
+    async def parse(*_, **__):
+        return [ref]
+
+    async def found(r):
+        return *apply_doi_verdict(r, MATCH.model_copy(deep=True)), None, None
+
+    async def notice(*_):
+        return {"type": "retraction", "notice_doi": "n", "date": 2010, "source": "crossref"}
+
+    async def judge(claim, *_, **__):
+        return SupportResult(claim_id=claim.claim_id, verdict=SupportVerdict.SUPPORTED, confidence=Confidence.LOW, explanation="")
+
+    for name, fn in (("parse_references", parse), ("resolve", found), ("check_retraction", notice), ("judge_support", judge)):
+        monkeypatch.setattr(orchestrator, name, fn)
+    job = _job()
+    await db.upsert_job(job["job_id"], job)
+    done = await orchestrator.run_pipeline(job["job_id"], raw_text=f"A claim (Wakefield, {year}).\n\nReferences\n\nWakefield")
+    result = done.results[0]
+    assert result.source_verdict == verdict
+    if year == 1999:
+        assert "year" in result.match.field_diffs  # the wrong year is still reported
+
+
+async def test_expired_jobs_are_refused_and_deleted(database, monkeypatch):
+    old, live = _job(-1), _job()
+    for job in (old, live):
+        await db.upsert_job(job["job_id"], job)
+    assert await db.get_job(old["job_id"]) is None
+
+    task = asyncio.create_task(ttl.cleanup_loop())
+    await asyncio.sleep(0.2)
+    task.cancel()
+    async with (await db.get_db()).execute("SELECT job_id FROM jobs") as cur:
+        assert [r["job_id"] for r in await cur.fetchall()] == [live["job_id"]]
+
+
+async def test_deleted_job_is_not_brought_back(database):
+    job = _job()
+    await db.update_job(job["job_id"], job)
+    assert await db.get_job(job["job_id"]) is None
+
+
+@pytest.mark.parametrize("verdict", ["SUPPORTED", "PARTIAL", "CONTRADICTED", "nonsense"])
+async def test_no_quote_no_finding(monkeypatch, verdict):
+    async def chunks(**_):
+        return [("Twelve children were studied.", 0.9)], EvidenceBasis.ABSTRACT_ONLY
+
+    async def llm(*_):
+        return {"verdict": verdict, "quote": "", "explanation": "x"}
+
+    monkeypatch.setattr(get_settings(), "local_models", False)
+    monkeypatch.setattr(get_settings(), "gemini_api_key", "test")
+    monkeypatch.setattr(evidence, "retrieve_evidence", chunks)
+    monkeypatch.setattr(client, "generate_json", llm)
+    claim = ClaimSpan(claim_id="c", text="MMR causes autism.", start=0, end=1, ref_ids=["R1"])
+    assert (await support.judge_support(claim, MATCH)).verdict == SupportVerdict.NEEDS_REVIEW
+
+
+@pytest.mark.parametrize(("written", "found", "same"), [
+    ("N Engl J Med", "New England Journal of Medicine", True),
+    ("J. Educ. Psychol.", "Journal of Educational Psychology", True),
+    ("Proc. Natl. Acad. Sci. U.S.A.", "Proceedings of the National Academy of Sciences", True),
+    ("PNAS", "Proceedings of the National Academy of Sciences", True),
+    ("JAMA", "Journal of the American Medical Association", True),
+    ("J. Educ. Psychol.", "Journal of Clinical Oncology", False),
+    ("Fake Journal of Science", "Journal of Educational Psychology", False),
+])
+def test_journal_abbreviations(written, found, same):
+    match = MATCH.model_copy(update={"venue": found, "field_diffs": {}})
+    ref = _ref(title=MATCH.title, authors=["Wakefield, A.", "et al."], year=1998, venue=written, doi="10.1/w")
+    assert (apply_doi_verdict(ref, match)[1] == SourceVerdict.VERIFIED) is same
+
+
+def test_2020a_and_2020b_are_different_papers():
+    refs = [_ref(ref_id=i, raw=f"Smith, J. (2020{s}). T.", authors=["Smith, J."], year=2020) for i, s in (("R1", "a"), ("R2", "b"))]
+    claims, uncited = link_claims("Cats sleep (Smith, 2020a). Dogs bark, said Smith (2020b).", refs)
+    assert [c.ref_ids for c in claims] == [["R1"], ["R2"]] and not uncited
+
+
+def test_wrapped_line_starting_with_a_number_does_not_split_a_reference():
+    apa = "References\n\nSmith, J. (2020). A title. Journal of Stuff,\n45 (3), 123-145.\n\nLee, K. (2019). Another title. Journal B, 2, 3-9."
+    assert len(split_references(apa)) == 2
+    ieee = "References\n[1] J. Smith, A title, Journal of Stuff,\n45 (3), 123-145.\n[2] K. Lee, Another title, Journal B."
+    assert [e[:8] for e in split_references(ieee)] == ["J. Smith", "K. Lee, "]
+
+
+def test_synthesis_is_not_a_thesis():
+    assert _classify_type("Cooper, H. (2006). A synthesis of research. Review of Educational Research, 76.") == "journal"
+    assert _classify_type("Cooper, H. (2006). Homework. Doctoral dissertation.") == "thesis"
+
+
+async def test_clients_report_nothing_for_a_malformed_doi(database, monkeypatch):
+    from app.pipeline.resolve import outage
+    _serve(monkeypatch, lambda _r: httpx.Response(400))
+    with outage.track() as failed:
+        await crossref.lookup_doi("10.1/bad")
+        await openalex.lookup_doi("10.1/bad")
+        await semantic_scholar.lookup_doi("10.1/bad")
+    assert not failed

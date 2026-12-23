@@ -10,6 +10,7 @@ from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_ex
 from ...config import get_settings
 from ...models.schemas import ParsedReference, SourceMatch
 from ...store.cache import cache_get, cache_set
+from .outage import report
 
 log = structlog.get_logger()
 
@@ -56,6 +57,7 @@ async def _get(client: httpx.AsyncClient, url: str, params: dict) -> dict | None
         resp = await client.get(url, params=params)
         await asyncio.sleep(1.0)  # always wait 1s after S2 call (no key)
     if resp.status_code == 429:
+        report("Semantic Scholar")
         await asyncio.sleep(5)
         return None
     if resp.status_code == 404:
@@ -79,6 +81,7 @@ async def _fetch_doi(doi: str) -> dict | None:
                 cached = await _get(client, f"{_BASE}{path}", params)
             except Exception as e:
                 log.warning("s2.doi_lookup.error", doi=doi, error=str(e))
+                report("Semantic Scholar", e)
                 return None
         if cached:
             await cache_set(_HOST, path, params, cached, settings.cache_ttl_days)

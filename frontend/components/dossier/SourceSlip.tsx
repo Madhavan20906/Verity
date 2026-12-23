@@ -171,7 +171,7 @@ export function PendingSlip({ refId, raw, verdict, source, done }: { refId: stri
       </p>
       <p className="mt-2 line-clamp-2 font-serif text-sm leading-snug text-ink">{raw}</p>
       <p className="mono mt-1.5 text-xs text-graphite">
-        {!verdict ? "Resolving…" : source ? `Found in ${source}${done ? "" : " · checking support…"}` : done ? "Done" : "Searched Crossref, OpenAlex, Semantic Scholar"}
+        {!verdict ? "Resolving…" : source ? `Found in ${source}${done ? "" : " · checking support…"}` : verdict === "COULD_NOT_CHECK" ? "A service was unavailable" : done ? "Done" : "Searched Crossref, OpenAlex, Semantic Scholar"}
       </p>
     </article>
   );

@@ -10,6 +10,7 @@ _SEVERITY = {
     SupportVerdict.UNSUPPORTED: 4,
     SupportVerdict.PARTIAL: 5,
     SupportVerdict.NEEDS_REVIEW: 6,
+    SourceVerdict.COULD_NOT_CHECK: 6,
     SupportVerdict.NO_ACCESS: 7,
     SourceVerdict.UNVERIFIABLE_TYPE: 8,
     SourceVerdict.VERIFIED: 9,
@@ -31,6 +32,8 @@ def build_summary(results: list[CitationResult]) -> JobSummary:
             s.retracted += 1
         elif sv == SourceVerdict.UNVERIFIABLE_TYPE:
             s.unverifiable += 1
+        elif sv == SourceVerdict.COULD_NOT_CHECK:
+            s.could_not_check += 1
 
         for sup in r.support:
             if sup.verdict == SupportVerdict.SUPPORTED:

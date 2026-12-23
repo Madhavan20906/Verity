@@ -22,6 +22,7 @@ class ParsedReference(BaseModel):
         "web", "report", "thesis", "dataset", "other"
     ] = "other"
     parse_confidence: float = 1.0
+    parsed: bool = True  # False when the language model could not read this entry
 
 
 class ClaimSpan(BaseModel):
@@ -85,6 +86,7 @@ class JobSummary(BaseModel):
     not_found: int = 0
     retracted: int = 0
     unverifiable: int = 0
+    could_not_check: int = 0
     supported: int = 0
     partial: int = 0
     unsupported: int = 0

@@ -3,7 +3,8 @@ export type SourceVerdict =
   | "METADATA_MISMATCH"
   | "NOT_FOUND"
   | "RETRACTED"
-  | "UNVERIFIABLE_TYPE";
+  | "UNVERIFIABLE_TYPE"
+  | "COULD_NOT_CHECK";
 
 export type SupportVerdict =
   | "SUPPORTED"
@@ -84,6 +85,8 @@ export interface JobSummary {
   not_found: number;
   retracted: number;
   unverifiable: number;
+  /** Absent on samples recorded before this verdict existed. */
+  could_not_check?: number;
   supported: number;
   partial: number;
   unsupported: number;

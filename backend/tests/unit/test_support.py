@@ -28,7 +28,7 @@ def nli_contradicts(monkeypatch):
 
 async def test_confident_nli_contradiction_still_goes_to_llm(nli_contradicts, monkeypatch):
     async def llm(*_):
-        return {"verdict": "SUPPORTED", "explanation": "Background sentence, not a finding.", "quote": ""}
+        return {"verdict": "SUPPORTED", "explanation": "Background sentence, not a finding.", "quote": BACKGROUND}
 
     monkeypatch.setattr(client, "generate_json", llm)
     r = await support.judge_support(CLAIM, MATCH, abstract=BACKGROUND)

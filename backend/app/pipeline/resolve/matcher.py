@@ -1,6 +1,8 @@
 """Match scoring and verdict decision logic (§7.5)."""
 from __future__ import annotations
 
+import re
+
 from rapidfuzz.fuzz import token_set_ratio, token_sort_ratio
 
 from ...models.schemas import ParsedReference, SourceMatch
@@ -55,7 +57,30 @@ def _year_sim(a: int | None, b: int | None) -> float:
 def _venue_sim(a: str | None, b: str | None) -> float:
     if not a or not b:
         return 0.5
+    if _abbreviates(a, b) or _abbreviates(b, a):
+        return 1.0
     return token_set_ratio(norm_for_match(a), norm_for_match(b)) / 100.0
+
+
+_SMALL_WORDS = {"of", "the", "and", "in", "for", "on", "a", "an", "de", "la", "und", "der"}
+
+
+def _abbreviates(short: str, full: str) -> bool:
+    """"N Engl J Med", "Proc. Natl. Acad. Sci. U.S.A." and "PNAS" are the full journal names, shortened."""
+    full_words = [w for w in norm_for_match(full).split() if w not in _SMALL_WORDS]
+    text = re.sub(r"\s+u\s?s\s?a?$", "", norm_for_match(short))
+    words = [w for w in text.split() if w not in _SMALL_WORDS]
+    if len(words) == 1 and len(full_words) >= 3:
+        return words[0] == "".join(w[0] for w in full_words)
+    return len(words) == len(full_words) and all(_shortens(w, f) for w, f in zip(words, full_words, strict=True))
+
+
+def _shortens(word: str, full: str) -> bool:
+    """Same first letter, and the other letters appear in order: "natl" in "national"."""
+    if word[0] != full[0]:
+        return False
+    letters = iter(full)
+    return all(c in letters for c in word)
 
 
 def compute_score(ref: ParsedReference, candidate: SourceMatch) -> float:
@@ -85,6 +110,11 @@ def compute_field_diffs(ref: ParsedReference, match: SourceMatch) -> dict[str, t
     if ref.doi and match.doi and _doi_key(ref.doi) != _doi_key(match.doi):
         diffs["doi"] = (ref.doi, match.doi)
     return diffs
+
+
+def same_paper(ref: ParsedReference, match: SourceMatch) -> bool:
+    """The match is the paper the reference names, even if a detail such as the year is wrong."""
+    return not ref.title or not _title_differs(ref.title, match.title)
 
 
 def _doi_key(doi: str) -> str:

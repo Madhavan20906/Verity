@@ -55,6 +55,11 @@ export const VERDICTS: Record<Verdict, VerdictStyle> = {
     description: "The signals disagree, so a person should read this one.",
     fix: "Reread the passage around the quote below before you rely on it.",
   },
+  COULD_NOT_CHECK: {
+    label: "Couldn’t check", token: "--v-review", mark: "bracket", underline: "dashed", severity: 6.5,
+    description: "A service Verity relies on was unavailable, so this reference wasn’t checked. It says nothing about the source.",
+    fix: "Run the check again later, or look the source up yourself.",
+  },
   NO_ACCESS: {
     label: "No access", token: "--v-muted", mark: "hollow", underline: "dashed", severity: 7,
     description: "Verity couldn’t read the source text, so it can’t judge the claim.",
@@ -62,7 +67,7 @@ export const VERDICTS: Record<Verdict, VerdictStyle> = {
   },
   UNVERIFIABLE_TYPE: {
     label: "Not indexed", token: "--v-muted", mark: "hollow", underline: "dashed", severity: 8,
-    description: "A book, report or web page, which scholarly indexes don’t cover reliably, or the indexes didn’t respond during this check.",
+    description: "A book, report or web page, which scholarly indexes don’t cover reliably.",
     fix: "Make sure you have read this source yourself; Verity can’t check it for you.",
   },
   VERIFIED: {
@@ -95,6 +100,7 @@ export const LEDGER: { key: keyof JobSummary; verdict: Verdict; label: string }[
   { key: "not_found", verdict: "NOT_FOUND", label: "not found" },
   { key: "retracted", verdict: "RETRACTED", label: "retracted" },
   { key: "unverifiable", verdict: "UNVERIFIABLE_TYPE", label: "not indexed" },
+  { key: "could_not_check", verdict: "COULD_NOT_CHECK", label: "couldn’t check" },
   { key: "supported", verdict: "SUPPORTED", label: "supported" },
   { key: "partial", verdict: "PARTIAL", label: "partly supported" },
   { key: "unsupported", verdict: "UNSUPPORTED", label: "unsupported" },

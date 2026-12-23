@@ -6,7 +6,8 @@ Emits SSE events via an async callback.
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 import structlog
@@ -14,11 +15,13 @@ import structlog
 from ..config import get_settings
 from ..models.schemas import CitationResult, Job, ParsedReference
 from ..models.verdicts import Confidence, SourceVerdict, SupportVerdict
-from ..store.db import append_event, get_job, upsert_job
+from ..store.db import append_event, get_job, update_job
 from .aggregate import build_summary, sort_by_severity
 from .ingest import IngestResult, ingest
 from .link_claims import link_claims
 from .parse_refs import parse_references
+from .resolve import outage
+from .resolve.matcher import same_paper
 from .resolve.resolve import IndexesUnavailable, resolve
 from .retraction import check_retraction
 from .sections import find_reference_section, find_reference_section_llm
@@ -54,7 +57,7 @@ async def run_pipeline(
         raise RuntimeError(f"Job {job_id} not found")
 
     job_data["status"] = "running"
-    await upsert_job(job_id, job_data)
+    await update_job(job_id, job_data)
     await emit_event("job.started", {"job_id": job_id})
 
     try:
@@ -91,7 +94,7 @@ async def run_pipeline(
         claims, uncited = link_claims(body, refs)
         # Save the body now so the report can typeset the essay while citations stream in.
         job_data["text"] = body
-        await upsert_job(job_id, job_data)
+        await update_job(job_id, job_data)
         await emit_event("claims.linked", {
             "count": len(claims),
             "uncited": uncited,
@@ -100,23 +103,24 @@ async def run_pipeline(
 
         # 5. Resolve each reference (concurrent, bounded)
         sem = asyncio.Semaphore(settings.max_concurrent_citations)
-        degraded_sources: list[str] = []
+        degraded: set[str] = set()
+        if any(not r.parsed for r in refs):
+            degraded.add("Gemini (reference reading)")
 
         async def process_ref(ref: ParsedReference) -> CitationResult:
-            async with sem:
+            async with sem, _tracked(degraded):
                 ref_claims = [c for c in claims if ref.ref_id in c.ref_ids]
 
                 abstract: str | None = None
                 oa_pdf_url: str | None = None
-                unavailable, note = False, None
                 try:
-                    match, source_verdict, note, abstract, oa_pdf_url = await resolve(ref)
+                    match, source_verdict, _, abstract, oa_pdf_url = await resolve(ref)
                 except IndexesUnavailable:
                     log.warning("orchestrator.indexes_unavailable", ref_id=ref.ref_id)
-                    match, source_verdict, unavailable = None, SourceVerdict.UNVERIFIABLE_TYPE, True
+                    match, source_verdict = None, SourceVerdict.COULD_NOT_CHECK
                 except Exception as e:
                     log.error("orchestrator.resolve_error", ref_id=ref.ref_id, error=str(e))
-                    match, source_verdict = None, SourceVerdict.UNVERIFIABLE_TYPE
+                    match, source_verdict = None, SourceVerdict.COULD_NOT_CHECK
 
                 await emit_event("citation.resolved", {
                     "ref_id": ref.ref_id,
@@ -126,8 +130,8 @@ async def run_pipeline(
 
                 # 6. Retraction check
                 retraction = None
-                # A confident match with a wrong detail (e.g. the year) can still be a retracted paper.
-                if match and (source_verdict == SourceVerdict.VERIFIED or (source_verdict == SourceVerdict.METADATA_MISMATCH and not note)):
+                # A wrong detail (e.g. the year) must not hide a retraction, but a retracted lookalike must not brand another paper.
+                if match and same_paper(ref, match):
                     retraction = await check_retraction(ref, match)
                     if retraction:
                         source_verdict = SourceVerdict.RETRACTED
@@ -144,7 +148,7 @@ async def run_pipeline(
                     support = list(await asyncio.gather(*support_coros, return_exceptions=False))
                 else:
                     for claim in ref_claims:
-                        support.append(_stub_support(claim.claim_id, source_verdict, unavailable))
+                        support.append(_stub_support(claim.claim_id, source_verdict))
 
                 await emit_event("citation.done", {"ref_id": ref.ref_id})
 
@@ -169,9 +173,9 @@ async def run_pipeline(
             "pages": result.pages,
             "summary": summary.model_dump(),
             "results": [r.model_dump() for r in results],
-            "degraded_sources": degraded_sources,
+            "degraded_sources": sorted(degraded),
         })
-        await upsert_job(job_id, job_data)
+        await update_job(job_id, job_data)
 
         from ..models.schemas import Job as JobModel
         return JobModel(**job_data)
@@ -181,17 +185,25 @@ async def run_pipeline(
         await emit_event("job.error", {"stage": "pipeline", "message": str(e)})
         job_data["status"] = "error"
         job_data["error"] = str(e)
-        await upsert_job(job_id, job_data)
+        await update_job(job_id, job_data)
         raise
 
 
+@asynccontextmanager
+async def _tracked(degraded: set[str]) -> AsyncIterator[None]:
+    with outage.track() as failed:
+        yield
+    degraded |= failed
+
+
 _STUB_REASON = {
+    SourceVerdict.COULD_NOT_CHECK: "A service Verity depends on didn't respond during this check, so this reference couldn't be looked up. Run the check again later.",
     SourceVerdict.NOT_FOUND: "No record of this paper was found in the scholarly indexes, so there is nothing to check the claim against.",
     SourceVerdict.RETRACTED: "The paper was retracted, so its findings cannot support this claim.",
 }
 
 
-def _stub_support(claim_id: str, source_verdict: SourceVerdict, unavailable: bool = False):
+def _stub_support(claim_id: str, source_verdict: SourceVerdict):
     """Fallback for unresolved, retracted or non-journal sources."""
     from ..models.schemas import SupportResult
     return SupportResult(
@@ -199,9 +211,5 @@ def _stub_support(claim_id: str, source_verdict: SourceVerdict, unavailable: boo
         verdict=SupportVerdict.NO_ACCESS,
         confidence=Confidence.LOW,
         evidence=None,
-        explanation=(
-            "The scholarly indexes didn't respond during this check, so this reference couldn't be looked up. Run the check again later."
-            if unavailable
-            else _STUB_REASON.get(source_verdict, "Books, reports and webpages can't be read automatically; check this one by hand.")
-        ),
+        explanation=_STUB_REASON.get(source_verdict, "Books, reports and webpages can't be read automatically; check this one by hand."),
     )

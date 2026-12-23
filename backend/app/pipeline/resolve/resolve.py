@@ -10,7 +10,7 @@ import structlog
 
 from ...models.schemas import ParsedReference, SourceMatch
 from ...models.verdicts import SourceVerdict
-from . import crossref, europepmc, openalex, semantic_scholar
+from . import crossref, europepmc, openalex, outage, semantic_scholar
 from .matcher import apply_doi_verdict, pick_best
 
 log = structlog.get_logger()
@@ -39,14 +39,25 @@ async def resolve(ref: ParsedReference) -> tuple[SourceMatch | None, SourceVerdi
             log.info("resolve.doi_not_found", doi=doi)
 
     # 2. Title search across all indexes concurrently
-    candidates = await _title_search_all(ref)
+    with outage.track() as failed:
+        candidates = await _title_search_all(ref)
     match, verdict, note = pick_best(ref, candidates)
+    # Unrelated search hits don't count as an answer: with Crossref down, a poor match is still "couldn't check".
+    if match is None and not _searched_enough(ref, failed):
+        raise IndexesUnavailable()
     # Try to get abstract from OpenAlex if we have a DOI from match
     abstract, oa_url = None, None
     if match and match.doi:
         _, abstract_txt, oa_url = await openalex.lookup_doi(match.doi)
         abstract = abstract_txt or await _abstract_fallback(match.doi)
     return match, verdict, note, abstract, oa_url
+
+
+def _searched_enough(ref: ParsedReference, failed: set[str]) -> bool:
+    """NOT_FOUND needs a readable title, Crossref (the DOI registry) and at least one other index to have answered."""
+    if not ref.title and not ref.parsed:
+        return False  # the language model was down, so nothing could be searched for
+    return "Crossref" not in failed and not {"OpenAlex", "Semantic Scholar"} <= failed
 
 
 async def _abstract_fallback(doi: str) -> str | None:
@@ -80,10 +91,10 @@ async def _title_search_all(ref: ParsedReference) -> list[SourceMatch]:
     candidates: list[SourceMatch] = []
     seen_dois: set[str] = set()
 
-    failed = [isinstance(r, BaseException) for r in results]
-    for r in results:
+    for name, r in zip(("Crossref", "OpenAlex", "Semantic Scholar"), results, strict=True):
         if isinstance(r, BaseException):
             log.warning("resolve.search_error", error=str(r))
+            outage.report(name)
             continue
         for c in r:
             key = c.doi or c.id
@@ -91,7 +102,4 @@ async def _title_search_all(ref: ParsedReference) -> list[SourceMatch]:
                 seen_dois.add(key)
                 candidates.append(c)
 
-    # NOT_FOUND needs Crossref (the DOI registry) plus at least one other index to have answered.
-    if not candidates and (failed[0] or sum(failed) >= 2):
-        raise IndexesUnavailable()
     return candidates

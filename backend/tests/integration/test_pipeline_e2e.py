@@ -16,7 +16,7 @@ pytestmark = pytest.mark.skipif(
     reason="Set VERITY_INTEGRATION=1 to run end-to-end tests",
 )
 
-SAMPLES_DIR = Path(__file__).parent.parent / "samples"
+SAMPLES_DIR = Path(__file__).parents[2] / "samples"
 
 
 async def _init_and_run(text: str) -> dict:

@@ -61,7 +61,7 @@ export function SignalsPanel({ result, degraded }: { result: CitationResult; deg
             {m ? (
               <li>✓ Matched in {SOURCE_NAME[m.source]} <span className="mono text-xs text-graphite">{m.id}</span></li>
             ) : (
-              <li>✗ No matching record in the indexes Verity searched</li>
+              <li>{result.source_verdict === "COULD_NOT_CHECK" ? "– Not checked" : "✗ No matching record in the indexes Verity searched"}</li>
             )}
             {degraded.map((d) => <li key={d}>✗ {d} was unavailable during this check</li>)}
           </ul>

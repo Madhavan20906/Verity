@@ -33,7 +33,9 @@ async def _event_stream(job_id: str, last_id: int, request: Request):
             break
 
         job = await get_job(job_id)
-        if job and job.get("status") in ("completed", "error"):
+        if job is None:  # deleted or expired while streaming
+            break
+        if job.get("status") in ("completed", "error"):
             # Send any remaining events then close
             new_evs = await get_events_since(job_id, last_id)
             for ev in new_evs:

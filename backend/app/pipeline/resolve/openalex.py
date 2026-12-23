@@ -11,6 +11,7 @@ from ...config import get_settings
 from ...models.schemas import ParsedReference, SourceMatch
 from ...store.cache import cache_get, cache_set
 from ...util.text import rebuild_abstract
+from .outage import report
 
 log = structlog.get_logger()
 
@@ -68,6 +69,7 @@ async def _get(client: httpx.AsyncClient, url: str, params: dict) -> dict | None
         resp = await client.get(url, params=params)
     if resp.status_code in (429, 503):
         log.warning("openalex.throttled", status=resp.status_code)
+        report("OpenAlex")
         await asyncio.sleep(2)
         return None
     if resp.status_code == 404:
@@ -91,6 +93,7 @@ async def lookup_doi(doi: str) -> tuple[SourceMatch | None, str | None, str | No
                 cached = await _get(client, f"{_BASE}/works", params)
             except Exception as e:
                 log.warning("openalex.doi_lookup.error", doi=doi, error=str(e))
+                report("OpenAlex", e)
                 return None, None, None
         if cached:
             await cache_set(_HOST, "/works", params, cached, settings.cache_ttl_days)

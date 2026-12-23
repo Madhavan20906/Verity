@@ -161,10 +161,10 @@ async def judge_support(
             )
             if llm_result:
                 judged = True
-                verdict = _VERDICT_STR_MAP.get(llm_result.get("verdict", ""), verdict)
+                verdict = _VERDICT_STR_MAP.get(llm_result.get("verdict", ""), SupportVerdict.NEEDS_REVIEW)
                 confidence = Confidence.MEDIUM
                 explanation = llm_result.get("explanation", "")
-                llm_quote = llm_result.get("quote") or ""
+                llm_quote = str(llm_result.get("quote") or "")
                 if len(llm_quote) > 15:
                     if _in_source(llm_quote, chunks):
                         best_text = llm_quote
@@ -174,6 +174,11 @@ async def judge_support(
                         verdict, confidence = SupportVerdict.NEEDS_REVIEW, Confidence.LOW
                         explanation = ("The AI judge quoted text that does not appear in the source, "
                                        "so this claim needs a human check. The closest passage is shown.")
+                elif verdict != SupportVerdict.UNSUPPORTED:
+                    # A finding needs a quote behind it. "Nothing here says that" is the one that can't have one.
+                    verdict, confidence = SupportVerdict.NEEDS_REVIEW, Confidence.LOW
+                    explanation = ("The AI judge gave no quote to back its answer, so this claim needs a human check. "
+                                   "The closest passage is shown.")
 
     if local and use_llm and not judged and verdict == SupportVerdict.CONTRADICTED:
         # Never accuse on NLI alone.

@@ -393,7 +393,7 @@ export default function CheckPage({ params }: { params: Promise<{ id: string }> 
       {job?.degraded_sources?.length ? (
         <div className="wrap no-print">
           <p className="mt-2 border-l-2 pl-3 font-serif text-base text-graphite" style={{ borderColor: pigment("NEEDS_REVIEW") }}>
-            {job.degraded_sources.join(", ")} {job.degraded_sources.length === 1 ? "was" : "were"} unavailable during this check, so some references may show as not found.
+            {job.degraded_sources.join(", ")} {job.degraded_sources.length === 1 ? "was" : "were"} unavailable for part of this check. References that couldn’t be checked are marked, not reported as missing.
           </p>
         </div>
       ) : null}

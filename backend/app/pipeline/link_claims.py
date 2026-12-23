@@ -36,9 +36,12 @@ def _lookup(names: str, year: str, ay_map: dict[tuple[str, str], str], first_onl
     from ..util.normalize import extract_surnames
     for name in re.findall(_NAME, names)[: 1 if first_only else None]:
         key = extract_surnames([name])
-        if key and (rid := ay_map.get((key[0], year))):
+        if key and (rid := ay_map.get((key[0], year)) or ay_map.get((key[0], year[:4]))):
             return rid
     return None
+
+
+_SUFFIX_RE = re.compile(r"\((\d{4}[a-z])\)")
 
 
 def _expand_range(s: str) -> list[int]:
@@ -79,9 +82,9 @@ def _build_author_year_map(refs: list[ParsedReference]) -> dict[tuple[str, str],
         if not surnames:
             continue
         key = (surnames[0], str(ref.year))
-        m[key] = ref.ref_id
-        # Also handle 2020a → 2020
-        m[(surnames[0], str(ref.year)[:4])] = ref.ref_id
+        m.setdefault(key, ref.ref_id)
+        if suffix := _SUFFIX_RE.search(ref.raw):  # 2020a and 2020b are different papers
+            m[(surnames[0], suffix.group(1))] = ref.ref_id
     return m
 
 
@@ -143,7 +146,7 @@ def link_claims(
             # Parse individual citations separated by ;
             for cite in re.split(r";", inner):
                 cite = cite.strip()
-                yr_m = re.search(r",?\s*(\d{4})[a-z]?$", cite)
+                yr_m = re.search(r",?\s*(\d{4}[a-z]?)$", cite)
                 if yr_m:
                     rid = _lookup(cite[: yr_m.start()], yr_m.group(1), ay_map, first_only=True)
                     if rid and rid not in ref_ids_in_sent:
@@ -151,7 +154,7 @@ def link_claims(
 
         # Narrative author-year
         for m in _NARRATIVE_RE.finditer(sent):
-            rid = _lookup(m.group(1), m.group(2)[:4], ay_map)
+            rid = _lookup(m.group(1), m.group(2), ay_map)
             if rid and rid not in ref_ids_in_sent:
                 ref_ids_in_sent.append(rid)
 

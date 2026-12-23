@@ -69,6 +69,12 @@ async def upsert_job(job_id: str, data: dict) -> None:
     await db.commit()
 
 
+async def update_job(job_id: str, data: dict) -> None:
+    """Save progress, but never bring back a job the user has deleted."""
+    if await get_job(job_id) is not None:
+        await upsert_job(job_id, data)
+
+
 async def get_job(job_id: str) -> dict | None:
     db = await get_db()
     now = datetime.now(UTC).isoformat()

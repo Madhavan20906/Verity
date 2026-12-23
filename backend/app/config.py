@@ -27,7 +27,8 @@ class Settings(BaseSettings):
     # Storage
     database_url: str = "sqlite+aiosqlite:///./data/verity.db"
     job_ttl_hours: int = 24
-    cache_ttl_days: int = 7
+    cache_ttl_days: int = 7  # public index records
+    llm_cache_ttl_days: int = 1  # answers can quote the essay, so they go when the essay does
 
     # Models
     # False on 512 MB hosts: lexical passage ranking + Gemini-only support judging, no torch.

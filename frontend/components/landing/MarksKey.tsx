@@ -3,7 +3,7 @@ import { VerdictMark } from "@/components/marks/Marks";
 import { VERDICTS, pigment, type Verdict } from "@/lib/verdicts";
 
 const ROWS: { group: string; verdicts: Verdict[] }[] = [
-  { group: "The source", verdicts: ["VERIFIED", "METADATA_MISMATCH", "NOT_FOUND", "RETRACTED", "UNVERIFIABLE_TYPE"] },
+  { group: "The source", verdicts: ["VERIFIED", "METADATA_MISMATCH", "NOT_FOUND", "RETRACTED", "UNVERIFIABLE_TYPE", "COULD_NOT_CHECK"] },
   { group: "The claim", verdicts: ["SUPPORTED", "PARTIAL", "UNSUPPORTED", "CONTRADICTED", "NEEDS_REVIEW", "NO_ACCESS"] },
 ];
 

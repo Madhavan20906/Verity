@@ -11,9 +11,8 @@ log = structlog.get_logger()
 
 
 async def cleanup_loop(interval_seconds: int = 3600) -> None:
-    """Run periodically; called from lifespan."""
+    """Delete expired essays at startup and then periodically; started from lifespan."""
     while True:
-        await asyncio.sleep(interval_seconds)
         try:
             db = await get_db()
             now = datetime.now(UTC).isoformat()
@@ -26,3 +25,4 @@ async def cleanup_loop(interval_seconds: int = 3600) -> None:
             log.info("ttl.cleanup", deleted_jobs=cur.rowcount, deleted_cache=deleted_cache)
         except Exception:
             log.exception("ttl.cleanup.error")
+        await asyncio.sleep(interval_seconds)
