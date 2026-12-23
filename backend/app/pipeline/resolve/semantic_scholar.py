@@ -115,10 +115,8 @@ async def search(ref: ParsedReference, limit: int = 5) -> list[SourceMatch]:
                 cached = await _get(client, f"{_BASE}{path}", params)
             except Exception as e:
                 log.warning("s2.search.error", title=ref.title, error=str(e))
-                return []
-        if cached:
-            await cache_set(_HOST, path, params, cached, settings.cache_ttl_days)
-
-    if not cached:
-        return []
+                raise
+        if not cached:
+            raise RuntimeError("semantic scholar search throttled or unavailable")
+        await cache_set(_HOST, path, params, cached, settings.cache_ttl_days)
     return [_parse_paper(p) for p in cached.get("data", [])]

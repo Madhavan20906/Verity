@@ -62,7 +62,7 @@ export const VERDICTS: Record<Verdict, VerdictStyle> = {
   },
   UNVERIFIABLE_TYPE: {
     label: "Not indexed", token: "--v-muted", mark: "hollow", underline: "dashed", severity: 8,
-    description: "A book, report or web page. Scholarly indexes don’t cover these reliably.",
+    description: "A book, report or web page, which scholarly indexes don’t cover reliably, or the indexes didn’t respond during this check.",
     fix: "Make sure you have read this source yourself; Verity can’t check it for you.",
   },
   VERIFIED: {

@@ -134,12 +134,12 @@ async def search(ref: ParsedReference, rows: int = 5) -> list[SourceMatch]:
             data = await _get(client, f"{_BASE}/works", params)
         except Exception as e:
             log.warning("crossref.search.error", title=ref.title, error=str(e))
-            return []
+            raise
 
-    if data:
-        await cache_set(_HOST, "/works", params, data, settings.cache_ttl_days)
-        return [_parse_work(w) for w in data.get("message", {}).get("items", [])]
-    return []
+    if not data:
+        raise RuntimeError("crossref search returned no response")
+    await cache_set(_HOST, "/works", params, data, settings.cache_ttl_days)
+    return [_parse_work(w) for w in data.get("message", {}).get("items", [])]
 
 
 async def get_retraction_info(doi: str) -> dict | None:

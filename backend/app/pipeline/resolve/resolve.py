@@ -16,6 +16,10 @@ from .matcher import apply_doi_verdict, pick_best
 log = structlog.get_logger()
 
 
+class IndexesUnavailable(Exception):
+    """Too few indexes answered to say that a paper doesn't exist."""
+
+
 async def resolve(ref: ParsedReference) -> tuple[SourceMatch | None, SourceVerdict, str | None, str | None, str | None]:
     """
     Returns (match, source_verdict, note, abstract, oa_pdf_url).
@@ -76,6 +80,7 @@ async def _title_search_all(ref: ParsedReference) -> list[SourceMatch]:
     candidates: list[SourceMatch] = []
     seen_dois: set[str] = set()
 
+    failed = [isinstance(r, BaseException) for r in results]
     for r in results:
         if isinstance(r, BaseException):
             log.warning("resolve.search_error", error=str(r))
@@ -86,4 +91,7 @@ async def _title_search_all(ref: ParsedReference) -> list[SourceMatch]:
                 seen_dois.add(key)
                 candidates.append(c)
 
+    # NOT_FOUND needs Crossref (the DOI registry) plus at least one other index to have answered.
+    if not candidates and (failed[0] or sum(failed) >= 2):
+        raise IndexesUnavailable()
     return candidates

@@ -196,7 +196,9 @@ verity/
 - **Evidence or abstain.** Every support verdict includes a verbatim quote. No quote → `NO_ACCESS`.
 - **Human review.** Results are for teachers and students to review; nothing is automated.
 - **No AI-text detection.** Excluded by design — biased against non-native writers.
-- **No PII stored.** Essays are processed, stored for ≤ 24 h, and never used for training.
+- **No PII stored.** Essays are processed, stored for ≤ 24 h (expired reports are refused at once and deleted by an hourly sweep), and never used for training.
+- **Rate limited.** 5 checks a minute and 30 a day per connection, so one visitor can't drain the shared free quota.
+- **Outages are not accusations.** If Crossref, or two of the three indexes, fail to answer, the reference is marked "couldn't check", never "not found".
 
 See [/about](/about) for full principles and limitations.
 

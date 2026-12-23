@@ -11,6 +11,7 @@ from fastapi import APIRouter, BackgroundTasks, File, Form, HTTPException, Reque
 from ..config import get_settings
 from ..models.schemas import Job
 from ..store.db import get_job, upsert_job
+from .middleware import limiter
 
 router = APIRouter()
 settings = get_settings()
@@ -29,6 +30,7 @@ def _new_job(mode: Literal["teacher", "student"], cached: bool = False) -> Job:
 
 
 @router.post("/jobs")
+@limiter.limit("5/minute;30/day")  # each check spends free-tier Gemini quota
 async def create_job(
     request: Request,
     background_tasks: BackgroundTasks,
@@ -106,6 +108,7 @@ async def list_samples():
 
 
 @router.post("/samples/{n}/submit")
+@limiter.limit("10/minute;60/day")  # live re-runs spend the same Gemini quota as a check
 async def submit_sample(
     n: int,
     request: Request,

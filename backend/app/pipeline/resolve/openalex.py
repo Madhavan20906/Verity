@@ -125,12 +125,10 @@ async def search(ref: ParsedReference, per_page: int = 5) -> list[SourceMatch]:
                 cached = await _get(client, f"{_BASE}/works", params)
             except Exception as e:
                 log.warning("openalex.search.error", title=ref.title, error=str(e))
-                return []
-        if cached:
-            await cache_set(_HOST, "/works_search", params, cached, settings.cache_ttl_days)
-
-    if not cached:
-        return []
+                raise
+        if not cached:
+            raise RuntimeError("openalex search throttled or unavailable")
+        await cache_set(_HOST, "/works_search", params, cached, settings.cache_ttl_days)
 
     return [_parse_work(w) for w in cached.get("results", [])]
 

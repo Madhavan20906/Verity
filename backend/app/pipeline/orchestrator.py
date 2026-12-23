@@ -19,7 +19,7 @@ from .aggregate import build_summary, sort_by_severity
 from .ingest import IngestResult, ingest
 from .link_claims import link_claims
 from .parse_refs import parse_references
-from .resolve.resolve import resolve
+from .resolve.resolve import IndexesUnavailable, resolve
 from .retraction import check_retraction
 from .sections import find_reference_section, find_reference_section_llm
 from .support import judge_support
@@ -108,8 +108,12 @@ async def run_pipeline(
 
                 abstract: str | None = None
                 oa_pdf_url: str | None = None
+                unavailable, note = False, None
                 try:
                     match, source_verdict, note, abstract, oa_pdf_url = await resolve(ref)
+                except IndexesUnavailable:
+                    log.warning("orchestrator.indexes_unavailable", ref_id=ref.ref_id)
+                    match, source_verdict, unavailable = None, SourceVerdict.UNVERIFIABLE_TYPE, True
                 except Exception as e:
                     log.error("orchestrator.resolve_error", ref_id=ref.ref_id, error=str(e))
                     match, source_verdict = None, SourceVerdict.UNVERIFIABLE_TYPE
@@ -122,7 +126,8 @@ async def run_pipeline(
 
                 # 6. Retraction check
                 retraction = None
-                if match and source_verdict == SourceVerdict.VERIFIED:
+                # A confident match with a wrong detail (e.g. the year) can still be a retracted paper.
+                if match and (source_verdict == SourceVerdict.VERIFIED or (source_verdict == SourceVerdict.METADATA_MISMATCH and not note)):
                     retraction = await check_retraction(ref, match)
                     if retraction:
                         source_verdict = SourceVerdict.RETRACTED
@@ -139,7 +144,7 @@ async def run_pipeline(
                     support = list(await asyncio.gather(*support_coros, return_exceptions=False))
                 else:
                     for claim in ref_claims:
-                        support.append(_stub_support(claim.claim_id, source_verdict))
+                        support.append(_stub_support(claim.claim_id, source_verdict, unavailable))
 
                 await emit_event("citation.done", {"ref_id": ref.ref_id})
 
@@ -186,7 +191,7 @@ _STUB_REASON = {
 }
 
 
-def _stub_support(claim_id: str, source_verdict: SourceVerdict):
+def _stub_support(claim_id: str, source_verdict: SourceVerdict, unavailable: bool = False):
     """Fallback for unresolved, retracted or non-journal sources."""
     from ..models.schemas import SupportResult
     return SupportResult(
@@ -194,5 +199,9 @@ def _stub_support(claim_id: str, source_verdict: SourceVerdict):
         verdict=SupportVerdict.NO_ACCESS,
         confidence=Confidence.LOW,
         evidence=None,
-        explanation=_STUB_REASON.get(source_verdict, "Books, reports and webpages can't be read automatically; check this one by hand."),
+        explanation=(
+            "The scholarly indexes didn't respond during this check, so this reference couldn't be looked up. Run the check again later."
+            if unavailable
+            else _STUB_REASON.get(source_verdict, "Books, reports and webpages can't be read automatically; check this one by hand.")
+        ),
     )

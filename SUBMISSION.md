@@ -19,7 +19,7 @@
 - [x] `.env` in `.gitignore` — no secrets committed
 - [x] `.env.example` with placeholder values only
 - [x] Security headers middleware (CSP, X-Frame-Options, etc.)
-- [x] Rate limiting via slowapi (10 jobs/hour/IP)
+- [x] Rate limiting via slowapi: 5 checks/minute and 30/day per connection; 429 shows a plain message
 - [x] Input validation: file size limit (10 MB), word limit (15,000)
 
 ### Features
@@ -77,7 +77,7 @@
 - **DeBERTa-v3 NLI** (`cross-encoder/nli-deberta-v3-base`) scores whether passages from the source entail, contradict or are neutral to the claim.
 - **bge-small-en-v1.5** embeddings pick the most relevant passages from open-access full text (via Unpaywall) or abstracts.
 - **Deterministic checks** for existence and metadata: Crossref, OpenAlex and Semantic Scholar, plus retraction notices. Fuzzy matching turns fabricated references into "Did you mean…?" suggestions.
-- **Responsible use:** abstains (`NO_ACCESS` / `NEEDS_REVIEW`) rather than guessing, no single "integrity score", no AI-authorship detection, essays expire after 24 h and are never used for training.
+- **Responsible use:** abstains (`NO_ACCESS` / `NEEDS_REVIEW`) rather than guessing, no single "integrity score", no AI-authorship detection, essays expire after 24 h (expired reports are refused at once and swept hourly) and are never used for training; checks are rate limited per connection; an index outage is reported as "couldn't check", never as "not found".
 
 **4. Working demo.** https://verity-bay-two.vercel.app (built-in sample essays, no sign-up). Samples replay a saved run of the real pipeline, so they open in seconds; the report says it is a saved run and has a "Re-run it live" button. Pasted or uploaded essays always run live. The backend runs on Render's free tier, so the first check after it has been idle takes about a minute to wake. Disclosure: free hosting has 512 MB RAM, so the hosted demo skips the local DeBERTa/bge models and lets Gemini judge claim support alone (it abstains with NEEDS_REVIEW if Gemini is unavailable). The full NLI pipeline runs with `docker compose up` (README).
 

@@ -1,4 +1,5 @@
 import json
+from datetime import UTC, datetime
 from pathlib import Path
 
 import aiosqlite
@@ -70,7 +71,8 @@ async def upsert_job(job_id: str, data: dict) -> None:
 
 async def get_job(job_id: str) -> dict | None:
     db = await get_db()
-    async with db.execute("SELECT data FROM jobs WHERE job_id = ?", (job_id,)) as cur:
+    now = datetime.now(UTC).isoformat()
+    async with db.execute("SELECT data FROM jobs WHERE job_id = ? AND expires_at > ?", (job_id, now)) as cur:
         row = await cur.fetchone()
     return json.loads(row["data"]) if row else None
 

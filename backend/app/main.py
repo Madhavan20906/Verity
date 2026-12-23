@@ -1,17 +1,18 @@
+import asyncio
 from contextlib import asynccontextmanager
 
 import structlog
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from slowapi import Limiter, _rate_limit_exceeded_handler
+from fastapi.responses import JSONResponse
 from slowapi.errors import RateLimitExceeded
-from slowapi.util import get_remote_address
 
+from .api.middleware import limiter
 from .config import get_settings
 from .store.db import init_db
+from .store.ttl import cleanup_loop
 
 log = structlog.get_logger()
-limiter = Limiter(key_func=get_remote_address)
 
 
 @asynccontextmanager
@@ -19,7 +20,9 @@ async def lifespan(app: FastAPI):
     settings = get_settings()
     await init_db(settings.database_url)
     log.info("verity.startup", model=settings.gemini_model)
+    sweeper = asyncio.create_task(cleanup_loop())  # deletes reports once their 24 hours are up
     yield
+    sweeper.cancel()
     log.info("verity.shutdown")
 
 
@@ -27,7 +30,14 @@ app = FastAPI(title="Verity API", version="0.1.0", lifespan=lifespan)
 
 settings = get_settings()
 app.state.limiter = limiter
-app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)  # type: ignore[arg-type]
+
+
+async def _too_many(request: Request, exc: RateLimitExceeded) -> JSONResponse:
+    # "detail" is the field the frontend shows to the user.
+    return JSONResponse({"detail": f"Too many checks from your connection ({exc.detail}). Please wait and try again."}, status_code=429)
+
+
+app.add_exception_handler(RateLimitExceeded, _too_many)  # type: ignore[arg-type]
 
 app.add_middleware(
     CORSMiddleware,
