@@ -1,6 +1,7 @@
 """Gemini client wrapper (google-genai SDK, structured JSON output)."""
 from __future__ import annotations
 
+import asyncio
 import json
 
 import structlog
@@ -44,7 +45,13 @@ async def generate_json(system: str, user: str, schema: dict | None = None) -> d
     models = [m.strip() for m in get_settings().gemini_model.split(",") if m.strip()]
     for i, model in enumerate(models):
         try:
-            result = await _generate(model, prompt)
+            # Under load Gemini can hold a request open for minutes, which would stall the whole check.
+            result = await asyncio.wait_for(_generate(model, prompt), get_settings().llm_timeout_seconds)
+        except TimeoutError:
+            log.warning("llm.timeout", model=model)
+            if i < len(models) - 1:
+                continue
+            raise
         except genai_errors.APIError as e:
             if e.code in (404, 429, 503) and i < len(models) - 1:
                 log.warning("llm.fallback", model=model, code=e.code)

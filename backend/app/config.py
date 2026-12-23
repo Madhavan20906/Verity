@@ -39,6 +39,7 @@ class Settings(BaseSettings):
     # Outbound HTTP
     http_timeout_seconds: float = 8.0
     oa_pdf_timeout_seconds: float = 15.0
+    llm_timeout_seconds: float = 40.0
     max_oa_pdf_bytes: int = 20 * 1024 * 1024
 
     # CORS

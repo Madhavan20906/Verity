@@ -207,3 +207,25 @@ async def test_clients_report_nothing_for_a_malformed_doi(database, monkeypatch)
         await openalex.lookup_doi("10.1/bad")
         await semantic_scholar.lookup_doi("10.1/bad")
     assert not failed
+
+
+async def test_a_hanging_model_falls_through_to_the_next(monkeypatch):
+    """Gemini under load can hold a request open for minutes; each model gets a time limit, then the next is tried."""
+    monkeypatch.setattr(get_settings(), "gemini_model", "slow,fast")
+    monkeypatch.setattr(get_settings(), "llm_timeout_seconds", 0.05)
+
+    async def generate(model, prompt):
+        if model == "slow":
+            await asyncio.sleep(10)
+        return {"ok": model}
+
+    async def miss(*_):
+        return None
+
+    async def store(*_):
+        return None
+
+    monkeypatch.setattr(client, "_generate", generate)
+    monkeypatch.setattr("app.store.cache.cache_get", miss)
+    monkeypatch.setattr("app.store.cache.cache_set", store)
+    assert await client.generate_json("s", "u") == {"ok": "fast"}
