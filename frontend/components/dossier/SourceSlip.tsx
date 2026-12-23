@@ -3,10 +3,11 @@ import { VerdictMark } from "@/components/marks/Marks";
 import { StampRetracted } from "@/components/marks/StampRetracted";
 import type { ClaimView } from "@/lib/report";
 import { slipVerdict } from "@/lib/report";
-import type { CitationResult, Confidence, LocalReview } from "@/lib/types";
+import type { CitationResult, Confidence, LocalReview, Repair } from "@/lib/types";
 import { BASIS_LABEL, CONFIDENCE_TALLY, SOURCE_NAME, VERDICTS, pigment } from "@/lib/verdicts";
 import { CorrectionSlip } from "./CorrectionSlip";
 import { EvidenceClipping } from "./EvidenceClipping";
+import { RepairPanel } from "./RepairPanel";
 import { ReviewControls } from "./ReviewControls";
 import { SignalsPanel } from "./SignalsPanel";
 
@@ -25,6 +26,8 @@ const str = (v: unknown) => (typeof v === "number" ? String(v) : typeof v === "s
 
 export interface SourceSlipProps {
   result: CitationResult;
+  jobId: string;
+  repair: Repair | null;
   claims: Map<string, ClaimView>;
   expanded: boolean;
   lit: boolean;
@@ -38,7 +41,7 @@ export interface SourceSlipProps {
 }
 
 /** One reference as an index card: verdict rule on top, the reference as written, then the evidence. */
-export function SourceSlip({ result, claims, expanded, lit, dimmed, student, degraded, review, onToggle, onHover, onReview }: SourceSlipProps) {
+export function SourceSlip({ result, jobId, repair, claims, expanded, lit, dimmed, student, degraded, review, onToggle, onHover, onReview }: SourceSlipProps) {
   const id = result.ref.ref_id;
   const v = slipVerdict(result);
   const style = VERDICTS[v];
@@ -126,6 +129,8 @@ export function SourceSlip({ result, claims, expanded, lit, dimmed, student, deg
               </section>
             );
           })}
+
+          <RepairPanel jobId={jobId} result={result} saved={repair} />
 
           {student && style.fix && (
             <div className="border-l-2 pl-3" style={{ borderColor: pigment(v) }}>

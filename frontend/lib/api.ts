@@ -1,4 +1,4 @@
-import type { EvalResults, Job, SampleInfo } from "./types";
+import type { EvalResults, Job, Repair, SampleInfo } from "./types";
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
@@ -21,6 +21,13 @@ export async function submitSample(n: number, mode: "teacher" | "student", live 
   const res = await fetch(`${API}/api/samples/${n}/submit?mode=${mode}${live ? "&live=true" : ""}`, { method: "POST" });
   if (!res.ok) throw new Error(await detail(res, "Verity couldn’t open that sample."));
   return ((await res.json()) as { job_id: string }).job_id;
+}
+
+/** "Read it before you cite it": run only when the reader asks. */
+export async function repairCitation(jobId: string, refId: string): Promise<Repair> {
+  const res = await fetch(`${API}/api/jobs/${jobId}/repair/${encodeURIComponent(refId)}`, { method: "POST" });
+  if (!res.ok) throw new Error(await detail(res, "Verity couldn’t reach the server. Try again in a moment."));
+  return res.json() as Promise<Repair>;
 }
 
 export async function getJob(jobId: string): Promise<Job> {

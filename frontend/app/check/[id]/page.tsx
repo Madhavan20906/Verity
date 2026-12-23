@@ -315,6 +315,8 @@ export default function CheckPage({ params }: { params: Promise<{ id: string }> 
   const created = job ? new Date(job.created_at) : null;
   const dossierProps = {
     claims, litRefs, filter, student, reviews,
+    jobId: id,
+    repairs: job?.repairs ?? {},
     degraded: job?.degraded_sources ?? [],
     onToggle: (refId: string) => {
       setSelected({ kind: "ref", id: refId });

@@ -156,3 +156,40 @@ async def _replay(job_id: str, recording: dict) -> None:
             job.update(recording["job"], status="completed")
             await upsert_job(job_id, job)
         await asyncio.sleep(_REPLAY_PAUSE.get(ev["type"], 0.2))
+
+
+@router.post("/jobs/{job_id}/repair/{ref_id}")
+@limiter.limit("10/minute;60/day")  # counted apart from checks: a repair spends a few Gemini calls
+async def repair_citation(job_id: str, ref_id: str, request: Request):
+    """'Read it before you cite it', run only when the reader asks. Never edits the essay."""
+    from ..models.schemas import CitationResult
+    from ..pipeline import repair
+    from ..store.db import update_job
+
+    job = await get_job(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="This report doesn't exist or has expired.")
+    if job.get("status") != "completed":
+        raise HTTPException(status_code=409, detail="Wait for the check to finish.")
+    if saved := (job.get("repairs") or {}).get(ref_id):
+        return saved
+    raw = next((r for r in job.get("results") or [] if r.get("ref", {}).get("ref_id") == ref_id), None)
+    if raw is None:
+        raise HTTPException(status_code=404, detail="No such reference in this report.")
+    result = CitationResult.model_validate(raw)
+    if repair.kind_for(result) is None:
+        raise HTTPException(status_code=422, detail="This citation doesn't need repairing.")
+
+    recorded = _RECORDED_DIR / f"sample{job.get('sample')}_repairs.json"
+    if job.get("recorded_at") and recorded.exists():
+        # A replayed sample replays its saved repairs too, so the demo never waits on Gemini.
+        out = json.loads(recorded.read_text(encoding="utf-8")).get(ref_id) or await repair.run(result)
+    else:
+        out = await repair.run(result)
+
+    if out["status"] != "could_not_check":  # an outage is worth retrying, so it isn't kept
+        latest = await get_job(job_id)
+        if latest:
+            latest["repairs"] = {**(latest.get("repairs") or {}), ref_id: out}
+            await update_job(job_id, latest)  # stored on the job, so it expires and deletes with it
+    return out

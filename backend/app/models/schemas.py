@@ -112,5 +112,7 @@ class Job(BaseModel):
     recorded_nli: bool | None = None  # whether that saved run used the local NLI model
     degraded_sources: list[str] = Field(default_factory=list)
     error: str | None = None
+    # "Read it before you cite it" results by ref_id; stored on the job so they expire and delete with it.
+    repairs: dict[str, dict] = Field(default_factory=dict)
     # Essay body (reference list removed); ClaimSpan.start/end index into this.
     text: str | None = None

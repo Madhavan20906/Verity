@@ -9,6 +9,7 @@ import structlog
 
 from ..models.schemas import ClaimSpan, Evidence, SourceMatch, SupportResult
 from ..models.verdicts import Confidence, SupportVerdict
+from .resolve import outage
 
 log = structlog.get_logger()
 
@@ -73,6 +74,7 @@ async def _llm_judge(claim: str, title: str, year: int | None, chunks: list[tupl
         return result if isinstance(result, dict) else {}
     except Exception as e:
         log.warning("support.llm_error", error=str(e))
+        outage.report("Gemini", e)  # a judging outage must read as "couldn't check", never as "nothing fits"
         return {}
 
 

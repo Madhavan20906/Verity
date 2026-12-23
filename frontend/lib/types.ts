@@ -115,6 +115,8 @@ export interface Job {
   recorded_nli?: boolean | null;
   degraded_sources: string[];
   error: string | null;
+  /** "Read it before you cite it" results by ref_id. */
+  repairs?: Record<string, Repair>;
   /** Essay body without the reference list; ClaimSpan offsets index into it. Absent on older jobs. */
   text?: string | null;
 }
@@ -154,4 +156,37 @@ export interface LocalReview {
   decision: "agree" | "override";
   note: string | null;
   reviewed_at: string;
+}
+
+/** A real paper found for an unfindable citation: from an index response, with a verified quote. */
+export interface RepairPaper {
+  title: string;
+  authors: string[];
+  year: number | null;
+  venue: string | null;
+  doi: string;
+  url: string;
+  source: "crossref" | "openalex" | "semantic_scholar";
+  verdict: "SUPPORTED" | "PARTIAL";
+  evidence: Evidence;
+  explanation: string;
+}
+
+export interface RepairRewrite {
+  claim_id: string;
+  verdict: string;
+  original: string;
+  rewrite: string;
+  quote: string;
+  source_url: string | null;
+}
+
+export interface Repair {
+  ref_id: string;
+  kind: "find" | "rewrite";
+  /** ok: suggestions below · none: nothing fits · could_not_check: a service was down. */
+  status: "ok" | "none" | "could_not_check";
+  message: string;
+  papers: RepairPaper[];
+  rewrites: RepairRewrite[];
 }
