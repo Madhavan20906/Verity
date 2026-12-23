@@ -62,3 +62,27 @@ async def test_nli_failure_is_not_reported_as_a_score(monkeypatch):
     monkeypatch.setattr(client, "generate_json", llm)
     r = await support.judge_support(CLAIM, MATCH, abstract=BACKGROUND)
     assert r.verdict == SupportVerdict.UNSUPPORTED and r.evidence and r.evidence.nli is None
+
+
+def test_in_source_ignores_punctuation_and_rejects_invented_quotes():
+    from app.pipeline.support import _in_source
+    chunks = [("The adjusted hazard ratio was 0.93 (95% CI, 0.85–1.01).", 0.8)]
+    assert _in_source("adjusted hazard ratio was 0.93 (95% CI, 0.85-1.01)", chunks)
+    assert not _in_source("vaccinated children had a 20% higher risk of autism", chunks)
+
+
+async def test_invented_quote_is_never_vouched_for(nli_contradicts, monkeypatch):
+    async def llm(*_):
+        return {"verdict": "SUPPORTED", "explanation": "Clearly stated.", "quote": "Vaccines were shown to cause autism in every child."}
+
+    monkeypatch.setattr(client, "generate_json", llm)
+    r = await support.judge_support(CLAIM, MATCH, abstract=BACKGROUND)
+    assert r.verdict == SupportVerdict.NEEDS_REVIEW
+    assert r.evidence.quote == BACKGROUND  # the real passage, not the invented one
+
+
+def test_in_source_accepts_sentences_joined_from_one_source():
+    from app.pipeline.support import _in_source
+    chunks = [("We studied all children. Methods were standard.", 0.5), ("There was no association.", 0.5)]
+    assert _in_source("We studied all children. There was no association.", chunks)
+    assert not _in_source("We studied all children. Vaccines caused autism.", chunks)

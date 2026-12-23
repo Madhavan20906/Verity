@@ -9,7 +9,10 @@ def extract_doi(raw: str) -> str | None:
     m = DOI_RE.search(raw)
     if not m:
         return None
-    doi = m.group().rstrip(".,;)>")
+    doi = m.group().rstrip(".,;>")
+    # Trailing ")" belongs to the DOI only when it closes a "(" inside it, e.g. 10.1044/1092-4388(2003/055).
+    while doi.endswith(")") and doi.count(")") > doi.count("("):
+        doi = doi[:-1].rstrip(".,;>")
     return doi
 
 

@@ -1,7 +1,7 @@
 """Match scoring and verdict decision logic (§7.5)."""
 from __future__ import annotations
 
-from rapidfuzz.fuzz import token_set_ratio
+from rapidfuzz.fuzz import token_set_ratio, token_sort_ratio
 
 from ...models.schemas import ParsedReference, SourceMatch
 from ...models.verdicts import SourceVerdict
@@ -19,6 +19,14 @@ def _title_sim(a: str | None, b: str | None) -> float:
     if not a or not b:
         return 0.0
     return token_set_ratio(norm_for_match(a), norm_for_match(b)) / 100.0
+
+
+def _title_differs(written: str, found: str) -> bool:
+    """Stricter than _title_sim: a shortened title ("Vaccination and autism") must not pass as the full one.
+    A subtitle after a colon is often dropped by the citer or by the index, so main titles also count."""
+    ws = {norm_for_match(t) for t in (written, written.split(":")[0])}
+    fs = {norm_for_match(t) for t in (found, found.split(":")[0])}
+    return max(token_sort_ratio(w, f) for w in ws for f in fs) < 85
 
 
 def _author_sim(written: list[str], found: list[str]) -> float:
@@ -59,8 +67,11 @@ def compute_score(ref: ParsedReference, candidate: SourceMatch) -> float:
 
 
 def compute_field_diffs(ref: ParsedReference, match: SourceMatch) -> dict[str, tuple[str | None, str | None]]:
+    """Every field that differs. Any entry here makes the verdict METADATA_MISMATCH, never VERIFIED."""
     diffs: dict[str, tuple[str | None, str | None]] = {}
-    if ref.year and match.year and abs(ref.year - match.year) > 1:
+    if ref.title and match.title and _title_differs(ref.title, match.title):
+        diffs["title"] = (ref.title, match.title)
+    if ref.year and match.year and ref.year != match.year:
         diffs["year"] = (str(ref.year), str(match.year))
     if ref.venue and match.venue and _venue_sim(ref.venue, match.venue) < 0.70:
         diffs["venue"] = (ref.venue, match.venue)
@@ -69,23 +80,19 @@ def compute_field_diffs(ref: ParsedReference, match: SourceMatch) -> dict[str, t
         fs = norm_authors(match.authors)
         if ws and ws[0] not in fs:
             diffs["first_author"] = (ref.authors[0], match.authors[0] if match.authors else None)
-    if ref.doi and match.doi and ref.doi.lower() != match.doi.lower():
+        elif any(s not in fs for s in ws[1:]):
+            diffs["authors"] = (", ".join(ref.authors), ", ".join(match.authors))
+    if ref.doi and match.doi and _doi_key(ref.doi) != _doi_key(match.doi):
         diffs["doi"] = (ref.doi, match.doi)
     return diffs
 
 
+def _doi_key(doi: str) -> str:
+    return doi.lower().strip().removeprefix("https://doi.org/").removeprefix("doi:").strip()
+
+
 def _has_material_diff(ref: ParsedReference, match: SourceMatch) -> bool:
-    """True when at least one field differs enough to flag METADATA_MISMATCH."""
-    if ref.year and match.year and abs(ref.year - match.year) > 1:
-        return True
-    if ref.authors and match.authors:
-        ws = norm_authors(ref.authors)
-        fs = norm_authors(match.authors)
-        if ws and ws[0] not in fs:
-            return True
-    if ref.venue and match.venue and _venue_sim(ref.venue, match.venue) < 0.70:
-        return True
-    return False
+    return bool(compute_field_diffs(ref, match))
 
 
 def pick_best(
@@ -113,7 +120,8 @@ def pick_best(
         return best, SourceVerdict.VERIFIED, None
 
     if score >= _MISMATCH_THRESHOLD:
-        if "first_author" in best.field_diffs and ("year" in best.field_diffs or _title_sim(ref.title, best.title) < _SAME_TITLE):
+        far_year = bool(ref.year and best.year and abs(ref.year - best.year) > 1)
+        if "first_author" in best.field_diffs and (far_year or _title_sim(ref.title, best.title) < _SAME_TITLE):
             # A miscitation usually gets one thing wrong. A different lead author plus a different title or year
             # is another paper on the same topic (token_set_ratio scores a short title inside a longer one as 1.0).
             verdict = SourceVerdict.NOT_FOUND if ref.ref_type in _JOURNAL_TYPES else SourceVerdict.UNVERIFIABLE_TYPE

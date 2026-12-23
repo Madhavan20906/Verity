@@ -9,7 +9,7 @@ export function HeroActions() {
   const [error, setError] = useState<string | null>(null);
   const run = async () => {
     setBusy(true); setError(null);
-    try { router.push(`/check/${await submitSample(1, "teacher")}`); }
+    try { router.push(`/check/${await submitSample(4, "teacher")}`); }
     catch (e) { setError(e instanceof Error ? e.message : "Verity couldn’t open the sample."); setBusy(false); }
   };
   return (

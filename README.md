@@ -54,7 +54,7 @@ Pipeline:
 |---------|---------|
 | `VERIFIED` | Source found; metadata matches (score ≥ 0.85) |
 | `METADATA_MISMATCH` | Source found but details differ (score 0.60–0.85) |
-| `NOT_FOUND` | No indexed match — likely fabricated (score < 0.60) |
+| `NOT_FOUND` | No indexed match (score < 0.60): not proof of fabrication, check by hand |
 | `RETRACTED` | Paper has a retraction or expression-of-concern notice |
 | `UNVERIFIABLE_TYPE` | Book/thesis/report — not in scholarly indexes |
 

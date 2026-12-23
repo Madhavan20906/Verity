@@ -181,7 +181,7 @@ async def run_pipeline(
 
 
 _STUB_REASON = {
-    SourceVerdict.NOT_FOUND: "No record of this paper exists in the scholarly indexes, so there is nothing to check the claim against.",
+    SourceVerdict.NOT_FOUND: "No record of this paper was found in the scholarly indexes, so there is nothing to check the claim against.",
     SourceVerdict.RETRACTED: "The paper was retracted, so its findings cannot support this claim.",
 }
 

@@ -3,6 +3,8 @@ Support judgment: evidence + NLI + Gemini judge → SupportResult (§7.8).
 """
 from __future__ import annotations
 
+import re
+
 import structlog
 
 from ..models.schemas import ClaimSpan, Evidence, SourceMatch, SupportResult
@@ -74,6 +76,18 @@ async def _llm_judge(claim: str, title: str, year: int | None, chunks: list[tupl
         return {}
 
 
+def _squash(text: str) -> str:
+    """Compare quotes on letters and digits only, so curly quotes, dashes and line breaks don't matter."""
+    return re.sub(r"[^a-z0-9]+", " ", text.lower()).strip()
+
+
+def _in_source(quote: str, chunks: list[tuple[str, float]]) -> bool:
+    """Every sentence of the quote must appear word for word (the judge may join sentences from one source)."""
+    source = " ".join(_squash(text) for text, _ in chunks)
+    parts = [_squash(p) for p in re.split(r"(?<=[.!?])\s+", quote)]
+    return any(parts) and all(p in source for p in parts if p)
+
+
 _VERDICT_STR_MAP = {
     "SUPPORTED": SupportVerdict.SUPPORTED,
     "PARTIAL": SupportVerdict.PARTIAL,
@@ -128,7 +142,7 @@ async def judge_support(
     nli_scores = await score_pairs_async(pairs) if local else [{} for _ in pairs]
 
     best_idx, verdict, confidence = _pick_best_chunk(chunks, nli_scores)
-    best_text, best_sim = chunks[best_idx]
+    best_text, _ = chunks[best_idx]
     best_nli = nli_scores[best_idx]
 
     # Only confident support skips Gemini. NLI "contradictions" often come from background sentences
@@ -149,12 +163,17 @@ async def judge_support(
                 judged = True
                 verdict = _VERDICT_STR_MAP.get(llm_result.get("verdict", ""), verdict)
                 confidence = Confidence.MEDIUM
-                # Use LLM quote if provided
-                llm_quote = llm_result.get("quote", "")
-                if llm_quote and len(llm_quote) > 15:
-                    best_text = llm_quote
-                    best_idx = llm_result.get("chunk_index", best_idx)
                 explanation = llm_result.get("explanation", "")
+                llm_quote = llm_result.get("quote") or ""
+                if len(llm_quote) > 15:
+                    if _in_source(llm_quote, chunks):
+                        best_text = llm_quote
+                    else:
+                        # The judge cited words the source doesn't contain, so its verdict can't be trusted.
+                        log.warning("support.quote_not_in_source", claim_id=claim.claim_id)
+                        verdict, confidence = SupportVerdict.NEEDS_REVIEW, Confidence.LOW
+                        explanation = ("The AI judge quoted text that does not appear in the source, "
+                                       "so this claim needs a human check. The closest passage is shown.")
 
     if local and use_llm and not judged and verdict == SupportVerdict.CONTRADICTED:
         # Never accuse on NLI alone.
@@ -180,7 +199,7 @@ async def judge_support(
         location="",  # the basis tag already says where the quote came from; rank order means nothing to a reader
         basis=basis,
         nli=best_nli or None,  # None when the NLI model did not run
-        quote_verified=best_sim > 0.5,
+        quote_verified=_in_source(best_text, chunks),  # checked against the source text, not a similarity score
     )
 
     return SupportResult(

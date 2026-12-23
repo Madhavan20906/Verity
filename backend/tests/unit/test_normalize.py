@@ -72,3 +72,9 @@ def test_norm_authors_deduplication():
 def test_unicode_hyphen_in_surname():
     from app.util.normalize import extract_surnames
     assert extract_surnames(["Adam Okulicz‐Kozaryn"]) == extract_surnames(["Okulicz-Kozaryn, A"]) == ["okuliczkozaryn"]
+
+
+def test_extract_doi_keeps_balanced_parentheses():
+    from app.util.text import extract_doi
+    assert extract_doi("doi:10.1044/1092-4388(2003/055)") == "10.1044/1092-4388(2003/055)"
+    assert extract_doi("(see doi:10.1000/xyz123).") == "10.1000/xyz123"

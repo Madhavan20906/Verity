@@ -45,7 +45,7 @@ VERDICT_UI = {
         "severity": 2,
     },
     SourceVerdict.NOT_FOUND: {
-        "label": "Not found: likely fabricated",
+        "label": "Not found in the indexes",
         "color": "#dc2626",
         "icon": "x-circle",
         "severity": 1,

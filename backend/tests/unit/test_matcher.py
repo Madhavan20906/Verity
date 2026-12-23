@@ -219,3 +219,52 @@ def test_wrong_author_and_year_is_a_different_paper():
     other = SourceMatch(source="crossref", id="d", title="Correlates of Creative Problem Solving", authors=["Stewart, S"],
                         year=1992, url="u", score=0)
     assert pick_best(ref, [other])[1] == SourceVerdict.NOT_FOUND
+
+
+# --- Wrong references must not pass as VERIFIED (review findings) ---
+
+_REAL = dict(
+    title="Measles, Mumps, Rubella Vaccination and Autism: A Nationwide Cohort Study",
+    authors=["Hviid, Anders", "Hansen, Jørgen Vinsløv", "Frisch, Morten", "Melbye, Mads"],
+    year=2019, venue="Annals of Internal Medicine", doi="10.7326/M18-2101",
+)
+
+
+def _real_match():
+    return _match(**_REAL)
+
+
+def _real_ref(**over):
+    return _ref(**{**_REAL, **over})
+
+
+def test_correct_reference_still_verified():
+    assert pick_best(_real_ref(), [_real_match()])[1] == SourceVerdict.VERIFIED
+
+
+def test_subtitle_dropped_still_verified():
+    ref = _real_ref(title="Measles, Mumps, Rubella Vaccination and Autism")
+    assert pick_best(ref, [_real_match()])[1] == SourceVerdict.VERIFIED
+
+
+@pytest.mark.parametrize("over,field", [
+    ({"doi": "10.7326/M18-9999"}, "doi"),
+    ({"authors": ["Hviid, Anders", "Okafor, Grace"]}, "authors"),
+    ({"year": 2018}, "year"),
+    ({"title": "Vaccination and autism"}, "title"),
+])
+def test_wrong_detail_is_flagged(over, field):
+    match, verdict, _ = pick_best(_real_ref(**over), [_real_match()])
+    assert verdict == SourceVerdict.METADATA_MISMATCH
+    assert field in match.field_diffs
+
+
+def test_doi_path_flags_shortened_title():
+    _, verdict, _ = apply_doi_verdict(_real_ref(title="Vaccination and autism"), _real_match())
+    assert verdict == SourceVerdict.METADATA_MISMATCH
+
+
+def test_index_missing_subtitle_still_verified():
+    ref = _real_ref(title="Measles, Mumps, Rubella Vaccination and Autism: A Nationwide Cohort Study")
+    m = _match(**{**_REAL, "title": "Measles, Mumps, Rubella Vaccination and Autism"})
+    assert pick_best(ref, [m])[1] == SourceVerdict.VERIFIED
