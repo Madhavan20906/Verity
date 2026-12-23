@@ -54,4 +54,4 @@ def extract_surnames(names: list[str]) -> list[str]:
 
 def norm_authors(authors: list[str]) -> list[str]:
     """Return normalized surname list."""
-    return [s for s in extract_surnames(authors) if s]
+    return [s for s in extract_surnames(authors) if s and s not in ("al", "etal")]  # "et al." is not an author

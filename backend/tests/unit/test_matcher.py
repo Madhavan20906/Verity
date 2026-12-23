@@ -268,3 +268,8 @@ def test_index_missing_subtitle_still_verified():
     ref = _real_ref(title="Measles, Mumps, Rubella Vaccination and Autism: A Nationwide Cohort Study")
     m = _match(**{**_REAL, "title": "Measles, Mumps, Rubella Vaccination and Autism"})
     assert pick_best(ref, [m])[1] == SourceVerdict.VERIFIED
+
+
+def test_et_al_is_not_an_invented_coauthor():
+    ref = _real_ref(authors=["Hviid, Anders", "Hansen, Jørgen Vinsløv", "et al."])
+    assert pick_best(ref, [_real_match()])[1] == SourceVerdict.VERIFIED

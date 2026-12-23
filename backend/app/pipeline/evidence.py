@@ -3,6 +3,7 @@ Evidence retrieval: OA PDF → sentences → embeddings → top-k retrieval (§7
 """
 from __future__ import annotations
 
+import asyncio
 import re
 from functools import lru_cache
 
@@ -49,7 +50,8 @@ async def _fetch_oa_pdf(oa_url: str) -> str | None:
     settings = get_settings()
     try:
         async with httpx.AsyncClient(timeout=settings.oa_pdf_timeout_seconds) as client:
-            resp = await client.get(oa_url, follow_redirects=True)
+            # httpx timeouts are per read; a server that trickles bytes would stall the whole job, so cap the total.
+            resp = await asyncio.wait_for(client.get(oa_url, follow_redirects=True), settings.oa_pdf_timeout_seconds)
             if resp.status_code != 200:
                 return None
             if len(resp.content) > settings.max_oa_pdf_bytes:
