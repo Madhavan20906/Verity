@@ -9,7 +9,7 @@
 ## Pre-submission checklist
 
 ### Code quality
-- [x] 111 unit tests pass (`pytest tests/unit -v`)
+- [x] 126 unit tests pass (`pytest tests/unit -v`)
 - [x] `ruff check app tests` — no errors
 - [x] `mypy app --ignore-missing-imports` — no errors
 - [x] `npm run typecheck` — no errors
@@ -19,7 +19,7 @@
 - [x] `.env` in `.gitignore` — no secrets committed
 - [x] `.env.example` with placeholder values only
 - [x] Security headers middleware (CSP, X-Frame-Options, etc.)
-- [x] Rate limiting via slowapi: 5 checks/minute and 30/day per connection; 429 shows a plain message
+- [x] Rate limiting via slowapi: 5 checks/minute and 30/day per connection; repairs separately 10/minute and 60/day; 429 shows a plain message
 - [x] Input validation: file size limit (10 MB), word limit (15,000)
 
 ### Features
@@ -33,6 +33,8 @@
 - [x] NLI scoring (DeBERTa-v3-base)
 - [x] Support judgment (NLI + Gemini Flash arbitration)
 - [x] SSE real-time streaming to browser
+- [x] "Read it before you cite it": on request, real papers for an unfindable citation (Crossref + OpenAlex, verified quotes) or a faithful rewrite of a misstated claim; saved for the chatbot sample so it replays without Gemini
+- [x] Every Gemini call has a 40 s limit and falls through the model chain
 - [x] Frontend "annotated manuscript": essay with hand-drawn marks on each cited claim, live ledger, evidence dossier per citation
 - [x] Keyboard shortcuts + command palette, verdict filters, teacher agree/override review, printable report
 - [x] Evaluation page (shows "no results yet" until the benchmark has run)
@@ -60,9 +62,10 @@
 2. **[0:20] Landing page.** Show the specimen: a marked-up essay page, the proofreader's stamp.
 3. **[0:35] Open the "AI chatbot answer" sample (vaccines and autism).** Marks appear on the essay as each citation resolves over SSE; the ledger fills with every kind of problem.
 4. **[1:00] The contradicted claim.** Click "Hviid et al. (2019)": the essay says MMR raised autism risk by 20%; the source says hazard ratio 0.93. Side by side.
-5. **[1:25] The retracted and fabricated ones.** Wakefield 1998 gets the RETRACTED stamp with a link to the 2010 notice; the invented "Henderson & Okafor" study is in no index. Then Madsen: real paper, wrong year, claim still supported.
-6. **[2:10] Teacher workflow.** Filter by verdict, keyboard through flags (j/k), agree or override a verdict (a/o), print the report.
-7. **[2:35] /eval and /about.** Benchmark numbers, then the limits: verification not accusation, no AI-text detection, essays deleted after 24 h.
+5. **[1:25] Read it before you cite it.** On the Hviid slip press "Suggest faithful wording": the rewrite uses only the quote's numbers. On the invented study press "Find real sources": Verity searched Crossref and OpenAlex and says no paper supports that claim, instead of inventing one.
+6. **[1:50] The retracted and fabricated ones.** Wakefield 1998 gets the RETRACTED stamp with a link to the 2010 notice; the invented "Henderson & Okafor" study is in no index. Then Madsen: real paper, wrong year, claim still supported.
+7. **[2:15] Teacher workflow.** Filter by verdict, keyboard through flags (j/k), agree or override a verdict (a/o), print the report.
+8. **[2:35] /eval and /about.** Benchmark numbers, then the limits: verification not accusation, no AI-text detection, essays deleted after 24 h.
 
 ---
 
@@ -76,12 +79,13 @@
 - **Gemini Flash** parses messy reference lists into structured records, links in-text citations to the sentences that make claims, and arbitrates borderline support judgments.
 - **DeBERTa-v3 NLI** (`cross-encoder/nli-deberta-v3-base`) scores whether passages from the source entail, contradict or are neutral to the claim.
 - **bge-small-en-v1.5** embeddings pick the most relevant passages from open-access full text (via Unpaywall) or abstracts.
+- **Read it before you cite it (on request):** for an unfindable citation Gemini writes three search queries, Crossref and OpenAlex supply the candidate papers, and the same evidence + judge code keeps only papers with a verified supporting quote (at most three). For a misstated claim it suggests wording that says only what the verified quote says. The AI never supplies a paper and never edits the essay.
 - **Deterministic checks** for existence and metadata: Crossref, OpenAlex and Semantic Scholar, plus retraction notices. Fuzzy matching turns fabricated references into "Did you mean…?" suggestions.
-- **Responsible use:** abstains (`NO_ACCESS` / `NEEDS_REVIEW`) rather than guessing, no single "integrity score", no AI-authorship detection, essays expire after 24 h (expired reports are refused at once and swept hourly) and are never used for training; checks are rate limited per connection; an index outage is reported as "couldn't check", never as "not found".
+- **Responsible use:** abstains (`NO_ACCESS` / `NEEDS_REVIEW`) rather than guessing, no single "integrity score", no AI-authorship detection, essays expire after 24 h (expired reports are refused at once and swept hourly) and are never used for training; checks and repairs are rate limited per connection; an index or Gemini outage is reported as "couldn't check", never as "not found" or "no papers exist".
 
 **4. Working demo.** https://verity-bay-two.vercel.app (built-in sample essays, no sign-up). Samples replay a saved run of the real pipeline, so they open in seconds; the report says it is a saved run and has a "Re-run it live" button. Pasted or uploaded essays always run live. The backend runs on Render's free tier, so the first check after it has been idle takes about a minute to wake. Disclosure: free hosting has 512 MB RAM, so the hosted demo skips the local DeBERTa/bge models and lets Gemini judge claim support alone (it abstains with NEEDS_REVIEW if Gemini is unavailable). The full NLI pipeline runs with `docker compose up` (README).
 
-**Accuracy.** Source verdicts are 92.5% correct (precision and recall 0.933 at flagging problem citations) on 53 unique references: real, metadata-corrupted, fabricated and grey-literature. All 28 real papers passed with no false flag and all 5 fabricated ones were caught. This is a development-set figure: matcher bugs were fixed after inspecting errors on every item, and before those fixes the untouched dev split scored 76.9%. Claim-support accuracy is not yet measured.
+**Accuracy.** Source verdicts are 92.5% correct (precision and recall 0.933 at flagging problem citations) on 53 unique references: real, metadata-corrupted, fabricated and grey-literature. All 28 real papers passed with no false flag and all 5 fabricated ones were caught. This is a development-set figure: matcher bugs were fixed after inspecting errors on every item, and before those fixes the untouched dev split scored 76.9%. Claim-support accuracy and repair suggestions are not yet measured.
 
 **5. Screenshots.** Landing page, a live report mid-check, the evidence dossier, the printed report, the phone layout.
 

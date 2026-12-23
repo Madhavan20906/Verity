@@ -16,6 +16,7 @@
 1. Open the [live demo](https://verity-bay-two.vercel.app) and choose **Check a sample essay** (a saved run of the real pipeline, so it opens in seconds).
 2. Click the **Hviid et al. (2019)** claim: the essay says the opposite of what the paper found. Read both side by side.
 3. Click **Wakefield (1998)**: retracted, with a link to the notice. Then the invented study, which is in no index.
+4. Under **Read it before you cite it**, press **Suggest faithful wording** on the Hviid slip: a rewrite that says only what the verified quote says, side by side with the original. On the invented study, **Find real sources** searches Crossref and OpenAlex and says plainly that no paper supports that claim.
 
 Then paste your own essay, or press **Re-run it live**.
 
@@ -29,6 +30,7 @@ Verity checks every reference in an academic essay against the scholarly record:
 | **Accurate** | Title / authors / year / venue match what was written |
 | **Not retracted** | Crossref retraction links + Retraction Watch via OpenAlex |
 | **Supports the claim** | NLI (DeBERTa-v3) + Gemini Flash judge the sentence that cites the source, returning a verbatim quote as evidence |
+| **Repair, on request** | *Read it before you cite it*: for an unfindable citation, real papers from Crossref/OpenAlex that support the claim, each with a verified quote; for a misstated claim, wording that says only what the quote says |
 
 Every verdict has evidence. No verdict is automatic. Humans review.
 
@@ -124,7 +126,7 @@ python scripts/verity_check.py samples/sample1_homework.txt
 | `CROSSREF_MAILTO` | Recommended | Polite pool access |
 | `OPENALEX_MAILTO` | Recommended | Polite pool access |
 | `UNPAYWALL_EMAIL` | Recommended | OA PDF lookup |
-| `SEMANTIC_SCHOLAR_API_KEY` | No | 10 req/s without key; key removes throttle |
+| `SEMANTIC_SCHOLAR_API_KEY` | No | Without a key the shared public pool often throttles; Verity treats that as an outage, never as "not found" |
 | `DATABASE_URL` | No | Default: `sqlite+aiosqlite:///./data/verity.db` |
 | `NEXT_PUBLIC_API_URL` | Frontend | Backend URL |
 
@@ -147,7 +149,7 @@ The hosted demo replays a saved run of each sample (recorded by `scripts/record_
 
 ```bash
 cd backend
-pytest tests/unit/ -v                           # 111 unit tests, no network
+pytest tests/unit/ -v                           # 126 unit tests, no network
 VERITY_INTEGRATION=1 pytest tests/integration/  # end-to-end, needs API keys
 ```
 
@@ -186,8 +188,8 @@ verity/
 │   │   ├── store/        SQLite (aiosqlite) + cache + TTL cleanup
 │   │   └── util/         text normalization + DOI extraction
 │   ├── scripts/          CLI tools + benchmark runner
-│   ├── samples/          4 built-in essays + recorded runs
-│   └── tests/            111 unit + 3 integration tests
+│   ├── samples/          4 built-in essays + recorded runs (and saved repairs for the chatbot sample)
+│   └── tests/            126 unit + 3 integration tests
 ├── frontend/
 │   ├── app/              Next.js App Router pages
 │   ├── components/       manuscript, marks, ledger, dossier, command palette
@@ -208,8 +210,9 @@ verity/
 - **Human review.** Results are for teachers and students to review; nothing is automated.
 - **No AI-text detection.** Excluded by design — biased against non-native writers.
 - **No PII stored.** Essays are processed, stored for ≤ 24 h (expired reports are refused at once and deleted by an hourly sweep), and never used for training.
-- **Rate limited.** 5 checks a minute and 30 a day per connection, so one visitor can't drain the shared free quota.
-- **Outages are not accusations.** If Crossref, or two of the three indexes, fail to answer, the reference is marked "couldn't check", never "not found".
+- **Rate limited.** 5 checks a minute and 30 a day per connection, and separately 10 repairs a minute and 60 a day, so one visitor can't drain the shared free quota.
+- **Outages are not accusations.** If Crossref, or two of the three indexes, fail to answer, the reference is marked "couldn't check", never "not found". Each Gemini call has a 40-second limit and falls through to the next model.
+- **Repairs are suggestions, never edits.** Every suggested paper comes from an index response, never from Gemini, and is shown only with a quote found word for word in it; retracted papers are dropped. No verified quote, no rewrite, and a rewrite that adds a number the quote lacks is refused. A failed index or Gemini call reads "couldn't check", never "no papers exist". Results live on the report, so they expire and delete with it.
 
 See [/about](/about) for full principles and limitations.
 
