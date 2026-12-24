@@ -27,7 +27,7 @@ export default function HomePage() {
             Every citation, checked against the source.
           </h1>
           <p className="mt-6 max-w-[54ch] font-serif text-md text-graphite md:text-lg md:leading-[1.5]">
-            Verity finds each source, checks its details and whether it has been retracted, then reads it to see if it supports the sentence that cites it. Every support verdict comes with the quote behind it.
+            Verity finds each source, checks its details and whether it has been retracted, then reads it to see if it supports the sentence that cites it. Every Supported, Partly supported or Contradicted verdict comes with the quote behind it.
           </p>
           <div className="mt-9"><HeroActions /></div>
           <p className="mono mt-10 text-xs text-graphite">Crossref · OpenAlex · Semantic Scholar · Unpaywall</p>

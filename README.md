@@ -32,7 +32,7 @@ Verity checks every reference in an academic essay against the scholarly record:
 | **Supports the claim** | NLI (DeBERTa-v3) + Gemini Flash judge the sentence that cites the source, returning a verbatim quote as evidence |
 | **Repair, on request** | *Read it before you cite it*: for an unfindable citation, real papers from Crossref/OpenAlex that support the claim, each with a verified quote; for a misstated claim, wording that says only what the quote says |
 
-Every support verdict comes with the quote behind it. No verdict is automatic. Humans review.
+Every Supported, Partly supported or Contradicted verdict comes with the quote behind it. No verdict is automatic. Humans review.
 
 ---
 

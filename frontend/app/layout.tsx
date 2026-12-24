@@ -15,10 +15,10 @@ const mono = IBM_Plex_Mono({ subsets: ["latin"], display: "swap", weight: ["400"
 export const metadata: Metadata = {
   title: "Verity — every citation, checked against the source",
   description:
-    "Verity checks every citation in an essay or paper: does the source exist, are the details right, has it been retracted, and does it support the claim it’s cited for. Every support verdict comes with the quote behind it.",
+    "Verity checks every citation in an essay or paper: does the source exist, are the details right, has it been retracted, and does it support the claim it’s cited for. Every Supported, Partly supported or Contradicted verdict comes with the quote behind it.",
   openGraph: {
     title: "Verity — every citation, checked against the source",
-    description: "Citation verification for essays and papers. Every support verdict comes with the quote behind it.",
+    description: "Citation verification for essays and papers. Every Supported, Partly supported or Contradicted verdict comes with the quote behind it.",
     type: "website",
   },
 };
