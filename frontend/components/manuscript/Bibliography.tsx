@@ -29,7 +29,7 @@ export function Bibliography({ entries, activeRef, filterMatch, onRef }: {
                 type="button"
                 aria-controls={`slip-${e.ref_id}`}
                 aria-pressed={on || undefined}
-                className="block w-full rounded-[2px] pl-7 -indent-7 text-left transition-colors duration-200"
+                className="block w-full rounded-[2px] pl-7 -indent-7 text-left transition-colors duration-200 [overflow-wrap:anywhere]"
                 style={{ backgroundColor: on && e.verdict ? pigment(e.verdict, 0.08) : undefined }}
                 onMouseEnter={() => onRef(e.ref_id, "hover")}
                 onMouseLeave={() => onRef(e.ref_id, "leave")}

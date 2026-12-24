@@ -383,7 +383,7 @@ export default function CheckPage({ params }: { params: Promise<{ id: string }> 
       </Masthead>
 
       {/* Ledger: the summary of findings, one typographic line */}
-      <div className="z-20 bg-paper xl:sticky xl:top-0 xl:border-b xl:border-rule/60">
+      <div data-report-head className="z-20 bg-paper xl:sticky xl:top-0 xl:border-b xl:border-rule/60">
         <div className="wrap pb-3 pt-5">
           <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
             <p className="section-label w-full">
@@ -421,6 +421,14 @@ export default function CheckPage({ params }: { params: Promise<{ id: string }> 
               </p>
             ) : null}
           </div>
+        </div>
+      ) : null}
+
+      {error ? (
+        <div className="wrap">
+          <p role="alert" className="mt-2 border-l-2 pl-3 font-serif text-base" style={{ borderColor: pigment("NOT_FOUND"), color: pigment("NOT_FOUND") }}>
+            {error}
+          </p>
         </div>
       ) : null}
 
@@ -480,7 +488,6 @@ export default function CheckPage({ params }: { params: Promise<{ id: string }> 
                           </button>
                         ) : null}{" "}
                         or paste your own essay. Live checks on the free server use Gemini without the NLI model and can take a minute.
-                        {error && <span role="alert" className="mt-1 block" style={{ color: pigment("NOT_FOUND") }}>{error}</span>}
                       </p>
                     )}
                     {completed && !job?.text && (
@@ -518,6 +525,7 @@ export default function CheckPage({ params }: { params: Promise<{ id: string }> 
                 initial={{ opacity: 0, x: reduce ? 0 : 8 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.28, delay: reduce ? 0 : 0.18, ease: EASE_ENTER }}
+                data-dossier
                 className="no-print sticky top-[124px] max-h-[calc(100vh-136px)] overflow-y-auto overscroll-contain pb-10 pr-1"
               >
                 <p className="section-label mb-3">Evidence dossier · most serious first</p>
