@@ -59,7 +59,8 @@ def _pick_best_chunk(
     return best_idx, best_verdict, best_conf
 
 
-async def _llm_judge(claim: str, title: str, year: int | None, chunks: list[tuple[str, float]], authors: list[str] | None = None) -> dict:
+async def _llm_judge(claim: str, title: str, year: int | None, chunks: list[tuple[str, float]], authors: list[str] | None = None,
+                     part: str | None = None) -> dict:
 
     from ..llm.client import generate_json
     from ..llm.prompts import SUPPORT_JUDGE_SYSTEM, SUPPORT_JUDGE_USER
@@ -70,6 +71,7 @@ async def _llm_judge(claim: str, title: str, year: int | None, chunks: list[tupl
         result = await generate_json(
             SUPPORT_JUDGE_SYSTEM,
             SUPPORT_JUDGE_USER.format(claim=claim, title=title, year=yr, passages=passages,
+                                      part_line=f'PART TO JUDGE: "{part}"\n' if part else "",
                                       authors="; ".join((authors or [])[:3]) or "unknown authors"),
         )
         return result if isinstance(result, dict) else {}
@@ -104,9 +106,11 @@ async def judge_support(
     match: SourceMatch | None,
     abstract: str | None = None,
     oa_pdf_url: str | None = None,
+    part: str | None = None,
 ) -> SupportResult:
     """
-    Full support pipeline for one (claim, source) pair.
+    Full support pipeline for one (claim, source) pair. `part` is this source's share of a multi-citation
+    sentence (link_claims.claim_part): evidence is ranked and scored against it, and the judge sees both.
     """
     if not match:
         return SupportResult(
@@ -122,8 +126,9 @@ async def judge_support(
 
     doi = match.doi
     # Retrieve top-k evidence chunks
+    target = part or claim.text
     chunks, basis = await retrieve_evidence(
-        claim=claim.text,
+        claim=target,
         doi=doi,
         abstract=abstract,
         oa_pdf_url=oa_pdf_url,
@@ -141,7 +146,7 @@ async def judge_support(
     # NLI scoring of top chunks
     from ..config import get_settings
     local = get_settings().local_models
-    pairs = [(text, claim.text) for text, _ in chunks]
+    pairs = [(text, target) for text, _ in chunks]
     nli_scores = await score_pairs_async(pairs) if local else [{} for _ in pairs]
 
     best_idx, verdict, confidence = _pick_best_chunk(chunks, nli_scores)
@@ -162,6 +167,7 @@ async def judge_support(
                 year=match.year,
                 chunks=chunks,
                 authors=match.authors,
+                part=part,
             )
             if llm_result:
                 judged = True

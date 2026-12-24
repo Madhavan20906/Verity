@@ -350,3 +350,34 @@ async def test_crossref_title_search_waits_longer_and_retries_once(database, mon
     with pytest.raises(httpx.ReadTimeout):
         await crossref.search(_ref(title="Another title entirely"))
     assert len(calls) == 2  # one retry, not three attempts
+
+
+async def test_each_source_is_judged_on_its_own_part_of_a_shared_sentence(database, monkeypatch):
+    hviid = _ref(title="Measles, mumps, rubella vaccination and autism", authors=["Hviid, A."], year=2019)
+    cooper = _ref(title="Does homework improve academic achievement?", authors=["Cooper, H."], year=2006)
+    cooper.ref_id = "R2"
+    seen: dict[str, str | None] = {}
+
+    async def parse(*_, **__):
+        return [hviid, cooper]
+
+    async def found(r):
+        return SourceMatch(source="crossref", id=r.ref_id, title=r.title, authors=r.authors, year=r.year, url="", score=1), \
+            SourceVerdict.VERIFIED, None, "abstract", None
+
+    async def judge(claim, match, *_, part=None, **__):
+        seen[match.id] = part
+        return SupportResult(claim_id=claim.claim_id, verdict=SupportVerdict.SUPPORTED, confidence=Confidence.LOW, explanation="")
+
+    async def no_notice(*_):
+        return None
+
+    for name, fn in (("parse_references", parse), ("resolve", found), ("judge_support", judge), ("check_retraction", no_notice)):
+        monkeypatch.setattr(orchestrator, name, fn)
+    job = _job()
+    await db.upsert_job(job["job_id"], job)
+    await orchestrator.run_pipeline(job["job_id"], raw_text=(
+        "MMR vaccination was not associated with autism in a Danish cohort (Hviid et al., 2019), but homework had a "
+        "positive influence on achievement in US studies (Cooper et al., 2006).\n\nReferences\n\nHviid\n\nCooper"))
+    assert seen == {"R1": "MMR vaccination was not associated with autism in a Danish cohort",
+                    "R2": "homework had a positive influence on achievement in US studies"}

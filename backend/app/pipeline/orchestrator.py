@@ -18,7 +18,7 @@ from ..models.verdicts import Confidence, SourceVerdict, SupportVerdict
 from ..store.db import append_event, get_job, update_job
 from .aggregate import build_summary, sort_by_severity
 from .ingest import IngestResult, ingest
-from .link_claims import link_claims, unlisted_citations
+from .link_claims import claim_part, link_claims, unlisted_citations
 from .parse_refs import parse_references
 from .resolve import outage
 from .resolve.crossref import FULL_RETRACTION
@@ -147,7 +147,7 @@ async def run_pipeline(
                     SourceVerdict.VERIFIED, SourceVerdict.METADATA_MISMATCH
                 ):
                     support_coros = [
-                        judge_support(claim, match, abstract=abstract, oa_pdf_url=oa_pdf_url)
+                        judge_support(claim, match, abstract=abstract, oa_pdf_url=oa_pdf_url, part=claim_part(claim.text, ref))
                         for claim in ref_claims
                     ]
                     support = list(await asyncio.gather(*support_coros, return_exceptions=False))

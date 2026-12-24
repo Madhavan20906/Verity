@@ -76,6 +76,38 @@ def _parenthetical_refs(inner: str, ay_map: dict[tuple[str, str], str], refs: li
     return found
 
 
+_JOINERS = r"(?:[\s,;:]|\b(?:but|and|while|whereas|although|though|however|yet|so|also)\b)+"
+_LEAD_JOIN = re.compile(rf"^{_JOINERS}", re.I)
+_TRAIL_JOIN = re.compile(rf"{_JOINERS}$", re.I)
+
+
+def claim_part(claim: str, ref: ParsedReference) -> str | None:
+    """The part of a multi-citation sentence that belongs to `ref`, or None to judge the whole sentence.
+    "X is true (A, 2019), but Y is true (B, 2006)": A's part is "X is true", B's is "Y is true" (text since
+    the previous citation). Narrative "A (2019) found X, while B (2006) found Y": the part follows the name.
+    Mixed styles, a source cited twice, or a part under four words: None."""
+    mine_map = _build_author_year_map([ref])
+    markers: list[tuple[int, int, str, bool]] = []  # start, end, kind, is_this_ref
+    for m in _PAREN_RE.finditer(claim):
+        pieces = [_LOCATOR_RE.sub("", _SIGNAL_RE.sub("", p.strip())) for p in m.group(1).split(";")]
+        if any((ys := list(_YEAR_RE.finditer(p))) and _lead_surname(p[: ys[0].start()]) for p in pieces):
+            markers.append((m.start(), m.end(), "paren", bool(_parenthetical_refs(m.group(1), mine_map, [ref]))))
+    for m in _NARRATIVE_RE.finditer(claim):
+        years = _YEAR_RE.finditer(_LOCATOR_RE.sub("", m.group(2)))
+        markers.append((m.start(), m.end(), "narrative", any(_lookup(m.group(1), y.group(1), mine_map) for y in years)))
+    markers.sort()
+    mine = [i for i, mk in enumerate(markers) if mk[3]]
+    if len(markers) < 2 or len(mine) != 1 or len({mk[2] for mk in markers}) != 1:
+        return None
+    i = mine[0]
+    if markers[i][2] == "paren":
+        part = claim[markers[i - 1][1] if i else 0: markers[i][0]]
+    else:
+        part = claim[markers[i][1]: markers[i + 1][0] if i + 1 < len(markers) else len(claim)]
+    part = _TRAIL_JOIN.sub("", _LEAD_JOIN.sub("", part)).strip(" ,;:")
+    return part if len(part.split()) >= 4 else None
+
+
 def unlisted_citations(body: str, refs: list[ParsedReference]) -> list[str]:
     """In-text citations that match no listed reference: "(Smith, 2020)" with no Smith 2020 in the list,
     "Lee et al. (2019)", or "[7]" in a six-item list. A single-name narrative "Smith (2020)" is left out:

@@ -151,3 +151,43 @@ def test_references_never_cited_are_returned():
     refs = [_ref("r1", ["Cooper, H."], 2006), _ref("r2", ["Hviid, A."], 2019)]
     _, uncited = link_claims("Homework helps (Cooper, 2006).", refs)
     assert uncited == ["r2"]
+
+
+AUDIT = ("MMR vaccination was not associated with autism in a Danish cohort (Hviid et al., 2019), "
+         "but homework had a positive influence on achievement in US studies (Cooper et al., 2006).")
+HVIID = _ref("r3", ["Hviid, A.", "Hansen, J. V."], 2019)
+COOPER = _ref("r4", ["Cooper, H.", "Robinson, J. C."], 2006)
+
+
+def test_each_citation_gets_the_text_since_the_previous_one():
+    from app.pipeline.link_claims import claim_part
+
+    assert claim_part(AUDIT, HVIID) == "MMR vaccination was not associated with autism in a Danish cohort"
+    assert claim_part(AUDIT, COOPER) == "homework had a positive influence on achievement in US studies"
+
+
+def test_narrative_citations_take_the_text_after_the_name():
+    from app.pipeline.link_claims import claim_part
+
+    s = "Hviid et al. (2019) found no link with autism in Denmark, whereas Cooper et al. (2006) found that homework helps older pupils."
+    assert claim_part(s, HVIID) == "found no link with autism in Denmark"
+    assert claim_part(s, COOPER) == "found that homework helps older pupils."
+
+
+@pytest.mark.parametrize("sentence", [
+    "Vaccines are safe (Hviid et al., 2019).",  # one citation: the whole sentence is the part
+    "Hviid et al. (2019) found no link, and homework helps (Cooper et al., 2006).",  # mixed styles
+    "Safe (Hviid et al., 2019), but homework helps older pupils (Cooper et al., 2006).",  # Hviid's part is one word
+    "Not linked to autism in Denmark (Hviid et al., 2019), as Hviid et al. (2019) and others confirm (Cooper et al., 2006).",
+])
+def test_unsafe_splits_keep_the_whole_sentence(sentence):
+    from app.pipeline.link_claims import claim_part
+
+    assert claim_part(sentence, HVIID) is None
+
+
+def test_a_grouped_bracket_shares_the_text_before_it():
+    from app.pipeline.link_claims import claim_part
+
+    s = "Homework helps older pupils most (Cooper et al., 2006; Hviid et al., 2019), and later work agrees (Smith, 2020)."
+    assert claim_part(s, COOPER) == claim_part(s, HVIID) == "Homework helps older pupils most"
