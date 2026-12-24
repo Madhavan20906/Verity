@@ -150,7 +150,7 @@ The hosted demo replays a saved run of each sample (recorded by `scripts/record_
 
 ```bash
 cd backend
-pytest tests/unit/ -v                           # 169 unit tests, no network
+pytest tests/unit/ -v                           # 172 unit tests, no network
 VERITY_INTEGRATION=1 pytest tests/integration/  # end-to-end, needs API keys
 ```
 
@@ -178,7 +178,7 @@ This is a development-set figure: every item was inspected while fixing matcher 
 
 ```bash
 cd backend
-python scripts/build_benchmark.py   # builds benchmark/dataset.json
+python scripts/build_benchmark.py   # builds benchmark/citations.jsonl
 python scripts/run_benchmark.py     # outputs benchmark/results/latest.json
 ```
 Results are displayed at `/eval`.
@@ -208,7 +208,7 @@ verity/
 │   │   └── util/         text normalization + DOI extraction
 │   ├── scripts/          CLI tools + benchmark runner
 │   ├── samples/          4 built-in essays + recorded runs (and saved repairs for the chatbot sample)
-│   └── tests/            169 unit + 3 integration tests
+│   └── tests/            172 unit + 3 integration tests
 ├── frontend/
 │   ├── app/              Next.js App Router pages
 │   ├── components/       manuscript, marks, ledger, dossier, command palette

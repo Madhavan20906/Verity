@@ -40,7 +40,7 @@ def _nfkc(text: str) -> str:
 
 
 def _fix_hyphens(text: str) -> str:
-    return _HYPHEN_RE.sub(r"\1\2\n", text)
+    return _HYPHEN_RE.sub(r"\1\2", text)
 
 
 def _build_page_map(page_texts: list[str]) -> tuple[str, list[int]]:

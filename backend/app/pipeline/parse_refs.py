@@ -65,6 +65,10 @@ def _split_numbered(block: str) -> list[str]:
     return [block[m.end():end] for m, end in zip(starts, ends, strict=True)]
 
 
+_AUTHOR_START = re.compile(r"^[A-Z][\w'’\-]+(?: [A-Z][\w'’\-]+)?, (?:[A-Z]\.|[A-Z][a-z]+[.,])")
+_APA_START = re.compile(r"^[A-Z][^()]{0,80}\((?:(?:1[5-9]|20)\d{2}[a-z]?|n\.d\.)\)\.")  # "WHO. (2021)." etc.
+
+
 def split_references(refs_block: str) -> list[str]:
     """Split the reference block into individual reference strings."""
     # Try numbered splitting first
@@ -76,10 +80,24 @@ def split_references(refs_block: str) -> list[str]:
     if len(entries) > 1:
         return [e.strip().replace("\n", " ") for e in entries if e.strip() and len(e.strip()) > 10]
 
-    # Hanging indent heuristic: new entry starts at column 0 after a line ending with no punct
+    # Hanging indent: a new entry starts at column 0. PDF text loses the indent, so there a new entry
+    # is a line that opens like an author ("Surname, A." / "Surname, Name") after a line that ended
+    # an entry, once the current entry already has its year.
     lines = refs_block.splitlines()
+    indented = any(ln[:1] in (" ", "\t") and ln.strip() for ln in lines)
     current: list[str] = []
     result: list[str] = []
+
+    def starts_entry(line: str) -> bool:
+        if indented:
+            return not line.startswith((" ", "\t"))
+        joined = " ".join(current)
+        return bool(
+            (_AUTHOR_START.match(line) or _APA_START.match(line))
+            and re.search(r"[.)]$|\S+/\S+$", current[-1])
+            and re.search(r"\b(1[5-9]|20)\d{2}\b|\bn\.d\.", joined)
+        )
+
     for line in lines:
         stripped = line.strip()
         if not stripped:
@@ -87,8 +105,7 @@ def split_references(refs_block: str) -> list[str]:
                 result.append(" ".join(current))
                 current = []
             continue
-        # New entry if line starts at col 0 and looks like an author
-        if not line.startswith(" ") and not line.startswith("\t") and current:
+        if current and starts_entry(line):
             result.append(" ".join(current))
             current = [stripped]
         else:

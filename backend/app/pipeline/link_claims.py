@@ -79,14 +79,14 @@ def _parenthetical_refs(inner: str, ay_map: dict[tuple[str, str], str], refs: li
 _SUFFIX_RE = re.compile(r"\((\d{4}[a-z])\)")
 
 
-def _expand_range(s: str) -> list[int]:
-    """Expand "1-4" or "1,2,5" into [1,2,3,4] or [1,2,5]."""
+def _expand_range(s: str, max_n: int) -> list[int]:
+    """Expand "1-4" or "1,2,5" into [1,2,3,4] or [1,2,5]; ranges stop at max_n, the highest reference number."""
     nums: list[int] = []
     for part in re.split(r"[,;\s]+", s.strip()):
         if re.search(r"[-–]", part):
             lo, hi = re.split(r"[-–]", part)
             try:
-                nums.extend(range(int(lo.strip()), int(hi.strip()) + 1))
+                nums.extend(range(int(lo.strip()), min(int(hi.strip()), max_n) + 1))  # "[1-20000000]" must not exhaust memory
             except ValueError:
                 pass
         else:
@@ -170,7 +170,7 @@ def link_claims(
 
         # Numeric markers
         for m in _NUMERIC_RE.finditer(sent):
-            for num in _expand_range(m.group(1)):
+            for num in _expand_range(m.group(1), max(num_map, default=0)):
                 rid = num_map.get(num)
                 if rid and rid not in ref_ids_in_sent:
                     ref_ids_in_sent.append(rid)

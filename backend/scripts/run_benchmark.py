@@ -1,5 +1,5 @@
 """
-Run the source-verification benchmark on the held-out test split of benchmark/citations.jsonl
+Run the source-verification benchmark on benchmark/citations.jsonl (default: rows marked "test"; not held out, see benchmark/README.md)
 and save results to backend/benchmark/results/latest.json (served at /api/eval).
 Usage: python scripts/run_benchmark.py [--split test|dev|all]
 Needs GEMINI_API_KEY (references are parsed by the same LLM step as real essays).

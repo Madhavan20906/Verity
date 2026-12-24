@@ -81,3 +81,41 @@ def test_the_heading_is_not_counted_as_a_reference(heading, numbers):
     listed = "\n\n".join(n + e for n, e in zip(numbers, entries, strict=True))
     _, refs = find_reference_section(f"Body text.\n\n{heading}\n\n{listed}")
     assert split_references(refs) == entries
+
+
+PDF_APA = """Cooper, H., Robinson, J. C., & Patall, E. A. (2006). Does homework improve academic
+achievement? A synthesis of research, 1987-2003. Review of Educational Research,
+76(1), 1-62. https://doi.org/10.3102/00346543076001001
+Hviid, A., Hansen, J. V., Frisch, M., &
+Melbye, M. (2019). Measles, mumps, rubella vaccination and autism: A nationwide
+cohort study. Annals of Internal Medicine, 170(8), 513-520.
+World Health Organization. (2021). World health statistics 2021: Monitoring health for the
+SDGs. WHO.
+Lo, J. C., Groeger, J. A., Santhi, N., Arbon, E. L., Lazar, A. S., Hasan, S., & Dijk, D.-J.
+(2012). Effects of partial and acute total sleep deprivation on performance. PLoS ONE,
+7(9), e45987."""
+
+PDF_MLA = """Cooper, Harris, et al. "Does Homework Improve Academic Achievement?" Review of
+Educational Research, vol. 76, no. 1, 2006, pp. 1-62.
+Hviid, Anders, et al. "Measles, Mumps, Rubella Vaccination and Autism." Annals of
+Internal Medicine, vol. 170, no. 8, 2019, pp. 513-520."""
+
+
+def test_pdf_reference_lists_without_indents_split_per_entry():
+    """PDF text loses hanging indents; a wrapped line is not a new reference."""
+    apa = split_references(PDF_APA)
+    assert [e.split(",")[0].split(".")[0] for e in apa] == ["Cooper", "Hviid", "World Health Organization", "Lo"]
+    assert "Melbye, M. (2019)" in apa[1] and apa[3].endswith("e45987.")
+    assert [e[:6] for e in split_references(PDF_MLA)] == ["Cooper", "Hviid,"]
+
+
+def test_a_huge_numeric_range_is_capped_at_the_reference_count():
+    refs = [_ref(f"r{i}", [f"Author{i}, A."], 2020) for i in range(1, 4)]
+    claims, _ = link_claims("Many studies agree [1-20000000].", refs)
+    assert claims[0].ref_ids == ["r1", "r2", "r3"]
+
+
+def test_dehyphenation_keeps_words_whole():
+    from app.pipeline.ingest import _fix_hyphens
+
+    assert _fix_hyphens("better achieve-\nment in class") == "better achievement in class"
