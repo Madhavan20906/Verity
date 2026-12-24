@@ -11,7 +11,7 @@ import structlog
 from ...models.schemas import ParsedReference, SourceMatch
 from ...models.verdicts import SourceVerdict
 from . import crossref, europepmc, openalex, outage, semantic_scholar
-from .matcher import apply_doi_verdict, pick_best
+from .matcher import apply_doi_verdict, doi_belongs_elsewhere, pick_best
 
 log = structlog.get_logger()
 
@@ -26,14 +26,17 @@ async def resolve(ref: ParsedReference) -> tuple[SourceMatch | None, SourceVerdi
     abstract and oa_pdf_url are used by Phase 3 support judgment.
     """
     doi = ref.doi
+    doi_note: str | None = None
 
     # 1. DOI fast path
     if doi:
         doi_match, abstract, oa_pdf_url = await _doi_lookup_all(doi)
         if doi_match is not None:
             match: SourceMatch | None
-            match, verdict, note = apply_doi_verdict(ref, doi_match)
-            if verdict in (SourceVerdict.VERIFIED, SourceVerdict.METADATA_MISMATCH):
+            # A DOI that belongs to another paper is ignored: search by title instead, never judge the wrong paper.
+            doi_note = doi_belongs_elsewhere(ref, doi_match)
+            if doi_note is None:
+                match, verdict, note = apply_doi_verdict(ref, doi_match)
                 return match, verdict, note, abstract or await _abstract_fallback(doi), oa_pdf_url
         else:
             log.info("resolve.doi_not_found", doi=doi)
@@ -42,6 +45,9 @@ async def resolve(ref: ParsedReference) -> tuple[SourceMatch | None, SourceVerdi
     with outage.track() as failed:
         candidates = await _title_search_all(ref)
     match, verdict, note = pick_best(ref, candidates)
+    note = doi_note or note
+    if doi_note and match is not None and verdict == SourceVerdict.VERIFIED:
+        verdict = SourceVerdict.METADATA_MISMATCH  # the paper exists, but the DOI written for it is another paper's
     # Unrelated search hits don't count as an answer: with Crossref down, a poor match is still "couldn't check".
     if match is None and not _searched_enough(ref, failed):
         raise IndexesUnavailable()

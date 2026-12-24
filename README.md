@@ -91,8 +91,7 @@ cp .env.example .env
 # Add GEMINI_API_KEY, CROSSREF_MAILTO, OPENALEX_MAILTO
 docker compose up --build
 ```
-Backend → `http://localhost:8000`  
-Frontend → `http://localhost:3000`
+Backend → `http://localhost:8000`. Docker runs the backend only; start the frontend as in *Local dev* below.
 
 ### Local dev
 ```bash
@@ -140,8 +139,8 @@ The hosted demo replays a saved run of each sample (recorded by `scripts/record_
 | # | Topic | Expected |
 |---|-------|---------|
 | 4 | Chatbot answer: do vaccines cause autism? | One of every problem: fabricated study (NOT\_FOUND), Wakefield 1998 (RETRACTED, with the 2010 notice), Hviid 2019 cited for the opposite of its finding (CONTRADICTED), Madsen 2002 with the wrong year (METADATA\_MISMATCH), Jain 2015 (SUPPORTED), a WHO web page (UNVERIFIABLE) |
-| 1 | Homework & achievement | 2× VERIFIED journal articles; 2× UNVERIFIABLE books |
-| 2 | Metacognition in higher education | 4–5× VERIFIED; real DOIs throughout |
+| 1 | Homework & achievement | 3× VERIFIED; 1× UNVERIFIABLE book |
+| 2 | Metacognition in higher education | Real papers on metacognition (most with DOIs) |
 | 3 | Climate change mitigation | 2× real refs; 2× fabricated → NOT\_FOUND |
 
 ---

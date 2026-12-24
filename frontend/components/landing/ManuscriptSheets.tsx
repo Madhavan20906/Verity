@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { getSamples, submitSample } from "@/lib/api";
+import { WAKING_TEXT, useWaking } from "@/lib/useWaking";
 import { EASE_ENTER } from "@/lib/motion";
 import type { SampleInfo } from "@/lib/types";
 
@@ -60,14 +61,15 @@ export function ManuscriptSheets() {
   const [failed, setFailed] = useState(false);
   const [opening, setOpening] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [waking, watch] = useWaking();
 
-  const load = () => { setFailed(false); getSamples().then(setSamples).catch(() => setFailed(true)); };
-  useEffect(load, []);
+  const load = () => { setFailed(false); watch(getSamples()).then(setSamples).catch(() => setFailed(true)); };
+  useEffect(load, [watch]); // watch is stable, so this runs once
 
   const open = async (n: number) => {
     setOpening(n); setError(null);
     try {
-      const [jobId] = await Promise.all([submitSample(n, "teacher"), new Promise((r) => setTimeout(r, reduce ? 0 : 450))]);
+      const [jobId] = await Promise.all([watch(submitSample(n, "teacher")), new Promise((r) => setTimeout(r, reduce ? 0 : 450))]);
       router.push(`/check/${jobId}`);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Verity couldn’t open that sample.");
@@ -83,7 +85,13 @@ export function ManuscriptSheets() {
       </p>
     );
 
-  if (!samples) return <div className="skeleton-lines h-72 max-w-4xl" aria-hidden="true" />;
+  if (!samples)
+    return (
+      <div>
+        {waking && <p role="status" className="mb-4 font-serif text-base text-graphite">{WAKING_TEXT}</p>}
+        <div className="skeleton-lines h-72 max-w-4xl" aria-hidden="true" />
+      </div>
+    );
 
   return (
     <div>
@@ -131,6 +139,7 @@ export function ManuscriptSheets() {
           );
         })}
       </ul>
+      {waking && <p role="status" className="mt-6 font-serif text-base text-graphite">{WAKING_TEXT}</p>}
       {error && <p className="mt-6 font-serif text-md" style={{ color: "rgb(var(--v-notfound))" }} role="alert">{error}</p>}
     </div>
   );

@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { MarkCaret } from "@/components/marks/Marks";
 import type { CitationResult } from "@/lib/types";
-import { correctedReference } from "@/lib/report";
+import { correctedReference, fieldDiffers, fieldLabel } from "@/lib/report";
 import { pigment } from "@/lib/verdicts";
 
 const FIELDS = ["title", "authors", "year", "venue"] as const;
@@ -14,7 +14,7 @@ export function CorrectionSlip({ result }: { result: CitationResult }) {
   if (!m) return null;
   const diffs = Object.entries(m.field_diffs);
   if (!diffs.length) return null;
-  const matching = FIELDS.filter((f) => !(f in m.field_diffs) && (f === "authors" ? m.authors.length > 0 : m[f] != null)).length;
+  const matching = FIELDS.filter((f) => !fieldDiffers(m.field_diffs, f) && (f === "authors" ? m.authors.length > 0 : m[f] != null)).length;
   const corrected = correctedReference(result);
 
   return (
@@ -22,8 +22,8 @@ export function CorrectionSlip({ result }: { result: CitationResult }) {
       <h4 className="section-label mb-1">As written · as found</h4>
       <dl>
         {diffs.map(([field, [written, found]]) => (
-          <div key={field} className="grid grid-cols-[68px_1fr] gap-x-3 border-b border-rule py-2.5 last:border-0">
-            <dt className="smallcaps pt-[1.55rem] text-graphite">{field}</dt>
+          <div key={field} className="grid grid-cols-[5.5rem_1fr] gap-x-3 border-b border-rule py-2.5 last:border-0">
+            <dt className="smallcaps pt-[1.55rem] leading-tight text-graphite">{fieldLabel(field)}</dt>
             <dd className="relative pl-4 font-serif text-base leading-snug">
               <ins className="block no-underline text-ink">{found ?? "—"}</ins>
               <span className="absolute left-0 top-[1.05rem]" aria-hidden="true">

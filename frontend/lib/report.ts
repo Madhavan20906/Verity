@@ -9,8 +9,9 @@ export interface LiveState {
   claims: ClaimSpan[];
   resolved: Record<string, { verdict: SourceVerdict; source: string | null }>;
   done: string[];
+  support: Record<string, SupportResult[]>;
 }
-export const EMPTY_LIVE: LiveState = { refs: [], claims: [], resolved: {}, done: [] };
+export const EMPTY_LIVE: LiveState = { refs: [], claims: [], resolved: {}, done: [], support: {} };
 
 export interface ClaimLink { refId: string; source: SourceVerdict | null; support: SupportResult | null }
 export interface ClaimView {
@@ -40,7 +41,10 @@ export function buildClaims(results: CitationResult[], live: LiveState): ClaimVi
         add(c, { refId: r.ref.ref_id, source: r.source_verdict, support: r.support.find((s) => s.claim_id === c.claim_id) ?? null });
   } else {
     for (const c of live.claims)
-      for (const refId of c.ref_ids) add(c, { refId, source: live.done.includes(refId) ? live.resolved[refId]?.verdict ?? null : null, support: null });
+      for (const refId of c.ref_ids) {
+        const done = live.done.includes(refId);
+        add(c, { refId, source: done ? live.resolved[refId]?.verdict ?? null : null, support: done ? live.support[refId]?.find((s) => s.claim_id === c.claim_id) ?? null : null });
+      }
   }
 
   for (const v of byId.values()) {
@@ -98,6 +102,12 @@ export function ledgerCounts(summary: JobSummary | null, live: LiveState): Count
   }
   return counts;
 }
+
+/** Human labels for the backend's field_diffs keys (first_author is the lead author only). */
+export const FIELD_LABEL: Record<string, string> = { title: "Title", authors: "Authors", first_author: "Lead author", year: "Year", venue: "Journal", doi: "DOI" };
+export const fieldLabel = (f: string) => FIELD_LABEL[f] ?? f.replace(/_/g, " ");
+/** A field counts as differing if its key, or for authors the lead-author key, is in field_diffs. */
+export const fieldDiffers = (diffs: Record<string, unknown>, f: string) => f in diffs || (f === "authors" && "first_author" in diffs);
 
 export function correctedReference(r: CitationResult): string | null {
   const m = r.match;

@@ -21,6 +21,7 @@ from .ingest import IngestResult, ingest
 from .link_claims import link_claims
 from .parse_refs import parse_references
 from .resolve import outage
+from .resolve.crossref import FULL_RETRACTION
 from .resolve.matcher import same_paper
 from .resolve.resolve import IndexesUnavailable, resolve
 from .retraction import check_retraction
@@ -113,8 +114,9 @@ async def run_pipeline(
 
                 abstract: str | None = None
                 oa_pdf_url: str | None = None
+                note: str | None = None
                 try:
-                    match, source_verdict, _, abstract, oa_pdf_url = await resolve(ref)
+                    match, source_verdict, note, abstract, oa_pdf_url = await resolve(ref)
                 except IndexesUnavailable:
                     log.warning("orchestrator.indexes_unavailable", ref_id=ref.ref_id)
                     match, source_verdict = None, SourceVerdict.COULD_NOT_CHECK
@@ -133,12 +135,14 @@ async def run_pipeline(
                 # A wrong detail (e.g. the year) must not hide a retraction, but a retracted lookalike must not brand another paper.
                 if match and same_paper(ref, match):
                     retraction = await check_retraction(ref, match)
-                    if retraction:
-                        source_verdict = SourceVerdict.RETRACTED
+                    if retraction and retraction.get("type") in FULL_RETRACTION:
+                        source_verdict = SourceVerdict.RETRACTED  # an expression of concern is a notice, not a retraction
 
                 # Support verdicts: retrieve evidence + NLI + Gemini judge
                 support = []
-                if ref_claims and match and source_verdict in (
+                # Never judge a claim against a paper whose title and lead author both differ: it is another paper.
+                other_paper = bool(match and {"title", "first_author"} <= match.field_diffs.keys())
+                if ref_claims and match and not other_paper and source_verdict in (
                     SourceVerdict.VERIFIED, SourceVerdict.METADATA_MISMATCH
                 ):
                     support_coros = [
@@ -150,7 +154,12 @@ async def run_pipeline(
                     for claim in ref_claims:
                         support.append(_stub_support(claim.claim_id, source_verdict))
 
-                await emit_event("citation.done", {"ref_id": ref.ref_id})
+                # Support verdicts travel with "done", so a claim's mark never shows a tick before support is judged.
+                await emit_event("citation.done", {
+                    "ref_id": ref.ref_id,
+                    "source_verdict": str(source_verdict),
+                    "support": [s.model_dump() for s in support],
+                })
 
                 return CitationResult(
                     ref=ref,
@@ -159,6 +168,7 @@ async def run_pipeline(
                     source_verdict=source_verdict,
                     retraction=retraction,
                     support=support,
+                    note=note,
                 )
 
         citation_results = await asyncio.gather(*[process_ref(r) for r in refs])
@@ -200,6 +210,7 @@ _STUB_REASON = {
     SourceVerdict.COULD_NOT_CHECK: "A service Verity depends on didn't respond during this check, so this reference couldn't be looked up. Run the check again later.",
     SourceVerdict.NOT_FOUND: "No record of this paper was found in the scholarly indexes, so there is nothing to check the claim against.",
     SourceVerdict.RETRACTED: "The paper was retracted, so its findings cannot support this claim.",
+    SourceVerdict.METADATA_MISMATCH: "The record Verity found has a different title and lead author, so it is probably another paper and the claim wasn't checked against it.",
 }
 
 

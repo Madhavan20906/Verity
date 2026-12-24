@@ -24,10 +24,11 @@ import { deleteJob, getJob, jobEventsUrl, submitSample } from "@/lib/api";
 import { subscribeToJob } from "@/lib/sse";
 import { EASE_ENTER } from "@/lib/motion";
 import {
+  fieldLabel,
   EMPTY_LIVE, buildClaims, buildManuscript, byRefNumber, bySeverity, ledgerCounts, slipVerdict,
   type ClaimView, type LiveState,
 } from "@/lib/report";
-import type { ClaimSpan, Job, LocalReview, SourceVerdict } from "@/lib/types";
+import type { ClaimSpan, Job, LocalReview, SourceVerdict, SupportResult } from "@/lib/types";
 import { LEDGER, SOURCE_NAME, VERDICTS, pigment, type Verdict } from "@/lib/verdicts";
 
 const CommandPalette = dynamic(() => import("@/components/command/CommandPalette"), { ssr: false });
@@ -122,9 +123,16 @@ export default function CheckPage({ params }: { params: Promise<{ id: string }> 
                 setStatusLine(`Resolving ${refId} · ${source ? `${source} ✓` : "no index match"} · checking support…`);
                 break;
               }
-              case "citation.done":
-                setLive((l) => ({ ...l, done: l.done.includes(String(d.ref_id)) ? l.done : [...l.done, String(d.ref_id)] }));
+              case "citation.done": {
+                const refId = String(d.ref_id);
+                setLive((l) => ({
+                  ...l,
+                  done: l.done.includes(refId) ? l.done : [...l.done, refId],
+                  support: { ...l.support, [refId]: (d.support as SupportResult[] | undefined) ?? [] },
+                  resolved: d.source_verdict ? { ...l.resolved, [refId]: { verdict: d.source_verdict as SourceVerdict, source: l.resolved[refId]?.source ?? null } } : l.resolved,
+                }));
                 break;
+              }
               case "job.completed":
                 void refresh().then(() => { if (!cancelled) setPhase("done"); });
                 break;
@@ -482,7 +490,7 @@ export default function CheckPage({ params }: { params: Promise<{ id: string }> 
                   />
                 }
               />
-              {completed && <PrintNotes results={results} claims={claims} />}
+              {completed && <PrintNotes results={results} claims={claims} reviews={reviews} />}
             </motion.div>
 
             <div aria-hidden="true" />
@@ -551,7 +559,7 @@ export default function CheckPage({ params }: { params: Promise<{ id: string }> 
 }
 
 /** Print only: every finding written out after the manuscript, like a referee’s notes. */
-function PrintNotes({ results, claims }: { results: ReturnType<typeof bySeverity>; claims: Map<string, ClaimView> }) {
+function PrintNotes({ results, claims, reviews }: { results: ReturnType<typeof bySeverity>; claims: Map<string, ClaimView>; reviews: Record<string, LocalReview> }) {
   return (
     <section className="print-only print-break mt-10">
       <h2 className="font-display text-xl">Referee notes</h2>
@@ -562,13 +570,19 @@ function PrintNotes({ results, claims }: { results: ReturnType<typeof bySeverity
             <li key={r.ref.ref_id} className="print-avoid border-t border-ink pt-2 font-serif text-[10.5pt]">
               <p><strong className="font-sans text-[9pt] uppercase tracking-wider">{r.ref.ref_id} · {VERDICTS[v].label}</strong> — {VERDICTS[v].description}</p>
               <p className="mt-1">{r.ref.raw}</p>
+              {r.note && <p className="mt-1">{r.note}</p>}
+              {r.retraction && <p className="mt-1">Notice: {String(r.retraction.type ?? "retraction").replace(/-/g, " ")}{r.retraction.url ? ` (${String(r.retraction.url)})` : ""}</p>}
+              {reviews[r.ref.ref_id] && (
+                <p className="mt-1"><em>Reviewer: {reviews[r.ref.ref_id].decision === "agree" ? "agreed" : "overrode the verdict"}</em>{reviews[r.ref.ref_id].note ? ` — ${reviews[r.ref.ref_id].note}` : ""}</p>
+              )}
               {r.match && Object.entries(r.match.field_diffs).map(([f, [w, found]]) => (
-                <p key={f} className="mt-1">{f}: <del>{w ?? "(missing)"}</del> → {found ?? "—"}</p>
+                <p key={f} className="mt-1">{fieldLabel(f)}: <del>{w ?? "(missing)"}</del> → {found ?? "—"}</p>
               ))}
               {r.support.map((s) => (
                 <div key={s.claim_id} className="mt-1.5">
                   <p><em>Claim ({VERDICTS[s.verdict].label.toLowerCase()}):</em> “{claims.get(s.claim_id)?.text}”</p>
                   {s.evidence?.quote && <p className="mt-0.5 pl-4">Source: “{s.evidence.quote}” <span className="font-mono text-[8pt]">{s.evidence.location}</span></p>}
+                  {s.explanation && <p className="mt-0.5 pl-4">{s.explanation}</p>}
                 </div>
               ))}
             </li>

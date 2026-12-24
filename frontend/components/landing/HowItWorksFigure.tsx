@@ -30,7 +30,7 @@ const STEPS = [
   },
   {
     title: "Does it support the claim?",
-    body: "The sentence that cites the source is tested against the source’s text with an entailment model and a language model. The verdict shows the quote it rests on.",
+    body: "The sentence that cites the source is tested against the source’s text by a language model (plus an entailment model when run locally; the free hosted demo uses the language model alone). The verdict shows the quote it rests on.",
     glyph: <ThreadGlyph />,
   },
 ];

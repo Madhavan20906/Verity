@@ -124,7 +124,7 @@ export function Specimen() {
           <div className="clipping mt-2 bg-paper-sunk px-3 pb-2.5 pt-3 font-serif text-sm italic leading-snug">
             <span className="highlight-sweep" data-sweep={shown >= 4}>“Recall was measured once, one week after the session.”</span>
           </div>
-          <p className="mono mt-1.5 text-2xs text-graphite">p. 6 · ABSTRACT ONLY</p>
+          <p className="mono mt-1.5 text-2xs text-graphite">ABSTRACT ONLY</p>
         </div>
       </div>
       <figcaption className="mt-3 flex items-start justify-between gap-4 text-xs text-graphite">

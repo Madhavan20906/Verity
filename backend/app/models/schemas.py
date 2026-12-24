@@ -77,6 +77,7 @@ class CitationResult(BaseModel):
     retraction: dict | None = None
     support: list[SupportResult] = Field(default_factory=list)
     reviewed: ReviewState | None = None
+    note: str | None = None  # "This DOI belongs to a different paper: …" / "Did you mean: …?"
 
 
 class JobSummary(BaseModel):

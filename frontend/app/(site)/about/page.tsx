@@ -104,8 +104,8 @@ export default function AboutPage() {
           <p className="section-label">Privacy</p>
           <h2 id="privacy" className="mt-4 text-2xl">What happens to your document</h2>
           <p className="mt-6 font-serif text-md leading-relaxed">
-            Documents are processed for the check, kept for at most 24 hours, and can be deleted at once from the report. They are never used for training.
-            Logs hold job IDs and timings only. The cache of scholarly lookups contains no user content.
+            Documents are processed for the check and kept for at most 24 hours. Deleting a report from its page removes it at once; cached answers from the language model, which can contain sentences from the essay, expire on their own within 24 hours. Nothing is used for training.
+            Server logs hold job IDs, timings, the titles and DOIs of references being looked up, and short excerpts of failed language-model replies. The cache of scholarly lookups holds index records, not essays.
           </p>
         </section>
       </div>

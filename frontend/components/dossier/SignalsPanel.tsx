@@ -1,4 +1,5 @@
 import type { CitationResult } from "@/lib/types";
+import { fieldDiffers, fieldLabel } from "@/lib/report";
 import { SOURCE_NAME } from "@/lib/verdicts";
 
 const NLI_ROWS = [
@@ -46,8 +47,8 @@ export function SignalsPanel({ result, degraded }: { result: CitationResult; deg
               <tbody>
                 {fields.map((f) => (
                   <tr key={f}>
-                    <td className="py-1 capitalize text-graphite">{f}</td>
-                    <td className="py-1 text-right">{f in m.field_diffs ? "differs" : "matches"}</td>
+                    <td className="py-1 text-graphite">{fieldLabel(f)}</td>
+                    <td className="py-1 text-right">{fieldDiffers(m.field_diffs, f) ? "differs" : "matches"}</td>
                   </tr>
                 ))}
               </tbody>

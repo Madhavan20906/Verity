@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import re
 
-from rapidfuzz.fuzz import token_set_ratio, token_sort_ratio
+from rapidfuzz.fuzz import partial_ratio, token_set_ratio, token_sort_ratio
 
 from ...models.schemas import ParsedReference, SourceMatch
 from ...models.verdicts import SourceVerdict
@@ -28,7 +28,21 @@ def _title_differs(written: str, found: str) -> bool:
     A subtitle after a colon is often dropped by the citer or by the index, so main titles also count."""
     ws = {norm_for_match(t) for t in (written, written.split(":")[0])}
     fs = {norm_for_match(t) for t in (found, found.split(":")[0])}
-    return max(token_sort_ratio(w, f) for w in ws for f in fs) < 85
+    nw, nf = (sorted(w for w in norm_for_match(t).split() if w.isdigit()) for t in (written, found))
+    if nw and nf and nw != nf:
+        return True  # "5 years" vs "10 years", even in a subtitle
+    return not any(token_sort_ratio(w, f) >= 85 and _same_sense(w, f) for w in ws for f in fs)
+
+
+_NEGATIONS = {"not", "no", "never", "without", "non", "nor"}
+
+
+def _same_sense(a: str, b: str) -> bool:
+    """"Vaccines are associated" vs "are not associated", or "5 years" vs "10 years", score high on fuzzy
+    ratios but say something else."""
+    ta, tb = a.split(), b.split()
+    return ({w for w in ta if w in _NEGATIONS} == {w for w in tb if w in _NEGATIONS}
+            and sorted(w for w in ta if w.isdigit()) == sorted(w for w in tb if w.isdigit()))
 
 
 def _author_sim(written: list[str], found: list[str]) -> float:
@@ -168,31 +182,26 @@ def pick_best(
     return None, SourceVerdict.UNVERIFIABLE_TYPE, None
 
 
+def doi_belongs_elsewhere(ref: ParsedReference, doi_match: SourceMatch) -> str | None:
+    """A real DOI pasted onto an invented paper is a common chatbot error. Returns a note when the DOI's paper
+    is not the one the reference describes, so the caller searches by title instead of judging the wrong paper."""
+    if ref.title:
+        diffs = compute_field_diffs(ref, doi_match)
+        wrong = _title_sim(ref.title, doi_match.title) < _MISMATCH_THRESHOLD or {"title", "first_author"} <= diffs.keys()
+    else:  # no parsed title (Gemini down): the DOI's title must at least appear in what was written
+        wrong = not doi_match.title or partial_ratio(norm_for_match(doi_match.title), norm_for_match(ref.raw)) < 85
+    if not wrong:
+        return None
+    return f"This DOI belongs to a different paper: {doi_match.title!r} ({doi_match.year})."
+
+
 def apply_doi_verdict(
     ref: ParsedReference,
     doi_match: SourceMatch,
 ) -> tuple[SourceMatch, SourceVerdict, str | None]:
-    """Apply DOI-specific decision rules (called when DOI resolved successfully)."""
-    # If ref has no title we can't do a title comparison — trust the DOI
-    if not ref.title:
-        doi_match.field_diffs = compute_field_diffs(ref, doi_match)
-        doi_match.score = 1.0  # trust the DOI
-        if _has_material_diff(ref, doi_match):
-            return doi_match, SourceVerdict.METADATA_MISMATCH, None
-        return doi_match, SourceVerdict.VERIFIED, None
-
-    ts = _title_sim(ref.title, doi_match.title)
-    doi_match.score = ts
+    """DOI resolved to the paper the reference describes (doi_belongs_elsewhere returned None)."""
+    doi_match.score = _title_sim(ref.title, doi_match.title) if ref.title else 1.0
     doi_match.field_diffs = compute_field_diffs(ref, doi_match)
-
-    if ts >= 0.80:
-        if _has_material_diff(ref, doi_match):
-            return doi_match, SourceVerdict.METADATA_MISMATCH, None
-        return doi_match, SourceVerdict.VERIFIED, None
-
-    if ts < 0.60:
-        # DOI points to a completely different paper — classic fabrication signal
-        return doi_match, SourceVerdict.METADATA_MISMATCH, "DOI points to a different paper"
-
-    # 0.60 ≤ ts < 0.80 — probably right paper with garbled title
-    return doi_match, SourceVerdict.METADATA_MISMATCH, None
+    if _has_material_diff(ref, doi_match):
+        return doi_match, SourceVerdict.METADATA_MISMATCH, None
+    return doi_match, SourceVerdict.VERIFIED, None

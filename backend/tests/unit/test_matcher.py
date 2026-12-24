@@ -11,6 +11,7 @@ from app.pipeline.resolve.matcher import (
     apply_doi_verdict,
     compute_field_diffs,
     compute_score,
+    doi_belongs_elsewhere,
     pick_best,
 )
 
@@ -174,9 +175,8 @@ def test_doi_without_title_still_checks_year():
 def test_doi_points_to_different_paper():
     ref = _ref(title="Learning outcomes in primary school", doi="10.1038/s12345")
     cand = _match(title="Completely unrelated paper on quantum physics", doi="10.1038/s12345")
-    match, verdict, note = apply_doi_verdict(ref, cand)
-    assert verdict == SourceVerdict.METADATA_MISMATCH
-    assert note and "different paper" in note.lower()
+    note = doi_belongs_elsewhere(ref, cand)
+    assert note and "different paper" in note.lower() and "quantum physics" in note
 
 
 # --- Field diffs ---
@@ -273,3 +273,45 @@ def test_index_missing_subtitle_still_verified():
 def test_et_al_is_not_an_invented_coauthor():
     ref = _real_ref(authors=["Hviid, Anders", "Hansen, Jørgen Vinsløv", "et al."])
     assert pick_best(ref, [_real_match()])[1] == SourceVerdict.VERIFIED
+
+
+# --- Real DOI on an invented paper (A1/A4), reversed or renumbered titles (A2) ---
+
+_JAMA = dict(title="Autism occurrence by MMR vaccine status among US children with older siblings with and without autism",
+             authors=["Jain, Anjali", "Marshall, Jaclyn"], year=2015, venue="JAMA", doi="10.1001/jama.2015.3077")
+
+
+def test_real_doi_on_an_invented_paper_is_not_that_paper():
+    ref = _ref(title="Homework and long-term memory in goldfish: A randomized trial",
+               authors=["Quill, B.", "Zed, Q."], year=2015, doi="10.1001/jama.2015.3077")
+    assert "different paper" in doi_belongs_elsewhere(ref, _match(**_JAMA))
+
+
+def test_same_lead_author_but_other_title_is_another_paper():
+    ref = _ref(title="Sibling risk and vaccination uptake in Ohio", authors=["Jain, A."], year=2015, doi="10.1001/jama.2015.3077")
+    m = _match(**_JAMA)
+    assert doi_belongs_elsewhere(ref, m) is None or "different paper" in doi_belongs_elsewhere(ref, m)
+    ref2 = ref.model_copy(update={"authors": ["Quill, B."]})
+    assert "different paper" in doi_belongs_elsewhere(ref2, m)
+
+
+def test_without_a_parsed_title_the_doi_paper_must_appear_in_the_reference():
+    fake = ParsedReference(ref_id="R1", raw="Quill, B. (2015). Homework and goldfish memory. JAMA. https://doi.org/10.1001/jama.2015.3077",
+                           doi="10.1001/jama.2015.3077", ref_type="journal")
+    assert "different paper" in doi_belongs_elsewhere(fake, _match(**_JAMA))
+    real = fake.model_copy(update={"raw": "Jain, A. (2015). " + _JAMA["title"] + ". JAMA, 313(15)."})
+    assert doi_belongs_elsewhere(real, _match(**_JAMA)) is None
+
+
+@pytest.mark.parametrize("written,found", [
+    ("Vaccines are associated with autism: An evidence-based meta-analysis of case-control and cohort studies",
+     "Vaccines are not associated with autism: An evidence-based meta-analysis of case-control and cohort studies"),
+    ("Vaccine safety after 10 years: An evidence-based meta-analysis of case-control and cohort studies",
+     "Vaccine safety after 5 years: An evidence-based meta-analysis of case-control and cohort studies"),
+])
+def test_a_title_that_says_something_else_is_flagged(written, found):
+    ref = _ref(title=written, authors=["Taylor, L. E."], year=2014, doi="10.1016/j.vaccine.2014.04.085")
+    m = _match(title=found, authors=["Taylor, Luke E."], year=2014, doi="10.1016/j.vaccine.2014.04.085")
+    match, verdict, _ = pick_best(ref, [m])
+    assert verdict == SourceVerdict.METADATA_MISMATCH and "title" in match.field_diffs
+    assert doi_belongs_elsewhere(ref, m) is None  # same paper, misquoted: still judged, so a reversed claim is caught

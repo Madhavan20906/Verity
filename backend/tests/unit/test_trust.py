@@ -252,3 +252,33 @@ async def test_openalex_key_goes_in_a_header_never_the_url(database, monkeypatch
     for r in calls:
         assert r.headers.get("authorization") == (f"Bearer {key}" if key else None)
         assert not key or key not in str(r.url)
+
+
+@pytest.mark.parametrize(("notice_type", "verdict", "judged"), [
+    ("expression-of-concern", SourceVerdict.VERIFIED, True),
+    ("partial-retraction", SourceVerdict.VERIFIED, True),
+    ("removal", SourceVerdict.RETRACTED, False),
+])
+async def test_only_a_full_retraction_is_stamped_retracted(database, monkeypatch, notice_type, verdict, judged):
+    ref = _ref(title=MATCH.title, authors=["Wakefield, A."], year=1998, doi="10.1/w")
+
+    async def parse(*_, **__):
+        return [ref]
+
+    async def found(r):
+        return *apply_doi_verdict(r, MATCH.model_copy(deep=True)), None, None
+
+    async def notice(*_):
+        return {"type": notice_type, "notice_doi": "n", "date": 2010, "source": "crossref"}
+
+    async def judge(claim, *_, **__):
+        return SupportResult(claim_id=claim.claim_id, verdict=SupportVerdict.SUPPORTED, confidence=Confidence.LOW, explanation="")
+
+    for name, fn in (("parse_references", parse), ("resolve", found), ("check_retraction", notice), ("judge_support", judge)):
+        monkeypatch.setattr(orchestrator, name, fn)
+    job = _job()
+    await db.upsert_job(job["job_id"], job)
+    done = await orchestrator.run_pipeline(job["job_id"], raw_text="A claim (Wakefield, 1998).\n\nReferences\n\nWakefield")
+    result = done.results[0]
+    assert result.source_verdict == verdict and result.retraction["type"] == notice_type
+    assert (result.support[0].verdict == SupportVerdict.SUPPORTED) == judged

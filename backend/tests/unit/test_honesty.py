@@ -61,3 +61,28 @@ def test_check_submissions_are_rate_limited(monkeypatch):
         other = client.post("/api/jobs", data={"text": "hi"}, headers={"cf-connecting-ip": "203.0.113.10"}).status_code
     assert codes[:5] == [200] * 5 and codes[5] == 429
     assert other == 200
+
+
+async def _jama_by_doi(doi):
+    from app.models.schemas import SourceMatch
+    return SourceMatch(source="crossref", id="x", doi=doi, title="Autism occurrence by MMR vaccine status among US children",
+                       authors=["Jain, Anjali"], year=2015, venue="JAMA", url="u", score=0, field_diffs={}), "abstract", None
+
+
+def _fake_with_real_doi():
+    return ParsedReference(ref_id="R2", raw="Quill, B., & Zed, Q. (2015). Homework and long-term memory in goldfish. JAMA.",
+                           title="Homework and long-term memory in goldfish: A randomized trial", authors=["Quill, B.", "Zed, Q."],
+                           year=2015, doi="10.1001/jama.2015.3077", ref_type="journal", parsed=True)
+
+
+@pytest.mark.parametrize("search,expected", [(_empty, "NOT_FOUND"), (_down, None)])
+async def test_a_real_doi_on_an_invented_paper_falls_back_to_title_search(monkeypatch, search, expected):
+    monkeypatch.setattr(resolve_mod, "_doi_lookup_all", _jama_by_doi)
+    for idx in (resolve_mod.crossref, resolve_mod.openalex, resolve_mod.semantic_scholar):
+        monkeypatch.setattr(idx, "search", search)
+    if expected is None:
+        with pytest.raises(resolve_mod.IndexesUnavailable):
+            await resolve_mod.resolve(_fake_with_real_doi())
+        return
+    match, verdict, note, *_ = await resolve_mod.resolve(_fake_with_real_doi())
+    assert match is None and verdict == expected and "different paper" in note

@@ -8,7 +8,7 @@ import re
 import structlog
 
 from ..models.schemas import ClaimSpan, Evidence, SourceMatch, SupportResult
-from ..models.verdicts import Confidence, SupportVerdict
+from ..models.verdicts import Confidence, EvidenceBasis, SupportVerdict
 from .resolve import outage
 
 log = structlog.get_logger()
@@ -59,7 +59,7 @@ def _pick_best_chunk(
     return best_idx, best_verdict, best_conf
 
 
-async def _llm_judge(claim: str, title: str, year: int | None, chunks: list[tuple[str, float]]) -> dict:
+async def _llm_judge(claim: str, title: str, year: int | None, chunks: list[tuple[str, float]], authors: list[str] | None = None) -> dict:
 
     from ..llm.client import generate_json
     from ..llm.prompts import SUPPORT_JUDGE_SYSTEM, SUPPORT_JUDGE_USER
@@ -69,7 +69,8 @@ async def _llm_judge(claim: str, title: str, year: int | None, chunks: list[tupl
     try:
         result = await generate_json(
             SUPPORT_JUDGE_SYSTEM,
-            SUPPORT_JUDGE_USER.format(claim=claim, title=title, year=yr, passages=passages),
+            SUPPORT_JUDGE_USER.format(claim=claim, title=title, year=yr, passages=passages,
+                                      authors="; ".join((authors or [])[:3]) or "unknown authors"),
         )
         return result if isinstance(result, dict) else {}
     except Exception as e:
@@ -160,6 +161,7 @@ async def judge_support(
                 title=match.title,
                 year=match.year,
                 chunks=chunks,
+                authors=match.authors,
             )
             if llm_result:
                 judged = True
@@ -191,6 +193,9 @@ async def judge_support(
         # No NLI to fall back on: abstain rather than report UNSUPPORTED.
         verdict, confidence = SupportVerdict.NEEDS_REVIEW, Confidence.LOW
         explanation = "Automatic judging is unavailable right now; read the quoted passage and decide."
+
+    if basis == EvidenceBasis.ABSTRACT_ONLY and confidence == Confidence.HIGH:
+        confidence = Confidence.MEDIUM  # an abstract is a summary: never high confidence (promised on /about)
 
     if not explanation:
         v_desc = {

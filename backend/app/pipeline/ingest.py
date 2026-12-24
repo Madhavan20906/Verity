@@ -13,7 +13,10 @@ import structlog
 
 log = structlog.get_logger()
 
-_HYPHEN_RE = re.compile(r"(\w)-\n(\w)")
+_HYPHEN_RE = re.compile(r"(\S+)-\n(\S)")
+_DOI_WRAP_RE = re.compile(r"(\b10\.\d{4,9}/\S*[./_-])\n(?=\S)")  # 10.1016/j.edurev.⏎2016.11.003
+# Words that keep their hyphen when a line breaks after it ("self-⏎regulated").
+_HYPHEN_PREFIXES = {"self", "non", "well", "cross", "meta", "peer", "long", "short", "large", "full", "real", "evidence"}
 _WS_RE = re.compile(r"[ \t]+")
 _MULTI_NL = re.compile(r"\n{3,}")
 
@@ -40,7 +43,15 @@ def _nfkc(text: str) -> str:
 
 
 def _fix_hyphens(text: str) -> str:
-    return _HYPHEN_RE.sub(r"\1\2", text)
+    """Rejoin words, numbers and DOIs that a PDF line break split. Only a lowercase word broken before a
+    lowercase letter loses its hyphen (achieve-⏎ment); 1987-⏎2003, DOIs, URLs and "self-⏎regulated" keep it."""
+    def join(m: re.Match[str]) -> str:
+        left, right = m.group(1), m.group(2)
+        word = re.sub(r"^\W+", "", left)
+        if word.isalpha() and word.islower() and right.islower() and "/" not in left and word not in _HYPHEN_PREFIXES:
+            return left + right
+        return f"{left}-{right}"
+    return _HYPHEN_RE.sub(join, _DOI_WRAP_RE.sub(r"\1", text))
 
 
 def _build_page_map(page_texts: list[str]) -> tuple[str, list[int]]:
@@ -49,7 +60,7 @@ def _build_page_map(page_texts: list[str]) -> tuple[str, list[int]]:
     char_to_page: list[int] = []
     for page_num, page_text in enumerate(page_texts, 1):
         start = len(full)
-        full += page_text
+        full += page_text + "\n"  # a heading at the top of a page ("References") must start its own line
         char_to_page.extend([page_num] * (len(full) - start))
     return full, char_to_page
 
@@ -78,7 +89,8 @@ def ingest_pdf(path: Path) -> IngestResult:
     try:
         doc = fitz.open(str(path))
     except Exception as e:
-        return IngestResult(text="", pages=0, error=f"Cannot open PDF: {e}")
+        log.warning("ingest.pdf_open_failed", error=type(e).__name__)
+        return IngestResult(text="", pages=0, error="Verity couldn't open this PDF. It may be damaged or password-protected.")
 
     page_texts = [page.get_text("text") or "" for page in doc]
     doc.close()
@@ -109,7 +121,8 @@ def ingest_docx(path: Path) -> IngestResult:
     try:
         doc = Document(str(path))
     except Exception as e:
-        return IngestResult(text="", pages=0, error=f"Cannot open DOCX: {e}")
+        log.warning("ingest.docx_open_failed", error=type(e).__name__)
+        return IngestResult(text="", pages=0, error="Verity couldn't open this Word file. Save it as .docx (not .doc) and try again.")
 
     paragraphs = [p.text for p in doc.paragraphs]
     # Include footnotes if present
@@ -122,13 +135,21 @@ def ingest_docx(path: Path) -> IngestResult:
 
 
 def ingest_text(raw: str) -> IngestResult:
-    text = _nfkc(raw)
+    text = _nfkc(_fix_hyphens(raw))  # text copied out of a PDF keeps its line breaks
     text = _MULTI_NL.sub("\n\n", _WS_RE.sub(" ", text))
     return IngestResult(text=text, pages=0, source_type="text")
 
 
 def ingest(path: Path | None = None, raw_text: str | None = None) -> IngestResult:
-    """Entry point: auto-detect format."""
+    """Entry point: auto-detect format. Empty files and images renamed .txt are refused, not 'no references'."""
+    result = _ingest_any(path, raw_text)
+    letters, chars = len(re.findall(r"[^\W\d_]", result.text)), len(re.findall(r"\S", result.text))
+    if not result.error and (letters < 20 or letters < 0.5 * chars):  # real prose is mostly letters; binary isn't
+        result.error = "Verity found no readable text in this file. Paste the essay, or upload a PDF, Word or text file."
+    return result
+
+
+def _ingest_any(path: Path | None, raw_text: str | None) -> IngestResult:
     if raw_text is not None:
         return ingest_text(raw_text)
     if path is None:
@@ -142,4 +163,5 @@ def ingest(path: Path | None = None, raw_text: str | None = None) -> IngestResul
     try:
         return ingest_text(path.read_text(encoding="utf-8", errors="replace"))
     except Exception as e:
-        return IngestResult(text="", pages=0, error=str(e))
+        log.warning("ingest.text_read_failed", error=type(e).__name__)
+        return IngestResult(text="", pages=0, error="Verity couldn't read this file.")

@@ -23,6 +23,7 @@ function Tally({ confidence }: { confidence: Confidence }) {
 }
 
 const str = (v: unknown) => (typeof v === "number" ? String(v) : typeof v === "string" && v ? v : null);
+const noticeLabel = (t: string | null) => (t === "partial-retraction" ? "Partial retraction" : "Expression of concern");
 
 export interface SourceSlipProps {
   result: CitationResult;
@@ -82,7 +83,15 @@ export function SourceSlip({ result, jobId, repair, claims, expanded, lit, dimme
 
       {expanded && (
         <div id={`slip-${id}-body`} className="settle space-y-5 border-t border-rule px-4 pb-4 pt-4">
-          {retraction && (
+          {retraction && result.source_verdict !== "RETRACTED" && (
+            <p className="rounded-sm border border-rule px-3 py-2 text-sm">
+              <span className="font-semibold">{noticeLabel(str(retraction.type))}</span>{str(retraction.date) ? ` (${str(retraction.date)})` : ""}: the publisher has flagged this paper, but it has not been fully retracted. Read the notice before relying on it.
+              {str(retraction.url) && (
+                <> <a className="font-semibold underline" href={str(retraction.url)!} target="_blank" rel="noopener noreferrer">Read the notice<span className="sr-only"> (opens in a new tab)</span></a></>
+              )}
+            </p>
+          )}
+          {retraction && result.source_verdict === "RETRACTED" && (
             <div className="-mx-4 -mt-4 flex flex-wrap items-center gap-4 px-4 py-3 text-paper-raised" style={{ background: pigment("RETRACTED") }}>
               <span className="rounded-sm bg-paper-raised px-1 py-0.5"><StampRetracted width={110} date={str(retraction.date)} animate /></span>
               <p className="flex-1 text-sm">
@@ -94,6 +103,7 @@ export function SourceSlip({ result, jobId, repair, claims, expanded, lit, dimme
             </div>
           )}
 
+          {result.note && <p className="border-l-2 border-rule pl-3 font-serif text-base">{result.note}</p>}
           <p className="text-sm text-graphite">
             {sourceStyle.description}
             {result.match && (

@@ -2,6 +2,14 @@
 
 ## Decision log (newest first)
 
+### 2026-12-24 — What changed since the first entries
+
+- **Hosting (supersedes D6):** backend on Render's free tier (`render.yaml`, `LOCAL_MODELS=false`, so Gemini alone judges support), frontend on Vercel. Hugging Face Spaces and Railway were not used.
+- **Path (D1):** any checkout location works; nothing depends on `D:\verity`.
+- **A real DOI on another paper:** if the DOI's paper has a different title (or a different title and lead author), the DOI is ignored and the reference is searched by title: `NOT_FOUND` if nothing matches, `METADATA_MISMATCH` if the real paper is found, `COULD_NOT_CHECK` if the indexes are down. The claim is never judged against the DOI's paper.
+- **Titles that say something else:** a title that differs from the record in a negation (not, no, never, without) or in any number is a title difference, however high the fuzzy score.
+- **Notices:** only a full retraction, withdrawal or removal makes a source `RETRACTED`; an expression of concern or partial retraction is shown as a notice and support is still judged.
+
 ### 2026-11-27 — Phase 0 setup
 
 **D1: D drive as project root**

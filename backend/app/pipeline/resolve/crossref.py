@@ -163,18 +163,22 @@ async def get_retraction_info(doi: str) -> dict | None:
     return retraction_from_work(work)
 
 
-_SERIOUS = ("retraction", "withdrawal", "expression-of-concern")  # corrections are not flags
+# Most serious first. Corrections are not flags. Only a full retraction, withdrawal or removal makes the
+# verdict RETRACTED; a partial retraction or an expression of concern is shown as a notice and support is still judged.
+_SERIOUS = ("retraction", "withdrawal", "removal", "partial-retraction", "expression-of-concern")
+FULL_RETRACTION = {"retraction", "removal"}
 
 
 def retraction_from_work(work: dict) -> dict | None:
     """Pick the most serious retraction-type notice from a Crossref work record."""
     # `updated-by` carries Retraction Watch data on the original article; `update-to` is the older form.
-    notices = [n for n in (work.get("updated-by") or []) + (work.get("update-to") or [])
-               if (n.get("type") or "").lower() in _SERIOUS]
+    def kind(n: dict) -> str:
+        return (n.get("type") or "").lower().replace("_", "-")
+    notices = [n for n in (work.get("updated-by") or []) + (work.get("update-to") or []) if kind(n) in _SERIOUS]
     if notices:
-        n = min(notices, key=lambda n: _SERIOUS.index(n["type"].lower()))
+        n = min(notices, key=lambda n: _SERIOUS.index(kind(n)))
         return {
-            "type": "retraction" if n["type"].lower() == "withdrawal" else n["type"].lower(),
+            "type": "retraction" if kind(n) == "withdrawal" else kind(n),
             "notice_doi": n.get("DOI"),
             "date": (n.get("updated", {}).get("date-parts") or [[None]])[0][0],
             "source": n.get("source") or "crossref",

@@ -32,3 +32,10 @@ async def test_crossref_429_is_retried_not_treated_as_missing():
     replies = iter([httpx.Response(429), httpx.Response(200, json={"message": {"DOI": "10.1/x"}})])
     async with httpx.AsyncClient(transport=httpx.MockTransport(lambda _: next(replies))) as client:
         assert await crossref._get(client, "https://api.crossref.org/works/10.1/x", {}) == {"message": {"DOI": "10.1/x"}}
+
+
+def test_partial_retraction_and_removal_are_recognised_in_either_spelling():
+    assert retraction_from_work({"updated-by": [_n("partial_retraction", "p/1", 2021)]})["type"] == "partial-retraction"
+    assert retraction_from_work({"update-to": [_n("removal", "x/1", 2022)]})["type"] == "removal"
+    both = {"updated-by": [_n("expression_of_concern", "e/1", 2020), _n("retraction", "r/1", 2021)]}
+    assert retraction_from_work(both)["type"] == "retraction"

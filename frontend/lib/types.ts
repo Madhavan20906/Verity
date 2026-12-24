@@ -76,6 +76,8 @@ export interface CitationResult {
   retraction: Record<string, unknown> | null;
   support: SupportResult[];
   reviewed: { decision: "agree" | "override"; note: string | null; reviewed_at: string } | null;
+  /** "This DOI belongs to a different paper: …" or "Did you mean: …?" */
+  note?: string | null;
 }
 
 export interface JobSummary {
