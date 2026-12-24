@@ -33,7 +33,7 @@ def find_reference_section(text: str) -> tuple[str, str]:
     ref_end = appendix_match.start() if appendix_match else len(text)
 
     body = text[:ref_start].strip()
-    refs_block = text[ref_start:ref_end].strip()
+    refs_block = text[last.end():ref_end].strip()  # without the heading, or "**References**" counts as an entry
     return body, refs_block
 
 

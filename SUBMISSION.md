@@ -9,7 +9,7 @@
 ## Pre-submission checklist
 
 ### Code quality
-- [x] 154 unit tests pass (`pytest tests/unit -v`)
+- [x] 169 unit tests pass (`pytest tests/unit -v`)
 - [x] `ruff check app tests` — no errors
 - [x] `mypy app --ignore-missing-imports` — no errors
 - [x] `npm run typecheck` — no errors

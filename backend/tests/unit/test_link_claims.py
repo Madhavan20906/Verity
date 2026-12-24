@@ -2,6 +2,7 @@ import pytest
 
 from app.models.schemas import ParsedReference
 from app.pipeline.link_claims import link_claims
+from app.pipeline.parse_refs import split_references
 from app.pipeline.sections import find_reference_section
 
 
@@ -71,3 +72,12 @@ def test_brackets_that_do_not_name_one_listed_reference_stay_unlinked(text):
 def test_reference_headings_pasted_from_chatbots(heading):
     body, refs = find_reference_section(f"Body text.\n\n{heading}\n\nSmith, J. (2020). T.")
     assert body == "Body text." and "Smith" in refs
+
+
+@pytest.mark.parametrize("heading", ["References", "**References**", "## Works Cited", "Literature Cited", "Reference List:"])
+@pytest.mark.parametrize("numbers", [("", ""), ("1. ", "2. "), ("[1] ", "[2] ")])
+def test_the_heading_is_not_counted_as_a_reference(heading, numbers):
+    entries = ["Smith, J. (2020). A first title. Journal A.", "Lee, K. (2018). A second title. Journal B."]
+    listed = "\n\n".join(n + e for n, e in zip(numbers, entries, strict=True))
+    _, refs = find_reference_section(f"Body text.\n\n{heading}\n\n{listed}")
+    assert split_references(refs) == entries

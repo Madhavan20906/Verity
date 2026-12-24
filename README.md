@@ -150,7 +150,7 @@ The hosted demo replays a saved run of each sample (recorded by `scripts/record_
 
 ```bash
 cd backend
-pytest tests/unit/ -v                           # 154 unit tests, no network
+pytest tests/unit/ -v                           # 169 unit tests, no network
 VERITY_INTEGRATION=1 pytest tests/integration/  # end-to-end, needs API keys
 ```
 
@@ -208,7 +208,7 @@ verity/
 │   │   └── util/         text normalization + DOI extraction
 │   ├── scripts/          CLI tools + benchmark runner
 │   ├── samples/          4 built-in essays + recorded runs (and saved repairs for the chatbot sample)
-│   └── tests/            154 unit + 3 integration tests
+│   └── tests/            169 unit + 3 integration tests
 ├── frontend/
 │   ├── app/              Next.js App Router pages
 │   ├── components/       manuscript, marks, ledger, dossier, command palette
