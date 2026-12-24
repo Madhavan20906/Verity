@@ -391,7 +391,7 @@ export default function CheckPage({ params }: { params: Promise<{ id: string }> 
             </p>
             <LedgerLine counts={counts} filter={filter} onFilter={setFilter} firstRef={ledgerFirst} />
             <p className="mono text-xs text-graphite" aria-hidden="true">
-              {phase === "streaming" ? statusLine : phase === "loading" ? "Opening…" : `Checked ${counts.total ?? 0} of ${counts.total ?? 0}`}
+              {phase === "streaming" ? statusLine : phase === "loading" ? "Opening…" : phase === "error" ? `Stopped · checked ${live.done.length} of ${live.refs.length}` : `Checked ${counts.total ?? 0} of ${counts.total ?? 0}`}
             </p>
           </div>
           <div className="mt-3"><VerdictSpectrum verdicts={spectrum} total={counts.total ?? 0} /></div>
@@ -535,7 +535,7 @@ export default function CheckPage({ params }: { params: Promise<{ id: string }> 
                   <ol className="space-y-3">
                     {byRefNumber(live.refs).map((r) => (
                       <li key={r.ref_id}>
-                        <PendingSlip refId={r.ref_id} raw={r.raw} verdict={live.resolved[r.ref_id]?.verdict ?? null} source={live.resolved[r.ref_id]?.source ?? null} done={live.done.includes(r.ref_id)} />
+                        <PendingSlip refId={r.ref_id} raw={r.raw} verdict={live.resolved[r.ref_id]?.verdict ?? null} source={live.resolved[r.ref_id]?.source ?? null} done={live.done.includes(r.ref_id)} stopped={phase === "error"} />
                       </li>
                     ))}
                     {!live.refs.length && <li className="skeleton-lines h-40" aria-hidden="true" />}

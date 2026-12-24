@@ -174,19 +174,19 @@ export function SourceSlip({ result, jobId, repair, claims, expanded, lit, dimme
 }
 
 /** A reference still being checked: the raw entry and whatever the stream has said about it so far. */
-export function PendingSlip({ refId, raw, verdict, source, done }: { refId: string; raw: string; verdict: CitationResult["source_verdict"] | null; source: string | null; done: boolean }) {
+export function PendingSlip({ refId, raw, verdict, source, done, stopped = false }: { refId: string; raw: string; verdict: CitationResult["source_verdict"] | null; source: string | null; done: boolean; stopped?: boolean }) {
   return (
     <article id={`slip-${refId}`} data-slip={refId} className="settle rounded border border-rule bg-paper-raised px-4 pb-3.5 pt-3" style={{ borderTop: `2px solid ${verdict ? pigment(verdict) : "rgb(var(--rule-strong))"}` }}>
       <p className="flex items-center gap-2">
         <VerdictMark verdict={verdict} size={18} animate />
         <span className="smallcaps" style={{ color: verdict ? pigment(verdict) : "rgb(var(--graphite))" }}>
-          {verdict ? VERDICTS[verdict].label : "Checking"}
+          {verdict ? VERDICTS[verdict].label : stopped ? "Not checked" : "Checking"}
         </span>
         <span className="mono ml-auto text-xs text-graphite">{refId}</span>
       </p>
       <p className="mt-2 line-clamp-2 font-serif text-sm leading-snug text-ink">{raw}</p>
       <p className="mono mt-1.5 text-xs text-graphite">
-        {!verdict ? "Resolving…" : source ? `Found in ${source}${done ? "" : " · checking support…"}` : verdict === "COULD_NOT_CHECK" ? "A service was unavailable" : done ? "Done" : "Searched Crossref, OpenAlex, Semantic Scholar"}
+        {stopped && !done ? (verdict ? "The check stopped before support was judged." : "The check stopped before this reference was looked up.") : !verdict ? "Resolving…" : source ? `Found in ${source}${done ? "" : " · checking support…"}` : verdict === "COULD_NOT_CHECK" ? "A service was unavailable" : done ? "Done" : "Searched Crossref, OpenAlex, Semantic Scholar"}
       </p>
     </article>
   );
