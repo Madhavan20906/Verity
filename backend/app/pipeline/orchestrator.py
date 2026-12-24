@@ -118,9 +118,9 @@ async def run_pipeline(
                 note: str | None = None
                 try:
                     match, source_verdict, note, abstract, oa_pdf_url = await resolve(ref)
-                except IndexesUnavailable:
+                except IndexesUnavailable as e:
                     log.warning("orchestrator.indexes_unavailable", ref_id=ref.ref_id)
-                    match, source_verdict = None, SourceVerdict.COULD_NOT_CHECK
+                    match, source_verdict, note = None, SourceVerdict.COULD_NOT_CHECK, e.note
                 except Exception as e:
                     log.error("orchestrator.resolve_error", ref_id=ref.ref_id, error=str(e))
                     match, source_verdict = None, SourceVerdict.COULD_NOT_CHECK

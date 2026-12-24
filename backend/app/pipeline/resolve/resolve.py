@@ -17,7 +17,12 @@ log = structlog.get_logger()
 
 
 class IndexesUnavailable(Exception):
-    """Too few indexes answered to say that a paper doesn't exist."""
+    """Too few indexes answered to say that a paper doesn't exist. `note` keeps what was learned anyway
+    (a DOI that belongs to another paper)."""
+
+    def __init__(self, note: str | None = None) -> None:
+        super().__init__(note or "indexes unavailable")
+        self.note = note
 
 
 async def resolve(ref: ParsedReference) -> tuple[SourceMatch | None, SourceVerdict, str | None, str | None, str | None]:
@@ -50,7 +55,7 @@ async def resolve(ref: ParsedReference) -> tuple[SourceMatch | None, SourceVerdi
         verdict = SourceVerdict.METADATA_MISMATCH  # the paper exists, but the DOI written for it is another paper's
     # Unrelated search hits don't count as an answer: with Crossref down, a poor match is still "couldn't check".
     if match is None and not _searched_enough(ref, failed):
-        raise IndexesUnavailable()
+        raise IndexesUnavailable(doi_note)
     # Try to get abstract from OpenAlex if we have a DOI from match
     abstract, oa_url = None, None
     if match and match.doi:

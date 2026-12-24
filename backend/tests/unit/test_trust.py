@@ -301,3 +301,52 @@ async def test_report_lists_uncited_and_unlisted_citations(database, monkeypatch
     await db.upsert_job(job["job_id"], job)
     done = await orchestrator.run_pipeline(job["job_id"], raw_text="A claim (Wakefield, 1998). Another (Smith, 2020).\n\nReferences\n\nWakefield")
     assert done.uncited == ["R2"] and done.unlisted == ["(Smith, 2020)"] and done.summary.uncited == 1
+
+
+async def test_a_wrong_doi_note_survives_a_failed_title_search(database, monkeypatch):
+    """The DOI resolves to another paper, then Crossref's title search fails: still COULD_NOT_CHECK, with the note."""
+    other = {"message": {"DOI": "10.1/other", "title": ["Soil bacteria in alpine lakes"], "author": [{"family": "Berg"}],
+                         "published": {"date-parts": [[1990]]}, "type": "journal-article"}}
+
+    def handler(r):
+        if r.url.host == "api.crossref.org":
+            return httpx.Response(200, json=other) if "/works/10.1" in r.url.path else httpx.Response(503)
+        return httpx.Response(200, json=EMPTY)
+
+    _serve(monkeypatch, handler)
+    with pytest.raises(IndexesUnavailable) as e:
+        await resolve(_ref(doi="10.1/other"))
+    assert e.value.note and e.value.note.startswith("This DOI belongs to a different paper: 'Soil bacteria in alpine lakes'")
+
+    async def parse(*_, **__):
+        return [_ref(doi="10.1/other")]
+
+    monkeypatch.setattr(orchestrator, "parse_references", parse)
+    job = _job()
+    await db.upsert_job(job["job_id"], job)
+    done = await orchestrator.run_pipeline(job["job_id"], raw_text="A claim (Cooper, 2006).\n\nReferences\n\nCooper")
+    assert done.results[0].source_verdict == SourceVerdict.COULD_NOT_CHECK
+    assert done.results[0].note == e.value.note
+
+
+async def test_crossref_title_search_waits_longer_and_retries_once(database, monkeypatch):
+    from app.pipeline.resolve import crossref
+
+    calls: list[httpx.Request] = []
+    always_slow = False
+
+    def handler(r):
+        calls.append(r)
+        if always_slow or len(calls) == 1:
+            raise httpx.ReadTimeout("slow", request=r)
+        return httpx.Response(200, json={"message": {"items": [{"DOI": "10.1/x", "title": ["Homework and achievement"]}]}})
+
+    _serve(monkeypatch, handler)
+    assert [m.title for m in await crossref.search(_ref())] == ["Homework and achievement"]
+    assert len(calls) == 2 and [c.extensions["timeout"]["read"] for c in calls] == [20.0, 20.0]
+
+    calls.clear()
+    always_slow = True
+    with pytest.raises(httpx.ReadTimeout):
+        await crossref.search(_ref(title="Another title entirely"))
+    assert len(calls) == 2  # one retry, not three attempts

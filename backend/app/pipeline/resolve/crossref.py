@@ -113,6 +113,11 @@ async def lookup_doi(doi: str) -> SourceMatch | None:
     return None
 
 
+# Crossref's bibliographic search is slow under load: a longer timeout and one retry, not the DOI path's three.
+SEARCH_TIMEOUT_SECONDS = 20.0
+_search_get = _get.retry_with(stop=stop_after_attempt(2))  # type: ignore[attr-defined]
+
+
 async def search(ref: ParsedReference, rows: int = 5) -> list[SourceMatch]:
     settings = get_settings()
     if not ref.title:
@@ -129,11 +134,11 @@ async def search(ref: ParsedReference, rows: int = 5) -> list[SourceMatch]:
         return [_parse_work(w) for w in items]
 
     async with httpx.AsyncClient(
-        timeout=settings.http_timeout_seconds,
+        timeout=SEARCH_TIMEOUT_SECONDS,
         headers=_make_headers(settings.crossref_mailto),
     ) as client:
         try:
-            data = await _get(client, f"{_BASE}/works", params)
+            data = await _search_get(client, f"{_BASE}/works", params)
         except Exception as e:
             log.warning("crossref.search.error", title=ref.title, error=str(e))
             raise
