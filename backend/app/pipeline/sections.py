@@ -6,9 +6,9 @@ from __future__ import annotations
 import re
 
 _HEADING_RE = re.compile(
-    r"(?im)^\s*(?:\d+\.?\s+)?"
+    r"(?im)^\s*(?:#+\s*)?(?:\*\*)?(?:\d+\.?\s+)?"
     r"(references?|bibliography|works?\s+cited|literature\s+cited|sources?|reference\s+list)"
-    r"\s*$"
+    r"\s*:?\s*(?:\*\*)?:?\s*$"
 )
 
 # Appendix headings that may follow the reference list — stop before them

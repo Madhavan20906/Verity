@@ -1,6 +1,6 @@
 """
 Claim linking: map in-text citation markers to reference entries and claim spans (§7.4).
-Handles: numeric [3], [1-4], [2,5]; author-year (Smith, 2020), (Smith et al., 2020).
+Handles: numeric [3], [1-4], [2,5]; author-year (Smith, 2020), (see Smith et al., 2020, p. 4); MLA (Smith 45).
 """
 from __future__ import annotations
 
@@ -14,31 +14,66 @@ log = structlog.get_logger()
 
 # --- Numeric markers ---
 _NUMERIC_RE = re.compile(
-    r"\[(\d+(?:[,\s\-–]+\d+)*)\]"   # [3], [1,2], [1-4], [1–4]
+    r"\[(\d+(?:[,\s\-–]+\d+)*)(?:,\s*pp?\.[^\[\]]*)?\]"   # [3], [1,2], [1-4], [1–4], [3, p. 12]
 )
 
 # --- Author-year markers ---
 _NAME = r"[A-Z][\w'’\-\u2010\u2011]+"  # \w is Unicode (Büttner); U+2010/2011 hyphens (Okulicz‐Kozaryn)
-_AUTHORS = rf"{_NAME}(?:,\s+{_NAME})*(?:,?\s+(?:&|and)\s+{_NAME})?(?:\s+et\s+al\.)?"
-# Matches: (Smith, 2020), (Smith et al., 2020), (Smith & Lee, 2019; Jones 2021), (Cooper, Robinson, & Patall, 2006)
-_AUTHOR_YEAR_RE = re.compile(rf"\(({_AUTHORS},\s*\d{{4}}[a-z]?(?:;\s*{_AUTHORS},?\s*\d{{4}}[a-z]?)*)\)")
+# Any bracket holding a number; _parenthetical_refs decides whether it is a citation.
+_PAREN_RE = re.compile(r"\(([^()]*\d[^()]*)\)")
+_YEAR_RE = re.compile(r"\b(\d{4}[a-z]?)\b")
+_LOCATOR_RE = re.compile(r",?\s*\b(?:pp?|paras?|ch|chap|sec|vol|fig|table)\.?\s*\d.*$", re.I)  # ", p. 45"
+_SIGNAL_RE = re.compile(r"^(?:(?:see|also|cf|e\.g|i\.e|for example|for instance)\b\.?,?\s*)+", re.I)
+_MLA_RE = re.compile(r"^(.+?)\s+\d{1,4}(?:\s*[-–]\s*\d{1,4})?$")  # (Smith 45), (Smith and Lee 45-47)
 
 # Narrative: Smith (2020), Cooper, Robinson, and Patall (2006), Smith and colleagues (2020)
 _NARRATIVE_RE = re.compile(
     rf"({_NAME}(?:,\s+{_NAME})*(?:,?\s+(?:and|&)\s+{_NAME})?"
-    r"(?:\s+et\s+al\.|\s+and\s+(?:colleagues|co-?workers|co-?authors))?)\s+\((\d{4}[a-z]?)\)"
+    r"(?:\s+et\s+al\.|\s+and\s+(?:colleagues|co-?workers|co-?authors))?)\s+\((\d{4}[a-z]?(?:,[^()]*)?)\)"
 )
 
 
-def _lookup(names: str, year: str, ay_map: dict[tuple[str, str], str], first_only: bool = False) -> str | None:
-    """Try each capitalised name in order: "However, Jacobson et al." should find Jacobson.
-    In parentheses the first name is the first author, so later names are not tried."""
+def _find(key: str, year: str, ay_map: dict[tuple[str, str], str]) -> str | None:
+    return ay_map.get((key, year)) or ay_map.get((key, year[:4]))
+
+
+def _lookup(names: str, year: str, ay_map: dict[tuple[str, str], str]) -> str | None:
+    """Try each capitalised name in order: "However, Jacobson et al." should find Jacobson."""
     from ..util.normalize import extract_surnames
-    for name in re.findall(_NAME, names)[: 1 if first_only else None]:
-        key = extract_surnames([name])
-        if key and (rid := ay_map.get((key[0], year)) or ay_map.get((key[0], year[:4]))):
+    for name in re.findall(_NAME, names):
+        key = extract_surnames([re.sub(r"['’]s$", "", name)])
+        if key and (rid := _find(key[0], year, ay_map)):
             return rid
     return None
+
+
+def _lead_surname(names: str) -> str | None:
+    """Key of the first author only: later names are never tried, so "Lee & Smith" can't link to Smith.
+    "van der Berg" -> "berg", "World Health Organization" -> "organization", as in the reference map."""
+    from ..util.normalize import extract_surnames
+    lead = re.split(r",|&|\band\b|\bet\s+al\b", names.strip(), maxsplit=1)[0].strip()
+    key = extract_surnames([lead]) if re.search(r"[^\W\d_]", lead) else []
+    return key[0] if key else None
+
+
+def _parenthetical_refs(inner: str, ay_map: dict[tuple[str, str], str], refs: list[ParsedReference]) -> list[str]:
+    """Reference ids cited in one bracket. A bracket that names no listed author ("(n = 2020)") gives none."""
+    from ..util.normalize import extract_surnames
+    found: list[str] = []
+    for piece in inner.split(";"):
+        cite = _LOCATOR_RE.sub("", _SIGNAL_RE.sub("", piece.strip()))
+        years = list(_YEAR_RE.finditer(cite))
+        if years and (key := _lead_surname(cite[: years[0].start()])):
+            hits = [rid for y in years if (rid := _find(key, y.group(1), ay_map))]
+            found.extend(hits)
+            if hits:
+                continue
+        # MLA has no year, so link only when exactly one listed reference has that first author.
+        if (m := _MLA_RE.match(cite)) and not _YEAR_RE.search(m.group(1)) and (key := _lead_surname(m.group(1))):
+            same = [r.ref_id for r in refs if r.authors and extract_surnames(r.authors)[:1] == [key]]
+            if len(same) == 1 and not years:
+                found.extend(same)
+    return found
 
 
 _SUFFIX_RE = re.compile(r"\((\d{4}[a-z])\)")
@@ -141,22 +176,17 @@ def link_claims(
                     ref_ids_in_sent.append(rid)
 
         # Parenthetical author-year
-        for m in _AUTHOR_YEAR_RE.finditer(sent):
-            inner = m.group(1)
-            # Parse individual citations separated by ;
-            for cite in re.split(r";", inner):
-                cite = cite.strip()
-                yr_m = re.search(r",?\s*(\d{4}[a-z]?)$", cite)
-                if yr_m:
-                    rid = _lookup(cite[: yr_m.start()], yr_m.group(1), ay_map, first_only=True)
-                    if rid and rid not in ref_ids_in_sent:
-                        ref_ids_in_sent.append(rid)
+        for m in _PAREN_RE.finditer(sent):
+            for rid in _parenthetical_refs(m.group(1), ay_map, refs):
+                if rid not in ref_ids_in_sent:
+                    ref_ids_in_sent.append(rid)
 
         # Narrative author-year
         for m in _NARRATIVE_RE.finditer(sent):
-            rid = _lookup(m.group(1), m.group(2), ay_map)
-            if rid and rid not in ref_ids_in_sent:
-                ref_ids_in_sent.append(rid)
+            for y in _YEAR_RE.finditer(_LOCATOR_RE.sub("", m.group(2))):
+                rid = _lookup(m.group(1), y.group(1), ay_map)
+                if rid and rid not in ref_ids_in_sent:
+                    ref_ids_in_sent.append(rid)
 
         if ref_ids_in_sent:
             claim_id += 1
