@@ -65,8 +65,13 @@ def _split_numbered(block: str) -> list[str]:
     return [block[m.end():end] for m, end in zip(starts, ends, strict=True)]
 
 
-_AUTHOR_START = re.compile(r"^[A-Z][\w'’\-]+(?: [A-Z][\w'’\-]+)?, (?:[A-Z]\.|[A-Z][a-z]+[.,])")
-_APA_START = re.compile(r"^[A-Z][^()]{0,80}\((?:(?:1[5-9]|20)\d{2}[a-z]?|n\.d\.)\)\.")  # "WHO. (2021)." etc.
+_CAP = "A-ZÀ-ÖØ-ÞĀ-Ž"  # capitals incl. accented: Östlund, Ñúñez, Łukasz
+# Lowercase surname particles: van Vliet, von Humboldt, de la Cruz, van der Berg, di Stefano.
+_PARTICLES = r"(?:(?:van|von|de|der|den|di|da|du|del|della|la|le|ten|ter|dos|das)\s+)*"
+_AUTHOR_START = re.compile(
+    rf"^{_PARTICLES}[{_CAP}][\w'’\-]+(?: [{_CAP}][\w'’\-]+)?, (?:[{_CAP}]\.|[{_CAP}][a-z]+[.,])"
+)
+_APA_START = re.compile(rf"^{_PARTICLES}[{_CAP}][^()]{{0,80}}\((?:(?:1[5-9]|20)\d{{2}}[a-z]?|n\.d\.)\)\.")  # "WHO. (2021)."
 
 
 def split_references(refs_block: str) -> list[str]:

@@ -41,6 +41,9 @@ def test_references_heading_at_the_top_of_a_new_page_is_found(tmp_path):
     ("in self-\nregulated learning", "in self-regulated learning"),
     ("Smith-\nJones, A.", "Smith-Jones, A."),
     ("https://doi.org/10.1016/j.edurev.\n2016.11.003", "https://doi.org/10.1016/j.edurev.2016.11.003"),
+    ("https://doi.org/10.3389/\nfpsyg.2022.913219", "https://doi.org/10.3389/fpsyg.2022.913219"),
+    ("ar26. https://\ndoi.org/10.1187/cbe", "ar26. https://doi.org/10.1187/cbe"),
+    ("https://doi.org/\n10.1145/3487050", "https://doi.org/10.1145/3487050"),
 ])
 def test_line_breaks_inside_words_numbers_and_dois(broken, joined):
     assert _fix_hyphens(broken) == joined
@@ -93,3 +96,29 @@ async def test_unpaywall_landing_pages_are_not_treated_as_pdfs(monkeypatch):
     real = httpx.AsyncClient
     monkeypatch.setattr(httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handler), **kw))
     assert await evidence._get_oa_pdf_url("10.1/x", None) == "https://pmc.example/paper.pdf"
+
+
+def test_sample_2_as_a_pdf_keeps_all_five_references(tmp_path):
+    """'van Vliet, E. A.' starts an entry even though it begins with a lowercase prefix."""
+    from pathlib import Path
+    text = (Path(__file__).resolve().parents[2] / "samples" / "sample2_metacognition.txt").read_text(encoding="utf-8")
+    body, refs = text.split("\nReferences\n")
+    html = "".join(f"<p>{p}</p>" for p in body.split("\n\n") if p.strip())
+    ref_html = "<p>References</p>" + "".join(f"<p>{r}</p>" for r in refs.split("\n\n") if r.strip())
+    result = ingest(path=_pdf(tmp_path, [html, ref_html]))
+    entries = split_references(find_reference_section(result.text)[1])
+    assert len(entries) == 5 and entries[-1].startswith("van Vliet, E. A.")
+
+
+@pytest.mark.parametrize("second", [
+    "van Vliet, E. A. (2015). Flipped classes. CBE Life Sciences Education, 14(3).",
+    "von Humboldt, A. (1999). On rivers. Nature, 1(2), 3-4.",
+    "de la Cruz, M. (2010). Tides. Ocean Letters, 2, 1-9.",
+    "van der Berg, J. (2012). Dunes. Coastal Studies, 3, 4-5.",
+    "di Stefano, G. (2001). Bees. Insect Review, 5, 6-7.",
+    "Östlund, K. (2018). Moss. Nordic Botany, 9, 1-2.",
+    "Ñúñez, P. (2004). Rain. Andes Journal, 7, 8-9.",
+])
+def test_unindented_pdf_entries_with_prefixes_and_accents_split(second):
+    block = "Brown, G. T. L. (2016). Student conceptions of feedback.\nBritish Journal of Educational Psychology, 86(4), 606-629.\n" + second
+    assert len(split_references(block)) == 2

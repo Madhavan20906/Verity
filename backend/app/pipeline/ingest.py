@@ -14,7 +14,8 @@ import structlog
 log = structlog.get_logger()
 
 _HYPHEN_RE = re.compile(r"(\S+)-\n(\S)")
-_DOI_WRAP_RE = re.compile(r"(\b10\.\d{4,9}/\S*[./_-])\n(?=\S)")  # 10.1016/j.edurev.⏎2016.11.003
+# 10.1016/j.edurev.⏎2016.11.003, 10.3389/⏎fpsyg…, https://⏎doi.org/…, https://doi.org/⏎10.1…
+_DOI_WRAP_RE = re.compile(r"(\b10\.\d{4,9}/(?:\S*[./_-])?|\bhttps?://(?:\S*/)?)\n(?=\S)")
 # Words that keep their hyphen when a line breaks after it ("self-⏎regulated").
 _HYPHEN_PREFIXES = {"self", "non", "well", "cross", "meta", "peer", "long", "short", "large", "full", "real", "evidence"}
 _WS_RE = re.compile(r"[ \t]+")
