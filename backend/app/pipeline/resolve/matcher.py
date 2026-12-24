@@ -68,9 +68,28 @@ def _year_sim(a: int | None, b: int | None) -> float:
     return 0.0
 
 
+# Conference short names and how indexes spell them out. EMNLP comes before ACL: EMNLP is published by the ACL.
+_VENUE_ALIASES = [
+    ("neurips", r"\b(?:neurips|nips)\b|neural information processing systems"),
+    ("icml", r"\bicml\b|international conference on machine learning"),
+    ("iclr", r"\biclr\b|international conference on learning representations"),
+    ("cvpr", r"\bcvpr\b|computer vision and pattern recognition"),
+    ("emnlp", r"\bemnlp\b|empirical methods in natural language processing"),
+    ("acl", r"\bacl\b|annual meeting of the association for computational linguistics"),
+    ("aaai", r"\baaai\b"),
+]
+
+
+def _venue_key(venue: str) -> str | None:
+    text = norm_for_match(venue)
+    return next((key for key, pattern in _VENUE_ALIASES if re.search(pattern, text)), None)
+
+
 def _venue_sim(a: str | None, b: str | None) -> float:
     if not a or not b:
         return 0.5
+    if (ka := _venue_key(a)) and (kb := _venue_key(b)):
+        return 1.0 if ka == kb else 0.0
     if _abbreviates(a, b) or _abbreviates(b, a):
         return 1.0
     return token_set_ratio(norm_for_match(a), norm_for_match(b)) / 100.0

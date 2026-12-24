@@ -340,3 +340,27 @@ def test_a_one_year_gap_with_another_difference_is_still_flagged():
 def test_a_one_year_gap_via_the_doi_is_a_note():
     match, verdict, note = apply_doi_verdict(_ref(HATTIE, ["Hattie, J."], 2009, doi="10.1/h"), _match(HATTIE, ["John Hattie"], 2008, doi="10.1/h"))
     assert verdict == SourceVerdict.VERIFIED and note and "Indexed as 2008" in note
+
+
+@pytest.mark.parametrize(("written", "indexed"), [
+    ("NeurIPS", "Advances in Neural Information Processing Systems"),
+    ("NIPS 2017", "Neural Information Processing Systems"),
+    ("ICML", "Proceedings of the 36th International Conference on Machine Learning"),
+    ("ICLR 2021", "International Conference on Learning Representations"),
+    ("CVPR", "2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)"),
+    ("ACL", "Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics"),
+    ("EMNLP", "Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing"),
+    ("AAAI", "Proceedings of the AAAI Conference on Artificial Intelligence"),
+])
+def test_conference_short_names_match_the_indexed_name(written, indexed):
+    assert _venue_sim(written, indexed) == 1.0
+    assert "venue" not in compute_field_diffs(_ref("A paper", venue=written), _match("A paper", venue=indexed))
+
+
+@pytest.mark.parametrize(("written", "indexed"), [
+    ("ICML", "International Conference on Learning Representations"),
+    ("ACL", "Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing"),
+    ("NeurIPS", "Proceedings of the AAAI Conference on Artificial Intelligence"),
+])
+def test_a_different_conference_is_still_a_venue_difference(written, indexed):
+    assert "venue" in compute_field_diffs(_ref("A paper", venue=written), _match("A paper", venue=indexed))
