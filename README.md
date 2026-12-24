@@ -139,7 +139,7 @@ The hosted demo replays a saved run of each sample (recorded by `scripts/record_
 | # | Topic | Expected |
 |---|-------|---------|
 | 4 | Chatbot answer: do vaccines cause autism? | One of every problem: fabricated study (NOT\_FOUND), Wakefield 1998 (RETRACTED, with the 2010 notice), Hviid 2019 cited for the opposite of its finding (CONTRADICTED), Madsen 2002 with the wrong year (METADATA\_MISMATCH), Jain 2015 (SUPPORTED), a WHO web page (UNVERIFIABLE) |
-| 1 | Homework & achievement | 2× VERIFIED; Hattie (2009) flagged for the year (indexed as 2008); 1× UNVERIFIABLE book |
+| 1 | Homework & achievement | 3× VERIFIED (Hattie 2009 with a note: indexed as 2008); 1× UNVERIFIABLE book; Cooper partly supported |
 | 2 | Metacognition in higher education | 5× VERIFIED and SUPPORTED: open-access papers, each cited for what it says |
 | 3 | Climate change mitigation | 2× real refs; 2× fabricated → NOT\_FOUND |
 

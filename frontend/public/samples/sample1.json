@@ -6,7 +6,7 @@
   {
    "type": "job.started",
    "data": {
-    "job_id": "c0156f91-7c4c-4e51-91a9-dd7b41528d42"
+    "job_id": "0bf8e482-0f68-4cbd-9b59-1873220ea624"
    }
   },
   {
@@ -120,7 +120,7 @@
    "type": "citation.resolved",
    "data": {
     "ref_id": "R3",
-    "source_verdict": "METADATA_MISMATCH",
+    "source_verdict": "VERIFIED",
     "match": {
      "source": "openalex",
      "id": "https://openalex.org/W1549788644",
@@ -133,12 +133,7 @@
      "venue": "",
      "url": "https://openalex.org/W1549788644",
      "score": 0.875,
-     "field_diffs": {
-      "year": [
-       "2009",
-       "2008"
-      ]
-     }
+     "field_diffs": {}
     }
    }
   },
@@ -146,7 +141,7 @@
    "type": "citation.done",
    "data": {
     "ref_id": "R3",
-    "source_verdict": "METADATA_MISMATCH",
+    "source_verdict": "VERIFIED",
     "support": [
      {
       "claim_id": "C3",
@@ -164,6 +159,22 @@
     "ref_id": "R4",
     "source_verdict": "UNVERIFIABLE_TYPE",
     "match": null
+   }
+  },
+  {
+   "type": "citation.done",
+   "data": {
+    "ref_id": "R4",
+    "source_verdict": "UNVERIFIABLE_TYPE",
+    "support": [
+     {
+      "claim_id": "C2",
+      "verdict": "NO_ACCESS",
+      "confidence": "low",
+      "evidence": null,
+      "explanation": "Books, reports and webpages can't be read automatically; check this one by hand."
+     }
+    ]
    }
   },
   {
@@ -194,15 +205,25 @@
   {
    "type": "citation.done",
    "data": {
-    "ref_id": "R4",
-    "source_verdict": "UNVERIFIABLE_TYPE",
+    "ref_id": "R1",
+    "source_verdict": "VERIFIED",
     "support": [
      {
-      "claim_id": "C2",
-      "verdict": "NO_ACCESS",
-      "confidence": "low",
-      "evidence": null,
-      "explanation": "Books, reports and webpages can't be read automatically; check this one by hand."
+      "claim_id": "C1",
+      "verdict": "PARTIAL",
+      "confidence": "medium",
+      "evidence": {
+       "quote": "In this article, research conducted in the United States since 1987 on the effects of homework is summarized.",
+       "location": "",
+       "basis": "abstract_only",
+       "nli": {
+        "entailment": 1.9842223991872743e-05,
+        "contradiction": 0.97524094581604,
+        "neutral": 0.024739239364862442
+       },
+       "quote_verified": true
+      },
+      "explanation": "The passages do not mention reviewing over 60 studies or the specific effect size range of d = 0.15 to 0.38, even though they support the positive effect of homework particularly at the secondary level."
      }
     ]
    }
@@ -224,38 +245,12 @@
    }
   },
   {
-   "type": "citation.done",
-   "data": {
-    "ref_id": "R1",
-    "source_verdict": "VERIFIED",
-    "support": [
-     {
-      "claim_id": "C1",
-      "verdict": "PARTIAL",
-      "confidence": "medium",
-      "evidence": {
-       "quote": "However, both within and across design types, there was generally consistent evidence for a positive influence of homework on achievement.",
-       "location": "",
-       "basis": "abstract_only",
-       "nli": {
-        "entailment": 1.9842223991872743e-05,
-        "contradiction": 0.97524094581604,
-        "neutral": 0.024739239364862442
-       },
-       "quote_verified": true
-      },
-      "explanation": "The passages support that homework positively influences achievement and has a stronger link in secondary grades (7–12), but they do not mention reviewing over 60 studies or the specific effect size range of d = 0.15 to 0.38."
-     }
-    ]
-   }
-  },
-  {
    "type": "job.completed",
    "data": {
     "summary": {
      "total": 4,
-     "verified": 2,
-     "metadata_mismatch": 1,
+     "verified": 3,
+     "metadata_mismatch": 0,
      "not_found": 0,
      "retracted": 0,
      "unverifiable": 1,
@@ -276,8 +271,8 @@
   "pages": 0,
   "summary": {
    "total": 4,
-   "verified": 2,
-   "metadata_mismatch": 1,
+   "verified": 3,
+   "metadata_mismatch": 0,
    "not_found": 0,
    "retracted": 0,
    "unverifiable": 1,
@@ -293,68 +288,6 @@
   "results": [
    {
     "ref": {
-     "ref_id": "R3",
-     "raw": "Hattie, J. (2009). Visible learning: A synthesis of over 800 meta-analyses relating to achievement. Routledge.",
-     "marker": null,
-     "title": "Visible learning: A synthesis of over 800 meta-analyses relating to achievement",
-     "authors": [
-      "Hattie, J."
-     ],
-     "year": 2009,
-     "venue": "Routledge",
-     "doi": null,
-     "url": null,
-     "ref_type": "book",
-     "parse_confidence": 1.0,
-     "parsed": true
-    },
-    "claims": [
-     {
-      "claim_id": "C3",
-      "text": "Hattie (2009) synthesized hundreds of meta-analyses relating to achievement and found that homework ranked among the factors with modest evidence of effectiveness (d = 0.29). He emphasized that the nature of the task and teacher feedback matter more than the mere assignment of homework.",
-      "start": 1228,
-      "end": 1515,
-      "ref_ids": [
-       "R3"
-      ],
-      "link_method": "author_year"
-     }
-    ],
-    "match": {
-     "source": "openalex",
-     "id": "https://openalex.org/W1549788644",
-     "doi": null,
-     "title": "Visible Learning: A Synthesis of Over 800 Meta-Analyses Relating to Achievement",
-     "authors": [
-      "John A. C. Hattie"
-     ],
-     "year": 2008,
-     "venue": "",
-     "url": "https://openalex.org/W1549788644",
-     "score": 0.875,
-     "field_diffs": {
-      "year": [
-       "2009",
-       "2008"
-      ]
-     }
-    },
-    "source_verdict": "METADATA_MISMATCH",
-    "retraction": null,
-    "support": [
-     {
-      "claim_id": "C3",
-      "verdict": "NO_ACCESS",
-      "confidence": "low",
-      "evidence": null,
-      "explanation": "No accessible text found for this source."
-     }
-    ],
-    "reviewed": null,
-    "note": null
-   },
-   {
-    "ref": {
      "ref_id": "R1",
      "raw": "Cooper, H., Robinson, J. C., & Patall, E. A. (2006). Does homework improve academic achievement? A synthesis of research, 1987-2003. Review of Educational Research, 76(1), 1-62. https://doi.org/10.3102/00346543076001001",
      "marker": null,
@@ -367,7 +300,7 @@
      "year": 2006,
      "venue": "Review of Educational Research",
      "doi": "10.3102/00346543076001001",
-     "url": "https://doi.org/10.3102/00346543076001001",
+     "url": null,
      "ref_type": "journal",
      "parse_confidence": 1.0,
      "parsed": true
@@ -408,7 +341,7 @@
       "verdict": "PARTIAL",
       "confidence": "medium",
       "evidence": {
-       "quote": "However, both within and across design types, there was generally consistent evidence for a positive influence of homework on achievement.",
+       "quote": "In this article, research conducted in the United States since 1987 on the effects of homework is summarized.",
        "location": "",
        "basis": "abstract_only",
        "nli": {
@@ -418,7 +351,7 @@
        },
        "quote_verified": true
       },
-      "explanation": "The passages support that homework positively influences achievement and has a stronger link in secondary grades (7–12), but they do not mention reviewing over 60 studies or the specific effect size range of d = 0.15 to 0.38."
+      "explanation": "The passages do not mention reviewing over 60 studies or the specific effect size range of d = 0.15 to 0.38, even though they support the positive effect of homework particularly at the secondary level."
      }
     ],
     "reviewed": null,
@@ -440,7 +373,7 @@
      "year": 2017,
      "venue": "Educational Research Review",
      "doi": "10.1016/j.edurev.2016.11.003",
-     "url": "https://doi.org/10.1016/j.edurev.2016.11.003",
+     "url": null,
      "ref_type": "journal",
      "parse_confidence": 1.0,
      "parsed": true
@@ -488,6 +421,63 @@
     ],
     "reviewed": null,
     "note": null
+   },
+   {
+    "ref": {
+     "ref_id": "R3",
+     "raw": "Hattie, J. (2009). Visible learning: A synthesis of over 800 meta-analyses relating to achievement. Routledge.",
+     "marker": null,
+     "title": "Visible learning: A synthesis of over 800 meta-analyses relating to achievement",
+     "authors": [
+      "Hattie, J."
+     ],
+     "year": 2009,
+     "venue": "Routledge",
+     "doi": null,
+     "url": null,
+     "ref_type": "book",
+     "parse_confidence": 1.0,
+     "parsed": true
+    },
+    "claims": [
+     {
+      "claim_id": "C3",
+      "text": "Hattie (2009) synthesized hundreds of meta-analyses relating to achievement and found that homework ranked among the factors with modest evidence of effectiveness (d = 0.29). He emphasized that the nature of the task and teacher feedback matter more than the mere assignment of homework.",
+      "start": 1228,
+      "end": 1515,
+      "ref_ids": [
+       "R3"
+      ],
+      "link_method": "author_year"
+     }
+    ],
+    "match": {
+     "source": "openalex",
+     "id": "https://openalex.org/W1549788644",
+     "doi": null,
+     "title": "Visible Learning: A Synthesis of Over 800 Meta-Analyses Relating to Achievement",
+     "authors": [
+      "John A. C. Hattie"
+     ],
+     "year": 2008,
+     "venue": "",
+     "url": "https://openalex.org/W1549788644",
+     "score": 0.875,
+     "field_diffs": {}
+    },
+    "source_verdict": "VERIFIED",
+    "retraction": null,
+    "support": [
+     {
+      "claim_id": "C3",
+      "verdict": "NO_ACCESS",
+      "confidence": "low",
+      "evidence": null,
+      "explanation": "No accessible text found for this source."
+     }
+    ],
+    "reviewed": null,
+    "note": "Indexed as 2008; the reference says 2009. One year apart is usually the online and print dates."
    },
    {
     "ref": {
