@@ -50,3 +50,12 @@ not just metadata-corrupted real papers.
 
 **D8: No single integrity score**
 Counts and evidence only, per §7.9. No "similarity score" for students.
+
+
+## 2026-12-24 — Gemini model order: Flash-Lite first
+
+`GEMINI_MODEL` is now `gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3.5-flash`. On the free tier, Flash allows
+20 requests a day and 5 a minute (AI Studio, project "AI project"); both Flash-Lite models allow 500 a day and 15 a
+minute. Flash ran out during testing, so most checks were judged by the fallbacks anyway. On the audit essay, run three
+times per model with a cold cache and the NLI model off, 3.5 Flash-Lite gave the expected verdicts 3/3; 3.1 Flash-Lite
+gave them whenever it answered, but returned 503 "high demand" in 2 of 3 runs. So 3.5 Flash-Lite goes first.

@@ -8,7 +8,7 @@ class Settings(BaseSettings):
 
     # LLM
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-3.5-flash,gemini-3.5-flash-lite,gemini-3.1-flash-lite"
+    gemini_model: str = "gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3.5-flash"  # most reliable with a 500/day free quota first; flash allows 20/day
 
     # Scholarly APIs
     crossref_mailto: str = "verity@example.com"

@@ -24,7 +24,7 @@ services:
       - key: UNPAYWALL_EMAIL  # Unpaywall rejects the example.com default, so open-access full text needs a real address
         sync: false
       - key: GEMINI_MODEL
-        value: gemini-3.5-flash,gemini-3.5-flash-lite,gemini-3.1-flash-lite
+        value: gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3.5-flash
       - key: LOCAL_MODELS
         value: "false"
       - key: DATABASE_URL

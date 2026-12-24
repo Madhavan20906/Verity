@@ -29,7 +29,7 @@ Verity checks every reference in an academic essay against the scholarly record:
 | **Exists** | Looked up in Crossref, OpenAlex, Semantic Scholar |
 | **Accurate** | Title / authors / year / venue match what was written |
 | **Not retracted** | Crossref retraction links + Retraction Watch via OpenAlex |
-| **Supports the claim** | NLI (DeBERTa-v3) + Gemini Flash judge the sentence that cites the source, returning a verbatim quote as evidence |
+| **Supports the claim** | NLI (DeBERTa-v3) + Gemini Flash judge the sentence that cites the source (in a multi-citation sentence, only the part that belongs to it), returning a verbatim quote as evidence |
 | **Repair, on request** | *Read it before you cite it*: for an unfindable citation, real papers from Crossref/OpenAlex that support the claim, each with a verified quote; for a misstated claim, wording that says only what the quote says |
 
 Every Supported, Partly supported or Contradicted verdict comes with the quote behind it. No verdict is automatic. Humans review.
@@ -149,7 +149,7 @@ The hosted demo replays a saved run of each sample (recorded by `scripts/record_
 
 ```bash
 cd backend
-pytest tests/unit/ -v                           # 244 unit tests, no network
+pytest tests/unit/ -v                           # 255 unit tests, no network
 VERITY_INTEGRATION=1 pytest tests/integration/  # end-to-end, needs API keys
 ```
 
@@ -207,7 +207,7 @@ verity/
 │   │   └── util/         text normalization + DOI extraction
 │   ├── scripts/          CLI tools + benchmark runner
 │   ├── samples/          4 built-in essays + recorded runs (and saved repairs for the chatbot sample)
-│   └── tests/            244 unit + 3 integration tests
+│   └── tests/            255 unit + 3 integration tests
 ├── frontend/
 │   ├── app/              Next.js App Router pages
 │   ├── components/       manuscript, marks, ledger, dossier, command palette

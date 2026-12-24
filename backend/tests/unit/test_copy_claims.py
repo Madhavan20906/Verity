@@ -21,3 +21,11 @@ def test_the_quote_line_names_the_verdicts_that_have_quotes():
     home = (ROOT / "frontend" / "app" / "(site)" / "page.tsx").read_text(encoding="utf-8")
     meta = (ROOT / "frontend" / "app" / "layout.tsx").read_text(encoding="utf-8")
     assert LINE in home and LINE in meta
+
+
+def test_render_and_the_code_default_use_the_same_model_order():
+    from app.config import Settings
+
+    default = Settings.model_fields["gemini_model"].default
+    assert default.split(",")[0] == "gemini-3.5-flash-lite"
+    assert f"value: {default}" in (ROOT / "render.yaml").read_text(encoding="utf-8")
