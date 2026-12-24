@@ -147,6 +147,26 @@ def _get_sentences(text: str) -> list[tuple[int, int]]:
         return spans
 
 
+_FOLLOW_ON = re.compile(
+    r"^\s*(?:They|He|She|The authors|The researchers|The study|The review|The meta-analysis|"
+    r"(?:Their|His|Her|Its) (?:results?|findings?|analysis|data|study|review))\b"
+)
+_HAS_CITATION = re.compile(r"\[\d|\(\D*\d{4}|\b(?:19|20)\d{2}[a-z]?\)")
+
+
+def _follow_on_end(body: str, sentences: list[tuple[int, int]], i: int, limit: int = 2) -> int:
+    """'Cooper et al. (2006) reviewed 60 studies. They found that homework helps.' The finding is in the
+    second sentence, so a claim runs on through up to `limit` sentences that start with They / The authors…,
+    stopping at a paragraph break or at the next sentence with its own citation."""
+    end = sentences[i][1]
+    for start, stop in sentences[i + 1: i + 1 + limit]:
+        nxt = body[start:stop]
+        if "\n\n" in body[end:start] or "\n\n" in nxt.strip() or not _FOLLOW_ON.match(nxt) or _HAS_CITATION.search(nxt):
+            break
+        end = start + len(nxt.rstrip())
+    return end
+
+
 def link_claims(
     body: str,
     refs: list[ParsedReference],
@@ -164,7 +184,7 @@ def link_claims(
     claim_spans: list[ClaimSpan] = []
     claim_id = 0
 
-    for sent_start, sent_end in sentences:
+    for i, (sent_start, sent_end) in enumerate(sentences):
         sent = body[sent_start:sent_end]
         ref_ids_in_sent: list[str] = []
 
@@ -190,11 +210,12 @@ def link_claims(
 
         if ref_ids_in_sent:
             claim_id += 1
+            end = _follow_on_end(body, sentences, i)
             claim_spans.append(ClaimSpan(
                 claim_id=f"C{claim_id}",
-                text=sent.strip(),
+                text=" ".join(body[sent_start:end].split()),
                 start=sent_start,
-                end=sent_end,
+                end=end,
                 ref_ids=ref_ids_in_sent,
                 link_method="numeric" if _NUMERIC_RE.search(sent) else "author_year",
             ))

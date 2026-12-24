@@ -119,3 +119,20 @@ def test_dehyphenation_keeps_words_whole():
     from app.pipeline.ingest import _fix_hyphens
 
     assert _fix_hyphens("better achieve-\nment in class") == "better achievement in class"
+
+
+def test_a_follow_on_sentence_is_part_of_the_claim():
+    ref = _ref("r1", ["Cooper, H.", "Robinson, J. C.", "Patall, E. A."], 2006)
+    body = ("Cooper, Robinson, and Patall (2006) conducted the most comprehensive meta-analysis, reviewing over 60 studies. "
+            "They found that homework had a positive effect on achievement. This suggests readiness matters.\n\n"
+            "They also wrote a second paper.")
+    claims, _ = link_claims(body, [ref])
+    assert len(claims) == 1
+    assert claims[0].text.endswith("positive effect on achievement.")
+    assert body[claims[0].start:claims[0].end].endswith("positive effect on achievement.")
+
+
+def test_a_follow_on_with_its_own_citation_is_not_merged():
+    refs = [_ref("r1", ["Cooper, H."], 2006), _ref("r2", ["Smith, J."], 2010)]
+    claims, _ = link_claims("Cooper (2006) reviewed 60 studies. They found gains (Smith, 2010).", refs)
+    assert [c.text for c in claims] == ["Cooper (2006) reviewed 60 studies.", "They found gains (Smith, 2010)."]
