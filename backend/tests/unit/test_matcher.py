@@ -250,7 +250,7 @@ def test_subtitle_dropped_still_verified():
 @pytest.mark.parametrize("over,field", [
     ({"doi": "10.7326/M18-9999"}, "doi"),
     ({"authors": ["Hviid, Anders", "Okafor, Grace"]}, "authors"),
-    ({"year": 2018}, "year"),
+    ({"year": 2017}, "year"),  # one year off is only a note; see test_a_one_year_gap…
     ({"title": "Vaccination and autism"}, "title"),
 ])
 def test_wrong_detail_is_flagged(over, field):
@@ -315,3 +315,28 @@ def test_a_title_that_says_something_else_is_flagged(written, found):
     match, verdict, _ = pick_best(ref, [m])
     assert verdict == SourceVerdict.METADATA_MISMATCH and "title" in match.field_diffs
     assert doi_belongs_elsewhere(ref, m) is None  # same paper, misquoted: still judged, so a reversed claim is caught
+
+
+HATTIE = "Visible learning: A synthesis of over 800 meta-analyses relating to achievement"
+
+
+def test_a_one_year_gap_on_the_right_paper_is_a_note_not_a_flag():
+    match, verdict, note = pick_best(_ref(HATTIE, ["Hattie, J."], 2009), [_match(HATTIE, ["John Hattie"], 2008)])
+    assert verdict == SourceVerdict.VERIFIED and "year" not in match.field_diffs
+    assert note and "Indexed as 2008" in note and "says 2009" in note
+
+
+def test_a_bigger_year_gap_is_still_flagged():
+    title = "MMR vaccination and autism: a population-based follow-up study"
+    match, verdict, note = pick_best(_ref(title, ["Madsen, K. M."], 2005), [_match(title, ["K. M. Madsen"], 2002)])
+    assert verdict == SourceVerdict.METADATA_MISMATCH and match.field_diffs["year"] == ("2005", "2002")
+
+
+def test_a_one_year_gap_with_another_difference_is_still_flagged():
+    match, verdict, _ = pick_best(_ref(HATTIE, ["Hattie, J.", "Smith, Q."], 2009), [_match(HATTIE, ["John Hattie"], 2008)])
+    assert verdict == SourceVerdict.METADATA_MISMATCH and {"year", "authors"} <= match.field_diffs.keys()
+
+
+def test_a_one_year_gap_via_the_doi_is_a_note():
+    match, verdict, note = apply_doi_verdict(_ref(HATTIE, ["Hattie, J."], 2009, doi="10.1/h"), _match(HATTIE, ["John Hattie"], 2008, doi="10.1/h"))
+    assert verdict == SourceVerdict.VERIFIED and note and "Indexed as 2008" in note

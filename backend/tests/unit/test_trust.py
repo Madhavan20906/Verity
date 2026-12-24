@@ -102,7 +102,7 @@ MATCH = SourceMatch(source="crossref", id="d", doi="10.1/w", title="Ileal hyperp
 
 @pytest.mark.parametrize(("title", "year", "verdict"), [
     (MATCH.title, 1998, SourceVerdict.RETRACTED),
-    (MATCH.title, 1999, SourceVerdict.RETRACTED),
+    (MATCH.title, 2001, SourceVerdict.RETRACTED),
     ("Reading speed among adults", 1998, SourceVerdict.METADATA_MISMATCH),  # wrong DOI: another paper's retraction
 ])
 async def test_wrong_details_do_not_hide_a_retraction(database, monkeypatch, title, year, verdict):
@@ -127,7 +127,7 @@ async def test_wrong_details_do_not_hide_a_retraction(database, monkeypatch, tit
     done = await orchestrator.run_pipeline(job["job_id"], raw_text=f"A claim (Wakefield, {year}).\n\nReferences\n\nWakefield")
     result = done.results[0]
     assert result.source_verdict == verdict
-    if year == 1999:
+    if year == 2001:
         assert "year" in result.match.field_diffs  # the wrong year is still reported
 
 

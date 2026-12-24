@@ -123,7 +123,20 @@ def compute_field_diffs(ref: ParsedReference, match: SourceMatch) -> dict[str, t
             diffs["authors"] = (", ".join(ref.authors), ", ".join(match.authors))
     if ref.doi and match.doi and _doi_key(ref.doi) != _doi_key(match.doi):
         diffs["doi"] = (ref.doi, match.doi)
+    if _off_by_one_year(ref, match) and not {"title", "first_author", "authors"} & diffs.keys():
+        del diffs["year"]  # online-first vs print year: reported by year_note, not flagged
     return diffs
+
+
+def _off_by_one_year(ref: ParsedReference, match: SourceMatch) -> bool:
+    return bool(ref.title and ref.authors and ref.year and match.year and abs(ref.year - match.year) == 1)
+
+
+def year_note(ref: ParsedReference, match: SourceMatch) -> str | None:
+    """A one-year gap on the right title and authors is usually online-first vs print: say so, don't flag it."""
+    if _off_by_one_year(ref, match) and "year" not in match.field_diffs:
+        return f"Indexed as {match.year}; the reference says {ref.year}. One year apart is usually the online and print dates."
+    return None
 
 
 def same_paper(ref: ParsedReference, match: SourceMatch) -> bool:
@@ -161,7 +174,7 @@ def pick_best(
     if score >= _VERIFIED_THRESHOLD:
         if _has_material_diff(ref, best):
             return best, SourceVerdict.METADATA_MISMATCH, None
-        return best, SourceVerdict.VERIFIED, None
+        return best, SourceVerdict.VERIFIED, year_note(ref, best)
 
     if score >= _MISMATCH_THRESHOLD:
         far_year = bool(ref.year and best.year and abs(ref.year - best.year) > 1)
@@ -204,4 +217,4 @@ def apply_doi_verdict(
     doi_match.field_diffs = compute_field_diffs(ref, doi_match)
     if _has_material_diff(ref, doi_match):
         return doi_match, SourceVerdict.METADATA_MISMATCH, None
-    return doi_match, SourceVerdict.VERIFIED, None
+    return doi_match, SourceVerdict.VERIFIED, year_note(ref, doi_match)
