@@ -4,7 +4,7 @@ from __future__ import annotations
 import structlog
 
 from ..models.schemas import ParsedReference, SourceMatch
-from .resolve import crossref
+from .resolve import crossref, openalex
 
 log = structlog.get_logger()
 
@@ -38,7 +38,9 @@ async def check_retraction(ref: ParsedReference, match: SourceMatch | None) -> d
 
         from ..config import get_settings
         settings = get_settings()
-        async with httpx.AsyncClient(timeout=settings.http_timeout_seconds) as client:
+        async with httpx.AsyncClient(
+            timeout=settings.http_timeout_seconds, headers=openalex._make_headers(settings.openalex_mailto),
+        ) as client:
             r = await client.get(
                 "https://api.openalex.org/works",
                 params={"filter": f"doi:{doi}", "select": "is_retracted", "mailto": settings.openalex_mailto},

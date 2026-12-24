@@ -229,3 +229,26 @@ async def test_a_hanging_model_falls_through_to_the_next(monkeypatch):
     monkeypatch.setattr("app.store.cache.cache_get", miss)
     monkeypatch.setattr("app.store.cache.cache_set", store)
     assert await client.generate_json("s", "u") == {"ok": "fast"}
+
+
+@pytest.mark.parametrize("key", ["", "sk-test-openalex"])
+async def test_openalex_key_goes_in_a_header_never_the_url(database, monkeypatch, key):
+    """Search, DOI lookup and the retraction fallback all send the key as a Bearer header, and only when set."""
+    from app.pipeline import retraction
+
+    monkeypatch.setattr(get_settings(), "openalex_api_key", key)
+    seen: list[httpx.Request] = []
+
+    def handler(request):
+        seen.append(request)
+        return httpx.Response(200, json=EMPTY)
+
+    _serve(monkeypatch, handler)
+    await openalex.search(_ref())
+    await openalex.lookup_doi("10.1/x")
+    await retraction.check_retraction(_ref(doi="10.1/x"), MATCH)
+    calls = [r for r in seen if r.url.host == "api.openalex.org"]
+    assert len(calls) == 3
+    for r in calls:
+        assert r.headers.get("authorization") == (f"Bearer {key}" if key else None)
+        assert not key or key not in str(r.url)

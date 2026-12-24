@@ -125,6 +125,7 @@ python scripts/verity_check.py samples/sample1_homework.txt
 | `GEMINI_API_KEY` | **Yes** | Google AI Studio key |
 | `CROSSREF_MAILTO` | Recommended | Polite pool access |
 | `OPENALEX_MAILTO` | Recommended | Polite pool access |
+| `OPENALEX_API_KEY` | No | Free key from openalex.org/settings/api (10× the no-key budget); sent only as an `Authorization: Bearer` header. Without it, anonymous searches may be throttled under load |
 | `UNPAYWALL_EMAIL` | Recommended | OA PDF lookup |
 | `SEMANTIC_SCHOLAR_API_KEY` | No | Without a key the shared public pool often throttles; Verity treats that as an outage, never as "not found" |
 | `DATABASE_URL` | No | Default: `sqlite+aiosqlite:///./data/verity.db` |
@@ -149,7 +150,7 @@ The hosted demo replays a saved run of each sample (recorded by `scripts/record_
 
 ```bash
 cd backend
-pytest tests/unit/ -v                           # 126 unit tests, no network
+pytest tests/unit/ -v                           # 128 unit tests, no network
 VERITY_INTEGRATION=1 pytest tests/integration/  # end-to-end, needs API keys
 ```
 
@@ -189,7 +190,7 @@ verity/
 │   │   └── util/         text normalization + DOI extraction
 │   ├── scripts/          CLI tools + benchmark runner
 │   ├── samples/          4 built-in essays + recorded runs (and saved repairs for the chatbot sample)
-│   └── tests/            126 unit + 3 integration tests
+│   └── tests/            128 unit + 3 integration tests
 ├── frontend/
 │   ├── app/              Next.js App Router pages
 │   ├── components/       manuscript, marks, ledger, dossier, command palette

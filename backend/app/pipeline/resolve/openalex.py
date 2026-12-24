@@ -22,7 +22,10 @@ _FIELDS = "id,doi,title,authorships,publication_year,primary_location,is_retract
 
 
 def _make_headers(mailto: str) -> dict:
-    return {"User-Agent": f"Verity/0.1 (citation-checker; mailto:{mailto})"}
+    headers = {"User-Agent": f"Verity/0.1 (citation-checker; mailto:{mailto})"}
+    if key := get_settings().openalex_api_key:
+        headers["Authorization"] = f"Bearer {key}"  # a header, so the key stays out of URLs, cache keys and logs
+    return headers
 
 
 def _parse_work(w: dict) -> SourceMatch:

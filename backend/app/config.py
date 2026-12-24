@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     # Scholarly APIs
     crossref_mailto: str = "verity@example.com"
     openalex_mailto: str = "verity@example.com"
+    openalex_api_key: str = ""  # optional; sent only as an Authorization header, never in a URL, cache key or log
     semantic_scholar_api_key: str = ""
     unpaywall_email: str = "verity@example.com"
 
