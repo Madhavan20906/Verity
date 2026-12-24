@@ -79,9 +79,12 @@ async def _get_oa_pdf_url(doi: str | None, match_url: str | None) -> str | None:
             )
             if r.status_code == 200:
                 data = r.json()
-                best = data.get("best_oa_location") or {}
-                url = best.get("url_for_pdf") or best.get("url")
-                return url
+                # Only real PDF links: a landing page ("url") is HTML, which _fetch_oa_pdf can't read.
+                for loc in [data.get("best_oa_location") or {}] + (data.get("oa_locations") or []):
+                    if loc.get("url_for_pdf"):
+                        return str(loc["url_for_pdf"])
+            elif r.status_code == 422:
+                log.warning("evidence.unpaywall_rejected_email")  # UNPAYWALL_EMAIL must be a real address
     except Exception:
         pass
     return None
@@ -100,14 +103,13 @@ async def retrieve_evidence(
     full_text: str | None = None
     basis = EvidenceBasis.METADATA_ONLY
 
-    # Try OA PDF
-    if not oa_pdf_url and doi:
-        oa_pdf_url = await _get_oa_pdf_url(doi, None)
-
+    # Try OpenAlex's PDF, then Unpaywall's (Unpaywall was only asked when OpenAlex had no link at all).
     if oa_pdf_url:
         full_text = await _fetch_oa_pdf(oa_pdf_url)
-        if full_text:
-            basis = EvidenceBasis.FULL_TEXT
+    if not full_text and doi and (up := await _get_oa_pdf_url(doi, None)) and up != oa_pdf_url:
+        full_text = await _fetch_oa_pdf(up)
+    if full_text:
+        basis = EvidenceBasis.FULL_TEXT
 
     # Fall back to abstract
     if not full_text and abstract:

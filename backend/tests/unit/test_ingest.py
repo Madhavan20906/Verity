@@ -58,3 +58,38 @@ def test_a_broken_word_file_does_not_leak_server_paths(tmp_path):
     p.write_bytes(b"not a zip")
     err = ingest(path=p).error
     assert err and str(tmp_path) not in err and "/tmp" not in err
+
+
+async def test_unpaywall_pdf_is_tried_when_the_openalex_pdf_fails(monkeypatch):
+    from app.pipeline import evidence
+    fetched: list[str] = []
+
+    async def fetch(url):
+        fetched.append(url)
+        return "Sleep loss impairs working memory in adults. " * 3 if "unpaywall-pdf" in url else None
+
+    async def unpaywall(doi, _):
+        return "https://repo.example/unpaywall-pdf"
+
+    from app.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "local_models", False)  # rank lexically; don't load the embedder
+    monkeypatch.setattr(evidence, "_fetch_oa_pdf", fetch)
+    monkeypatch.setattr(evidence, "_get_oa_pdf_url", unpaywall)
+    chunks, basis = await evidence.retrieve_evidence("sleep loss and memory", "10.1/x", "An abstract.", "https://publisher.example/blocked.pdf")
+    assert fetched == ["https://publisher.example/blocked.pdf", "https://repo.example/unpaywall-pdf"]
+    assert basis == "full_text" and chunks
+
+
+async def test_unpaywall_landing_pages_are_not_treated_as_pdfs(monkeypatch):
+    import httpx
+
+    from app.pipeline import evidence
+
+    def handler(request):
+        return httpx.Response(200, json={"best_oa_location": {"url": "https://publisher.example/article", "url_for_pdf": None},
+                                         "oa_locations": [{"url_for_pdf": "https://pmc.example/paper.pdf"}]})
+
+    real = httpx.AsyncClient
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handler), **kw))
+    assert await evidence._get_oa_pdf_url("10.1/x", None) == "https://pmc.example/paper.pdf"
