@@ -1,0 +1,22 @@
+[
+ {
+  "n": 4,
+  "label": "AI chatbot answer",
+  "topic": "Do childhood vaccines cause autism?"
+ },
+ {
+  "n": 1,
+  "label": "Student essay (mixed issues)",
+  "topic": "Does homework improve learning?"
+ },
+ {
+  "n": 2,
+  "label": "Clean literature review",
+  "topic": "Metacognition in higher education"
+ },
+ {
+  "n": 3,
+  "label": "LLM-generated essay (fabricated refs)",
+  "topic": "Climate change mitigation strategies"
+ }
+]

@@ -21,6 +21,7 @@ import { ShortcutSheet } from "@/components/command/ShortcutSheet";
 import { useHotkeys } from "@/components/command/useHotkeys";
 import type { PaletteItem } from "@/components/command/CommandPalette";
 import { deleteJob, getJob, jobEventsUrl, submitSample } from "@/lib/api";
+import { replaySample, sampleNumber } from "@/lib/localSample";
 import { subscribeToJob } from "@/lib/sse";
 import { EASE_ENTER } from "@/lib/motion";
 import {
@@ -97,8 +98,8 @@ export default function CheckPage({ params }: { params: Promise<{ id: string }> 
         if (j.status === "completed") { setPhase("done"); return; }
         if (j.status === "error") { setPhase("error"); setError(j.error ?? "The check stopped before it finished."); return; }
         setPhase("streaming");
-        stop = subscribeToJob(
-          jobEventsUrl(id),
+        // Sample reports replay from the site's own copy of the saved run; everything else streams from the API.
+        stop = (sampleNumber(id) !== null ? replaySample.bind(null, id) : subscribeToJob.bind(null, jobEventsUrl(id)))(
           (e) => {
             const d = e.data;
             switch (e.type) {

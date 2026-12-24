@@ -1,0 +1,645 @@
+{
+ "recorded_at": "2026-12-24",
+ "local_models": true,
+ "nli_used": true,
+ "events": [
+  {
+   "type": "job.started",
+   "data": {
+    "job_id": "07bc7f7a-adad-4447-9609-7a86636fe6ad"
+   }
+  },
+  {
+   "type": "ingest.done",
+   "data": {
+    "words": 441,
+    "pages": 0
+   }
+  },
+  {
+   "type": "refs.parsed",
+   "data": {
+    "count": 5,
+    "refs": [
+     {
+      "ref_id": "R1",
+      "raw": "Clack, C. T. M., Qvist, S. A., Apt, J., Bazilian, M., Brandt, A. R., Caldeira, K",
+      "doi": "10.1073/pnas.1610381114"
+     },
+     {
+      "ref_id": "R2",
+      "raw": "IPCC. (2021). Climate Change 2021: The Physical Science Basis. Contribution of W",
+      "doi": null
+     },
+     {
+      "ref_id": "R3",
+      "raw": "Jacobson, M. Z., Delucchi, M. A., Bauer, Z. A. F., Goodman, S. C., Chapman, W. E",
+      "doi": "10.1016/j.joule.2017.07.005"
+     },
+     {
+      "ref_id": "R4",
+      "raw": "Richardson, J., Martinez, A., & Wong, P. (2023). Universal carbon pricing and gl",
+      "doi": "10.1080/21606544.2023.9999999"
+     },
+     {
+      "ref_id": "R5",
+      "raw": "Smith, D. R., & Garcia, L. (2022). Community solar adoption among low-income hou",
+      "doi": "10.1038/s41560-022-99999-9"
+     }
+    ]
+   }
+  },
+  {
+   "type": "claims.linked",
+   "data": {
+    "count": 4,
+    "uncited": [
+     "R2"
+    ],
+    "claims": [
+     {
+      "claim_id": "C1",
+      "text": "According to Richardson and colleagues (2023), a universal carbon tax set at $100 per tonne of CO2 equivalent could reduce global emissions by 40% within a decade.",
+      "start": 267,
+      "end": 431,
+      "ref_ids": [
+       "R4"
+      ],
+      "link_method": "author_year"
+     },
+     {
+      "claim_id": "C2",
+      "text": "Smith and Garcia (2022) conducted a randomized controlled trial across 12 municipalities and found that community solar programs increased renewable adoption by 67% among low-income households.",
+      "start": 956,
+      "end": 1150,
+      "ref_ids": [
+       "R5"
+      ],
+      "link_method": "author_year"
+     },
+     {
+      "claim_id": "C3",
+      "text": "However, Jacobson et al. (2017) demonstrated that a fully renewable energy system for the United States is technically and economically feasible by 2050 without nuclear or carbon capture.",
+      "start": 1245,
+      "end": 1433,
+      "ref_ids": [
+       "R3"
+      ],
+      "link_method": "author_year"
+     },
+     {
+      "claim_id": "C4",
+      "text": "Critics such as Clack et al. (2017) challenged these findings, pointing to errors in the modeling assumptions and arguing that a diverse portfolio including nuclear and carbon capture was necessary for reliability.",
+      "start": 1560,
+      "end": 1776,
+      "ref_ids": [
+       "R1"
+      ],
+      "link_method": "author_year"
+     }
+    ]
+   }
+  },
+  {
+   "type": "citation.resolved",
+   "data": {
+    "ref_id": "R1",
+    "source_verdict": "VERIFIED",
+    "match": {
+     "source": "crossref",
+     "id": "10.1073/pnas.1610381114",
+     "doi": "10.1073/pnas.1610381114",
+     "title": "Evaluation of a proposal for reliable low-cost grid power with 100% wind, water, and solar",
+     "authors": [
+      "Clack, C",
+      "Qvist, S",
+      "Apt, J",
+      "Bazilian, M",
+      "Brandt, A",
+      "Caldeira, K",
+      "Davis, S",
+      "Diakov, V",
+      "Handschy, M",
+      "Hines, P",
+      "Jaramillo, P",
+      "Kammen, D",
+      "Long, J",
+      "Morgan, M",
+      "Reed, A",
+      "Sivaram, V",
+      "Sweeney, J",
+      "Tynan, G",
+      "Victor, D",
+      "Weyant, J",
+      "Whitacre, J"
+     ],
+     "year": 2017,
+     "venue": "Proceedings of the National Academy of Sciences",
+     "url": "https://doi.org/10.1073/pnas.1610381114",
+     "score": 1.0,
+     "field_diffs": {}
+    }
+   }
+  },
+  {
+   "type": "citation.resolved",
+   "data": {
+    "ref_id": "R2",
+    "source_verdict": "UNVERIFIABLE_TYPE",
+    "match": null
+   }
+  },
+  {
+   "type": "citation.done",
+   "data": {
+    "ref_id": "R2",
+    "source_verdict": "UNVERIFIABLE_TYPE",
+    "support": []
+   }
+  },
+  {
+   "type": "citation.done",
+   "data": {
+    "ref_id": "R1",
+    "source_verdict": "VERIFIED",
+    "support": [
+     {
+      "claim_id": "C4",
+      "verdict": "PARTIAL",
+      "confidence": "medium",
+      "evidence": {
+       "quote": "In particular, we point out that this work used invalid modeling tools, contained modeling errors, and made implausible and inadequately supported assumptions.",
+       "location": "",
+       "basis": "abstract_only",
+       "nli": {
+        "entailment": 2.459722054481972e-05,
+        "contradiction": 0.002792619401589036,
+        "neutral": 0.9971828460693359
+       },
+       "quote_verified": true
+      },
+      "explanation": "The source supports the part about challenging the findings due to errors in modeling assumptions, but it does not state in the provided passages that a diverse portfolio including nuclear and carbon capture was necessary for reliability."
+     }
+    ]
+   }
+  },
+  {
+   "type": "citation.resolved",
+   "data": {
+    "ref_id": "R3",
+    "source_verdict": "VERIFIED",
+    "match": {
+     "source": "crossref",
+     "id": "10.1016/j.joule.2017.07.005",
+     "doi": "10.1016/j.joule.2017.07.005",
+     "title": "100% Clean and Renewable Wind, Water, and Sunlight All-Sector Energy Roadmaps for 139 Countries of the World",
+     "authors": [
+      "Jacobson, M",
+      "Delucchi, M",
+      "Bauer, Z",
+      "Goodman, S",
+      "Chapman, W",
+      "Cameron, M",
+      "Bozonnat, C",
+      "Chobadi, L",
+      "Clonts, H",
+      "Enevoldsen, P",
+      "Erwin, J",
+      "Fobi, S",
+      "Goldstrom, O",
+      "Hennessy, E",
+      "Liu, J",
+      "Lo, J",
+      "Meyer, C",
+      "Morris, S",
+      "Moy, K",
+      "O'Neill, P",
+      "Petkov, I",
+      "Redfern, S",
+      "Schucker, R",
+      "Sontag, M",
+      "Wang, J",
+      "Weiner, E",
+      "Yachanin, A"
+     ],
+     "year": 2017,
+     "venue": "Joule",
+     "url": "https://doi.org/10.1016/j.joule.2017.07.005",
+     "score": 1.0,
+     "field_diffs": {}
+    }
+   }
+  },
+  {
+   "type": "citation.done",
+   "data": {
+    "ref_id": "R3",
+    "source_verdict": "VERIFIED",
+    "support": [
+     {
+      "claim_id": "C3",
+      "verdict": "NO_ACCESS",
+      "confidence": "low",
+      "evidence": null,
+      "explanation": "No accessible text found for this source."
+     }
+    ]
+   }
+  },
+  {
+   "type": "citation.resolved",
+   "data": {
+    "ref_id": "R4",
+    "source_verdict": "NOT_FOUND",
+    "match": null
+   }
+  },
+  {
+   "type": "citation.done",
+   "data": {
+    "ref_id": "R4",
+    "source_verdict": "NOT_FOUND",
+    "support": [
+     {
+      "claim_id": "C1",
+      "verdict": "NO_ACCESS",
+      "confidence": "low",
+      "evidence": null,
+      "explanation": "No record of this paper was found in the scholarly indexes, so there is nothing to check the claim against."
+     }
+    ]
+   }
+  },
+  {
+   "type": "citation.resolved",
+   "data": {
+    "ref_id": "R5",
+    "source_verdict": "NOT_FOUND",
+    "match": null
+   }
+  },
+  {
+   "type": "citation.done",
+   "data": {
+    "ref_id": "R5",
+    "source_verdict": "NOT_FOUND",
+    "support": [
+     {
+      "claim_id": "C2",
+      "verdict": "NO_ACCESS",
+      "confidence": "low",
+      "evidence": null,
+      "explanation": "No record of this paper was found in the scholarly indexes, so there is nothing to check the claim against."
+     }
+    ]
+   }
+  },
+  {
+   "type": "job.completed",
+   "data": {
+    "summary": {
+     "total": 5,
+     "verified": 2,
+     "metadata_mismatch": 0,
+     "not_found": 2,
+     "retracted": 0,
+     "unverifiable": 1,
+     "could_not_check": 0,
+     "supported": 0,
+     "partial": 1,
+     "unsupported": 0,
+     "contradicted": 0,
+     "no_access": 3,
+     "needs_review": 0,
+     "uncited": 1
+    }
+   }
+  }
+ ],
+ "job": {
+  "words": 441,
+  "pages": 0,
+  "summary": {
+   "total": 5,
+   "verified": 2,
+   "metadata_mismatch": 0,
+   "not_found": 2,
+   "retracted": 0,
+   "unverifiable": 1,
+   "could_not_check": 0,
+   "supported": 0,
+   "partial": 1,
+   "unsupported": 0,
+   "contradicted": 0,
+   "no_access": 3,
+   "needs_review": 0,
+   "uncited": 1
+  },
+  "results": [
+   {
+    "ref": {
+     "ref_id": "R4",
+     "raw": "Richardson, J., Martinez, A., & Wong, P. (2023). Universal carbon pricing and global emissions: A multi-economy panel analysis. Journal of Environmental Economics and Policy, 12(4), 311-338. https://doi.org/10.1080/21606544.2023.9999999",
+     "marker": null,
+     "title": "Universal carbon pricing and global emissions: A multi-economy panel analysis",
+     "authors": [
+      "Richardson, J.",
+      "Martinez, A.",
+      "Wong, P."
+     ],
+     "year": 2023,
+     "venue": "Journal of Environmental Economics and Policy",
+     "doi": "10.1080/21606544.2023.9999999",
+     "url": null,
+     "ref_type": "journal",
+     "parse_confidence": 1.0,
+     "parsed": true
+    },
+    "claims": [
+     {
+      "claim_id": "C1",
+      "text": "According to Richardson and colleagues (2023), a universal carbon tax set at $100 per tonne of CO2 equivalent could reduce global emissions by 40% within a decade.",
+      "start": 267,
+      "end": 431,
+      "ref_ids": [
+       "R4"
+      ],
+      "link_method": "author_year"
+     }
+    ],
+    "match": null,
+    "source_verdict": "NOT_FOUND",
+    "retraction": null,
+    "support": [
+     {
+      "claim_id": "C1",
+      "verdict": "NO_ACCESS",
+      "confidence": "low",
+      "evidence": null,
+      "explanation": "No record of this paper was found in the scholarly indexes, so there is nothing to check the claim against."
+     }
+    ],
+    "reviewed": null,
+    "note": null
+   },
+   {
+    "ref": {
+     "ref_id": "R5",
+     "raw": "Smith, D. R., & Garcia, L. (2022). Community solar adoption among low-income households: Evidence from a randomized field experiment. Nature Energy, 7(5), 441-449. https://doi.org/10.1038/s41560-022-99999-9",
+     "marker": null,
+     "title": "Community solar adoption among low-income households: Evidence from a randomized field experiment",
+     "authors": [
+      "Smith, D. R.",
+      "Garcia, L."
+     ],
+     "year": 2022,
+     "venue": "Nature Energy",
+     "doi": "10.1038/s41560-022-99999-9",
+     "url": null,
+     "ref_type": "journal",
+     "parse_confidence": 1.0,
+     "parsed": true
+    },
+    "claims": [
+     {
+      "claim_id": "C2",
+      "text": "Smith and Garcia (2022) conducted a randomized controlled trial across 12 municipalities and found that community solar programs increased renewable adoption by 67% among low-income households.",
+      "start": 956,
+      "end": 1150,
+      "ref_ids": [
+       "R5"
+      ],
+      "link_method": "author_year"
+     }
+    ],
+    "match": null,
+    "source_verdict": "NOT_FOUND",
+    "retraction": null,
+    "support": [
+     {
+      "claim_id": "C2",
+      "verdict": "NO_ACCESS",
+      "confidence": "low",
+      "evidence": null,
+      "explanation": "No record of this paper was found in the scholarly indexes, so there is nothing to check the claim against."
+     }
+    ],
+    "reviewed": null,
+    "note": null
+   },
+   {
+    "ref": {
+     "ref_id": "R1",
+     "raw": "Clack, C. T. M., Qvist, S. A., Apt, J., Bazilian, M., Brandt, A. R., Caldeira, K., et al. (2017). Evaluation of a proposal for reliable low-cost grid power with 100% wind, water, and solar. Proceedings of the National Academy of Sciences, 114(26), 6722-6727. https://doi.org/10.1073/pnas.1610381114",
+     "marker": null,
+     "title": "Evaluation of a proposal for reliable low-cost grid power with 100% wind, water, and solar",
+     "authors": [
+      "Clack, C. T. M.",
+      "Qvist, S. A.",
+      "Apt, J.",
+      "Bazilian, M.",
+      "Brandt, A. R.",
+      "Caldeira, K."
+     ],
+     "year": 2017,
+     "venue": "Proceedings of the National Academy of Sciences",
+     "doi": "10.1073/pnas.1610381114",
+     "url": null,
+     "ref_type": "journal",
+     "parse_confidence": 1.0,
+     "parsed": true
+    },
+    "claims": [
+     {
+      "claim_id": "C4",
+      "text": "Critics such as Clack et al. (2017) challenged these findings, pointing to errors in the modeling assumptions and arguing that a diverse portfolio including nuclear and carbon capture was necessary for reliability.",
+      "start": 1560,
+      "end": 1776,
+      "ref_ids": [
+       "R1"
+      ],
+      "link_method": "author_year"
+     }
+    ],
+    "match": {
+     "source": "crossref",
+     "id": "10.1073/pnas.1610381114",
+     "doi": "10.1073/pnas.1610381114",
+     "title": "Evaluation of a proposal for reliable low-cost grid power with 100% wind, water, and solar",
+     "authors": [
+      "Clack, C",
+      "Qvist, S",
+      "Apt, J",
+      "Bazilian, M",
+      "Brandt, A",
+      "Caldeira, K",
+      "Davis, S",
+      "Diakov, V",
+      "Handschy, M",
+      "Hines, P",
+      "Jaramillo, P",
+      "Kammen, D",
+      "Long, J",
+      "Morgan, M",
+      "Reed, A",
+      "Sivaram, V",
+      "Sweeney, J",
+      "Tynan, G",
+      "Victor, D",
+      "Weyant, J",
+      "Whitacre, J"
+     ],
+     "year": 2017,
+     "venue": "Proceedings of the National Academy of Sciences",
+     "url": "https://doi.org/10.1073/pnas.1610381114",
+     "score": 1.0,
+     "field_diffs": {}
+    },
+    "source_verdict": "VERIFIED",
+    "retraction": null,
+    "support": [
+     {
+      "claim_id": "C4",
+      "verdict": "PARTIAL",
+      "confidence": "medium",
+      "evidence": {
+       "quote": "In particular, we point out that this work used invalid modeling tools, contained modeling errors, and made implausible and inadequately supported assumptions.",
+       "location": "",
+       "basis": "abstract_only",
+       "nli": {
+        "entailment": 2.459722054481972e-05,
+        "contradiction": 0.002792619401589036,
+        "neutral": 0.9971828460693359
+       },
+       "quote_verified": true
+      },
+      "explanation": "The source supports the part about challenging the findings due to errors in modeling assumptions, but it does not state in the provided passages that a diverse portfolio including nuclear and carbon capture was necessary for reliability."
+     }
+    ],
+    "reviewed": null,
+    "note": null
+   },
+   {
+    "ref": {
+     "ref_id": "R3",
+     "raw": "Jacobson, M. Z., Delucchi, M. A., Bauer, Z. A. F., Goodman, S. C., Chapman, W. E., Cameron, M. A., et al. (2017). 100% clean and renewable wind, water, and sunlight all-sector energy roadmaps for 139 countries of the world. Joule, 1(1), 108-121. https://doi.org/10.1016/j.joule.2017.07.005",
+     "marker": null,
+     "title": "100% clean and renewable wind, water, and sunlight all-sector energy roadmaps for 139 countries of the world",
+     "authors": [
+      "Jacobson, M. Z.",
+      "Delucchi, M. A.",
+      "Bauer, Z. A. F.",
+      "Goodman, S. C.",
+      "Chapman, W. E.",
+      "Cameron, M. A."
+     ],
+     "year": 2017,
+     "venue": "Joule",
+     "doi": "10.1016/j.joule.2017.07.005",
+     "url": null,
+     "ref_type": "journal",
+     "parse_confidence": 1.0,
+     "parsed": true
+    },
+    "claims": [
+     {
+      "claim_id": "C3",
+      "text": "However, Jacobson et al. (2017) demonstrated that a fully renewable energy system for the United States is technically and economically feasible by 2050 without nuclear or carbon capture.",
+      "start": 1245,
+      "end": 1433,
+      "ref_ids": [
+       "R3"
+      ],
+      "link_method": "author_year"
+     }
+    ],
+    "match": {
+     "source": "crossref",
+     "id": "10.1016/j.joule.2017.07.005",
+     "doi": "10.1016/j.joule.2017.07.005",
+     "title": "100% Clean and Renewable Wind, Water, and Sunlight All-Sector Energy Roadmaps for 139 Countries of the World",
+     "authors": [
+      "Jacobson, M",
+      "Delucchi, M",
+      "Bauer, Z",
+      "Goodman, S",
+      "Chapman, W",
+      "Cameron, M",
+      "Bozonnat, C",
+      "Chobadi, L",
+      "Clonts, H",
+      "Enevoldsen, P",
+      "Erwin, J",
+      "Fobi, S",
+      "Goldstrom, O",
+      "Hennessy, E",
+      "Liu, J",
+      "Lo, J",
+      "Meyer, C",
+      "Morris, S",
+      "Moy, K",
+      "O'Neill, P",
+      "Petkov, I",
+      "Redfern, S",
+      "Schucker, R",
+      "Sontag, M",
+      "Wang, J",
+      "Weiner, E",
+      "Yachanin, A"
+     ],
+     "year": 2017,
+     "venue": "Joule",
+     "url": "https://doi.org/10.1016/j.joule.2017.07.005",
+     "score": 1.0,
+     "field_diffs": {}
+    },
+    "source_verdict": "VERIFIED",
+    "retraction": null,
+    "support": [
+     {
+      "claim_id": "C3",
+      "verdict": "NO_ACCESS",
+      "confidence": "low",
+      "evidence": null,
+      "explanation": "No accessible text found for this source."
+     }
+    ],
+    "reviewed": null,
+    "note": null
+   },
+   {
+    "ref": {
+     "ref_id": "R2",
+     "raw": "IPCC. (2021). Climate Change 2021: The Physical Science Basis. Contribution of Working Group I to the Sixth Assessment Report. Cambridge University Press.",
+     "marker": null,
+     "title": "Climate Change 2021: The Physical Science Basis. Contribution of Working Group I to the Sixth Assessment Report",
+     "authors": [
+      "IPCC"
+     ],
+     "year": 2021,
+     "venue": "Cambridge University Press",
+     "doi": null,
+     "url": null,
+     "ref_type": "book",
+     "parse_confidence": 1.0,
+     "parsed": true
+    },
+    "claims": [],
+    "match": null,
+    "source_verdict": "UNVERIFIABLE_TYPE",
+    "retraction": null,
+    "support": [],
+    "reviewed": null,
+    "note": "Closest indexed record: 'Climate Change 2021 – The Physical Science Basis' (2023)."
+   }
+  ],
+  "degraded_sources": [
+   "Semantic Scholar"
+  ],
+  "text": "Climate Change Mitigation: Policy and Technological Approaches\n\nClimate change represents one of the defining challenges of our era. This essay reviews the evidence base for two broad mitigation strategies: carbon pricing mechanisms and renewable energy deployment.\n\nAccording to Richardson and colleagues (2023), a universal carbon tax set at $100 per tonne of CO2 equivalent could reduce global emissions by 40% within a decade. This figure has been cited widely in policy documents and represents the consensus view among mainstream climate economists. The researchers analyzed 47 national economies and found consistent results across income levels.\n\nThe IPCC Sixth Assessment Report (2021) confirmed that limiting warming to 1.5°C requires emissions reductions of 43% by 2030 relative to 2019 levels. Solar and wind capacity additions have accelerated faster than any IPCC scenario projected, suggesting that technological optimism may be warranted.\n\nSmith and Garcia (2022) conducted a randomized controlled trial across 12 municipalities and found that community solar programs increased renewable adoption by 67% among low-income households. This suggests that targeted programs can address equity concerns in energy transition policy.\n\nHowever, Jacobson et al. (2017) demonstrated that a fully renewable energy system for the United States is technically and economically feasible by 2050 without nuclear or carbon capture. This roadmap relied on existing technologies and found that the transition would create approximately 2 million net new jobs.\n\nCritics such as Clack et al. (2017) challenged these findings, pointing to errors in the modeling assumptions and arguing that a diverse portfolio including nuclear and carbon capture was necessary for reliability.\n\nIn conclusion, both carbon pricing and renewable deployment have strong empirical support, but optimal policy mixes depend on national contexts, infrastructure, and political economy considerations.",
+  "uncited": [
+   "R2"
+  ],
+  "unlisted": []
+ }
+}
