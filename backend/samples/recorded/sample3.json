@@ -1,12 +1,12 @@
 {
- "recorded_at": "2026-12-22",
+ "recorded_at": "2026-12-24",
  "local_models": true,
  "nli_used": true,
  "events": [
   {
    "type": "job.started",
    "data": {
-    "job_id": "56165d50-c498-4fb9-b926-ff06f91b9b94"
+    "job_id": "07bc7f7a-adad-4447-9609-7a86636fe6ad"
    }
   },
   {
@@ -144,6 +144,48 @@
   {
    "type": "citation.resolved",
    "data": {
+    "ref_id": "R2",
+    "source_verdict": "UNVERIFIABLE_TYPE",
+    "match": null
+   }
+  },
+  {
+   "type": "citation.done",
+   "data": {
+    "ref_id": "R2",
+    "source_verdict": "UNVERIFIABLE_TYPE",
+    "support": []
+   }
+  },
+  {
+   "type": "citation.done",
+   "data": {
+    "ref_id": "R1",
+    "source_verdict": "VERIFIED",
+    "support": [
+     {
+      "claim_id": "C4",
+      "verdict": "PARTIAL",
+      "confidence": "medium",
+      "evidence": {
+       "quote": "In particular, we point out that this work used invalid modeling tools, contained modeling errors, and made implausible and inadequately supported assumptions.",
+       "location": "",
+       "basis": "abstract_only",
+       "nli": {
+        "entailment": 2.459722054481972e-05,
+        "contradiction": 0.002792619401589036,
+        "neutral": 0.9971828460693359
+       },
+       "quote_verified": true
+      },
+      "explanation": "The source supports the part about challenging the findings due to errors in modeling assumptions, but it does not state in the provided passages that a diverse portfolio including nuclear and carbon capture was necessary for reliability."
+     }
+    ]
+   }
+  },
+  {
+   "type": "citation.resolved",
+   "data": {
     "ref_id": "R3",
     "source_verdict": "VERIFIED",
     "match": {
@@ -191,41 +233,17 @@
   {
    "type": "citation.done",
    "data": {
-    "ref_id": "R3"
-   }
-  },
-  {
-   "type": "citation.resolved",
-   "data": {
-    "ref_id": "R5",
-    "source_verdict": "NOT_FOUND",
-    "match": null
-   }
-  },
-  {
-   "type": "citation.done",
-   "data": {
-    "ref_id": "R5"
-   }
-  },
-  {
-   "type": "citation.resolved",
-   "data": {
-    "ref_id": "R2",
-    "source_verdict": "UNVERIFIABLE_TYPE",
-    "match": null
-   }
-  },
-  {
-   "type": "citation.done",
-   "data": {
-    "ref_id": "R2"
-   }
-  },
-  {
-   "type": "citation.done",
-   "data": {
-    "ref_id": "R1"
+    "ref_id": "R3",
+    "source_verdict": "VERIFIED",
+    "support": [
+     {
+      "claim_id": "C3",
+      "verdict": "NO_ACCESS",
+      "confidence": "low",
+      "evidence": null,
+      "explanation": "No accessible text found for this source."
+     }
+    ]
    }
   },
   {
@@ -239,7 +257,41 @@
   {
    "type": "citation.done",
    "data": {
-    "ref_id": "R4"
+    "ref_id": "R4",
+    "source_verdict": "NOT_FOUND",
+    "support": [
+     {
+      "claim_id": "C1",
+      "verdict": "NO_ACCESS",
+      "confidence": "low",
+      "evidence": null,
+      "explanation": "No record of this paper was found in the scholarly indexes, so there is nothing to check the claim against."
+     }
+    ]
+   }
+  },
+  {
+   "type": "citation.resolved",
+   "data": {
+    "ref_id": "R5",
+    "source_verdict": "NOT_FOUND",
+    "match": null
+   }
+  },
+  {
+   "type": "citation.done",
+   "data": {
+    "ref_id": "R5",
+    "source_verdict": "NOT_FOUND",
+    "support": [
+     {
+      "claim_id": "C2",
+      "verdict": "NO_ACCESS",
+      "confidence": "low",
+      "evidence": null,
+      "explanation": "No record of this paper was found in the scholarly indexes, so there is nothing to check the claim against."
+     }
+    ]
    }
   },
   {
@@ -252,13 +304,14 @@
      "not_found": 2,
      "retracted": 0,
      "unverifiable": 1,
+     "could_not_check": 0,
      "supported": 0,
      "partial": 1,
      "unsupported": 0,
      "contradicted": 0,
      "no_access": 3,
      "needs_review": 0,
-     "uncited": 0
+     "uncited": 1
     }
    }
   }
@@ -273,13 +326,14 @@
    "not_found": 2,
    "retracted": 0,
    "unverifiable": 1,
+   "could_not_check": 0,
    "supported": 0,
    "partial": 1,
    "unsupported": 0,
    "contradicted": 0,
    "no_access": 3,
    "needs_review": 0,
-   "uncited": 0
+   "uncited": 1
   },
   "results": [
    {
@@ -296,9 +350,10 @@
      "year": 2023,
      "venue": "Journal of Environmental Economics and Policy",
      "doi": "10.1080/21606544.2023.9999999",
-     "url": "https://doi.org/10.1080/21606544.2023.9999999",
+     "url": null,
      "ref_type": "journal",
-     "parse_confidence": 1.0
+     "parse_confidence": 1.0,
+     "parsed": true
     },
     "claims": [
      {
@@ -321,10 +376,11 @@
       "verdict": "NO_ACCESS",
       "confidence": "low",
       "evidence": null,
-      "explanation": "No record of this paper exists in the scholarly indexes, so there is nothing to check the claim against."
+      "explanation": "No record of this paper was found in the scholarly indexes, so there is nothing to check the claim against."
      }
     ],
-    "reviewed": null
+    "reviewed": null,
+    "note": null
    },
    {
     "ref": {
@@ -339,9 +395,10 @@
      "year": 2022,
      "venue": "Nature Energy",
      "doi": "10.1038/s41560-022-99999-9",
-     "url": "https://doi.org/10.1038/s41560-022-99999-9",
+     "url": null,
      "ref_type": "journal",
-     "parse_confidence": 1.0
+     "parse_confidence": 1.0,
+     "parsed": true
     },
     "claims": [
      {
@@ -364,10 +421,11 @@
       "verdict": "NO_ACCESS",
       "confidence": "low",
       "evidence": null,
-      "explanation": "No record of this paper exists in the scholarly indexes, so there is nothing to check the claim against."
+      "explanation": "No record of this paper was found in the scholarly indexes, so there is nothing to check the claim against."
      }
     ],
-    "reviewed": null
+    "reviewed": null,
+    "note": null
    },
    {
     "ref": {
@@ -386,9 +444,10 @@
      "year": 2017,
      "venue": "Proceedings of the National Academy of Sciences",
      "doi": "10.1073/pnas.1610381114",
-     "url": "https://doi.org/10.1073/pnas.1610381114",
+     "url": null,
      "ref_type": "journal",
-     "parse_confidence": 1.0
+     "parse_confidence": 1.0,
+     "parsed": true
     },
     "claims": [
      {
@@ -454,10 +513,11 @@
        },
        "quote_verified": true
       },
-      "explanation": "The source supports the claim about errors in modeling assumptions, but it does not mention nuclear power or carbon capture in that context."
+      "explanation": "The source supports the part about challenging the findings due to errors in modeling assumptions, but it does not state in the provided passages that a diverse portfolio including nuclear and carbon capture was necessary for reliability."
      }
     ],
-    "reviewed": null
+    "reviewed": null,
+    "note": null
    },
    {
     "ref": {
@@ -476,9 +536,10 @@
      "year": 2017,
      "venue": "Joule",
      "doi": "10.1016/j.joule.2017.07.005",
-     "url": "https://doi.org/10.1016/j.joule.2017.07.005",
+     "url": null,
      "ref_type": "journal",
-     "parse_confidence": 1.0
+     "parse_confidence": 1.0,
+     "parsed": true
     },
     "claims": [
      {
@@ -543,7 +604,8 @@
       "explanation": "No accessible text found for this source."
      }
     ],
-    "reviewed": null
+    "reviewed": null,
+    "note": null
    },
    {
     "ref": {
@@ -559,17 +621,25 @@
      "doi": null,
      "url": null,
      "ref_type": "book",
-     "parse_confidence": 1.0
+     "parse_confidence": 1.0,
+     "parsed": true
     },
     "claims": [],
     "match": null,
     "source_verdict": "UNVERIFIABLE_TYPE",
     "retraction": null,
     "support": [],
-    "reviewed": null
+    "reviewed": null,
+    "note": "Closest indexed record: 'Climate Change 2021 – The Physical Science Basis' (2023)."
    }
   ],
-  "degraded_sources": [],
-  "text": "Climate Change Mitigation: Policy and Technological Approaches\n\nClimate change represents one of the defining challenges of our era. This essay reviews the evidence base for two broad mitigation strategies: carbon pricing mechanisms and renewable energy deployment.\n\nAccording to Richardson and colleagues (2023), a universal carbon tax set at $100 per tonne of CO2 equivalent could reduce global emissions by 40% within a decade. This figure has been cited widely in policy documents and represents the consensus view among mainstream climate economists. The researchers analyzed 47 national economies and found consistent results across income levels.\n\nThe IPCC Sixth Assessment Report (2021) confirmed that limiting warming to 1.5°C requires emissions reductions of 43% by 2030 relative to 2019 levels. Solar and wind capacity additions have accelerated faster than any IPCC scenario projected, suggesting that technological optimism may be warranted.\n\nSmith and Garcia (2022) conducted a randomized controlled trial across 12 municipalities and found that community solar programs increased renewable adoption by 67% among low-income households. This suggests that targeted programs can address equity concerns in energy transition policy.\n\nHowever, Jacobson et al. (2017) demonstrated that a fully renewable energy system for the United States is technically and economically feasible by 2050 without nuclear or carbon capture. This roadmap relied on existing technologies and found that the transition would create approximately 2 million net new jobs.\n\nCritics such as Clack et al. (2017) challenged these findings, pointing to errors in the modeling assumptions and arguing that a diverse portfolio including nuclear and carbon capture was necessary for reliability.\n\nIn conclusion, both carbon pricing and renewable deployment have strong empirical support, but optimal policy mixes depend on national contexts, infrastructure, and political economy considerations."
+  "degraded_sources": [
+   "Semantic Scholar"
+  ],
+  "text": "Climate Change Mitigation: Policy and Technological Approaches\n\nClimate change represents one of the defining challenges of our era. This essay reviews the evidence base for two broad mitigation strategies: carbon pricing mechanisms and renewable energy deployment.\n\nAccording to Richardson and colleagues (2023), a universal carbon tax set at $100 per tonne of CO2 equivalent could reduce global emissions by 40% within a decade. This figure has been cited widely in policy documents and represents the consensus view among mainstream climate economists. The researchers analyzed 47 national economies and found consistent results across income levels.\n\nThe IPCC Sixth Assessment Report (2021) confirmed that limiting warming to 1.5°C requires emissions reductions of 43% by 2030 relative to 2019 levels. Solar and wind capacity additions have accelerated faster than any IPCC scenario projected, suggesting that technological optimism may be warranted.\n\nSmith and Garcia (2022) conducted a randomized controlled trial across 12 municipalities and found that community solar programs increased renewable adoption by 67% among low-income households. This suggests that targeted programs can address equity concerns in energy transition policy.\n\nHowever, Jacobson et al. (2017) demonstrated that a fully renewable energy system for the United States is technically and economically feasible by 2050 without nuclear or carbon capture. This roadmap relied on existing technologies and found that the transition would create approximately 2 million net new jobs.\n\nCritics such as Clack et al. (2017) challenged these findings, pointing to errors in the modeling assumptions and arguing that a diverse portfolio including nuclear and carbon capture was necessary for reliability.\n\nIn conclusion, both carbon pricing and renewable deployment have strong empirical support, but optimal policy mixes depend on national contexts, infrastructure, and political economy considerations.",
+  "uncited": [
+   "R2"
+  ],
+  "unlisted": []
  }
 }

@@ -1,12 +1,12 @@
 {
- "recorded_at": "2026-12-22",
+ "recorded_at": "2026-12-24",
  "local_models": true,
  "nli_used": true,
  "events": [
   {
    "type": "job.started",
    "data": {
-    "job_id": "4e3373d9-ba93-4ca7-8567-d093c2aacd95"
+    "job_id": "c0156f91-7c4c-4e51-91a9-dd7b41528d42"
    }
   },
   {
@@ -52,9 +52,9 @@
     "claims": [
      {
       "claim_id": "C1",
-      "text": "Cooper, Robinson, and Patall (2006) conducted the most comprehensive meta-analysis on the homework-achievement relationship, reviewing over 60 studies.",
+      "text": "Cooper, Robinson, and Patall (2006) conducted the most comprehensive meta-analysis on the homework-achievement relationship, reviewing over 60 studies. They found that homework had a positive effect on academic achievement, particularly at the secondary school level, with effect sizes ranging from d = 0.15 to 0.38.",
       "start": 356,
-      "end": 508,
+      "end": 672,
       "ref_ids": [
        "R1"
       ],
@@ -62,9 +62,9 @@
      },
      {
       "claim_id": "C2",
-      "text": "Kohn (2006) presented a more critical perspective, arguing that most homework studies confound the quantity of homework with its quality and that correlational designs cannot establish causal relationships.",
+      "text": "Kohn (2006) presented a more critical perspective, arguing that most homework studies confound the quantity of homework with its quality and that correlational designs cannot establish causal relationships. He noted that in countries where students do little homework, such as Finland, academic performance remains high.",
       "start": 820,
-      "end": 1027,
+      "end": 1140,
       "ref_ids": [
        "R4"
       ],
@@ -72,9 +72,9 @@
      },
      {
       "claim_id": "C3",
-      "text": "Hattie (2009) synthesized hundreds of meta-analyses relating to achievement and found that homework ranked among the factors with modest evidence of effectiveness (d = 0.29).",
+      "text": "Hattie (2009) synthesized hundreds of meta-analyses relating to achievement and found that homework ranked among the factors with modest evidence of effectiveness (d = 0.29). He emphasized that the nature of the task and teacher feedback matter more than the mere assignment of homework.",
       "start": 1228,
-      "end": 1403,
+      "end": 1515,
       "ref_ids": [
        "R3"
       ],
@@ -91,41 +91,6 @@
       "link_method": "author_year"
      }
     ]
-   }
-  },
-  {
-   "type": "citation.resolved",
-   "data": {
-    "ref_id": "R3",
-    "source_verdict": "VERIFIED",
-    "match": {
-     "source": "openalex",
-     "id": "https://openalex.org/W1549788644",
-     "doi": null,
-     "title": "Visible Learning: A Synthesis of Over 800 Meta-Analyses Relating to Achievement",
-     "authors": [
-      "John A. C. Hattie"
-     ],
-     "year": 2008,
-     "venue": "",
-     "url": "https://openalex.org/W1549788644",
-     "score": 0.875,
-     "field_diffs": {}
-    }
-   }
-  },
-  {
-   "type": "citation.resolved",
-   "data": {
-    "ref_id": "R4",
-    "source_verdict": "UNVERIFIABLE_TYPE",
-    "match": null
-   }
-  },
-  {
-   "type": "citation.done",
-   "data": {
-    "ref_id": "R4"
    }
   },
   {
@@ -152,9 +117,53 @@
    }
   },
   {
+   "type": "citation.resolved",
+   "data": {
+    "ref_id": "R3",
+    "source_verdict": "METADATA_MISMATCH",
+    "match": {
+     "source": "openalex",
+     "id": "https://openalex.org/W1549788644",
+     "doi": null,
+     "title": "Visible Learning: A Synthesis of Over 800 Meta-Analyses Relating to Achievement",
+     "authors": [
+      "John A. C. Hattie"
+     ],
+     "year": 2008,
+     "venue": "",
+     "url": "https://openalex.org/W1549788644",
+     "score": 0.875,
+     "field_diffs": {
+      "year": [
+       "2009",
+       "2008"
+      ]
+     }
+    }
+   }
+  },
+  {
    "type": "citation.done",
    "data": {
-    "ref_id": "R3"
+    "ref_id": "R3",
+    "source_verdict": "METADATA_MISMATCH",
+    "support": [
+     {
+      "claim_id": "C3",
+      "verdict": "NO_ACCESS",
+      "confidence": "low",
+      "evidence": null,
+      "explanation": "No accessible text found for this source."
+     }
+    ]
+   }
+  },
+  {
+   "type": "citation.resolved",
+   "data": {
+    "ref_id": "R4",
+    "source_verdict": "UNVERIFIABLE_TYPE",
+    "match": null
    }
   },
   {
@@ -185,13 +194,59 @@
   {
    "type": "citation.done",
    "data": {
-    "ref_id": "R2"
+    "ref_id": "R4",
+    "source_verdict": "UNVERIFIABLE_TYPE",
+    "support": [
+     {
+      "claim_id": "C2",
+      "verdict": "NO_ACCESS",
+      "confidence": "low",
+      "evidence": null,
+      "explanation": "Books, reports and webpages can't be read automatically; check this one by hand."
+     }
+    ]
    }
   },
   {
    "type": "citation.done",
    "data": {
-    "ref_id": "R1"
+    "ref_id": "R2",
+    "source_verdict": "VERIFIED",
+    "support": [
+     {
+      "claim_id": "C4",
+      "verdict": "NO_ACCESS",
+      "confidence": "low",
+      "evidence": null,
+      "explanation": "No accessible text found for this source."
+     }
+    ]
+   }
+  },
+  {
+   "type": "citation.done",
+   "data": {
+    "ref_id": "R1",
+    "source_verdict": "VERIFIED",
+    "support": [
+     {
+      "claim_id": "C1",
+      "verdict": "PARTIAL",
+      "confidence": "medium",
+      "evidence": {
+       "quote": "However, both within and across design types, there was generally consistent evidence for a positive influence of homework on achievement.",
+       "location": "",
+       "basis": "abstract_only",
+       "nli": {
+        "entailment": 1.9842223991872743e-05,
+        "contradiction": 0.97524094581604,
+        "neutral": 0.024739239364862442
+       },
+       "quote_verified": true
+      },
+      "explanation": "The passages support that homework positively influences achievement and has a stronger link in secondary grades (7–12), but they do not mention reviewing over 60 studies or the specific effect size range of d = 0.15 to 0.38."
+     }
+    ]
    }
   },
   {
@@ -199,14 +254,15 @@
    "data": {
     "summary": {
      "total": 4,
-     "verified": 3,
-     "metadata_mismatch": 0,
+     "verified": 2,
+     "metadata_mismatch": 1,
      "not_found": 0,
      "retracted": 0,
      "unverifiable": 1,
+     "could_not_check": 0,
      "supported": 0,
-     "partial": 0,
-     "unsupported": 1,
+     "partial": 1,
+     "unsupported": 0,
      "contradicted": 0,
      "no_access": 3,
      "needs_review": 0,
@@ -220,20 +276,83 @@
   "pages": 0,
   "summary": {
    "total": 4,
-   "verified": 3,
-   "metadata_mismatch": 0,
+   "verified": 2,
+   "metadata_mismatch": 1,
    "not_found": 0,
    "retracted": 0,
    "unverifiable": 1,
+   "could_not_check": 0,
    "supported": 0,
-   "partial": 0,
-   "unsupported": 1,
+   "partial": 1,
+   "unsupported": 0,
    "contradicted": 0,
    "no_access": 3,
    "needs_review": 0,
    "uncited": 0
   },
   "results": [
+   {
+    "ref": {
+     "ref_id": "R3",
+     "raw": "Hattie, J. (2009). Visible learning: A synthesis of over 800 meta-analyses relating to achievement. Routledge.",
+     "marker": null,
+     "title": "Visible learning: A synthesis of over 800 meta-analyses relating to achievement",
+     "authors": [
+      "Hattie, J."
+     ],
+     "year": 2009,
+     "venue": "Routledge",
+     "doi": null,
+     "url": null,
+     "ref_type": "book",
+     "parse_confidence": 1.0,
+     "parsed": true
+    },
+    "claims": [
+     {
+      "claim_id": "C3",
+      "text": "Hattie (2009) synthesized hundreds of meta-analyses relating to achievement and found that homework ranked among the factors with modest evidence of effectiveness (d = 0.29). He emphasized that the nature of the task and teacher feedback matter more than the mere assignment of homework.",
+      "start": 1228,
+      "end": 1515,
+      "ref_ids": [
+       "R3"
+      ],
+      "link_method": "author_year"
+     }
+    ],
+    "match": {
+     "source": "openalex",
+     "id": "https://openalex.org/W1549788644",
+     "doi": null,
+     "title": "Visible Learning: A Synthesis of Over 800 Meta-Analyses Relating to Achievement",
+     "authors": [
+      "John A. C. Hattie"
+     ],
+     "year": 2008,
+     "venue": "",
+     "url": "https://openalex.org/W1549788644",
+     "score": 0.875,
+     "field_diffs": {
+      "year": [
+       "2009",
+       "2008"
+      ]
+     }
+    },
+    "source_verdict": "METADATA_MISMATCH",
+    "retraction": null,
+    "support": [
+     {
+      "claim_id": "C3",
+      "verdict": "NO_ACCESS",
+      "confidence": "low",
+      "evidence": null,
+      "explanation": "No accessible text found for this source."
+     }
+    ],
+    "reviewed": null,
+    "note": null
+   },
    {
     "ref": {
      "ref_id": "R1",
@@ -248,16 +367,17 @@
      "year": 2006,
      "venue": "Review of Educational Research",
      "doi": "10.3102/00346543076001001",
-     "url": null,
+     "url": "https://doi.org/10.3102/00346543076001001",
      "ref_type": "journal",
-     "parse_confidence": 1.0
+     "parse_confidence": 1.0,
+     "parsed": true
     },
     "claims": [
      {
       "claim_id": "C1",
-      "text": "Cooper, Robinson, and Patall (2006) conducted the most comprehensive meta-analysis on the homework-achievement relationship, reviewing over 60 studies.",
+      "text": "Cooper, Robinson, and Patall (2006) conducted the most comprehensive meta-analysis on the homework-achievement relationship, reviewing over 60 studies. They found that homework had a positive effect on academic achievement, particularly at the secondary school level, with effect sizes ranging from d = 0.15 to 0.38.",
       "start": 356,
-      "end": 508,
+      "end": 672,
       "ref_ids": [
        "R1"
       ],
@@ -285,23 +405,24 @@
     "support": [
      {
       "claim_id": "C1",
-      "verdict": "UNSUPPORTED",
+      "verdict": "PARTIAL",
       "confidence": "medium",
       "evidence": {
-       "quote": "In this article, research conducted in the United States since 1987 on the effects of homework is summarized.",
+       "quote": "However, both within and across design types, there was generally consistent evidence for a positive influence of homework on achievement.",
        "location": "",
        "basis": "abstract_only",
        "nli": {
-        "entailment": 4.3155960156582296e-05,
-        "contradiction": 0.000614864518865943,
-        "neutral": 0.9993419051170349
+        "entailment": 1.9842223991872743e-05,
+        "contradiction": 0.97524094581604,
+        "neutral": 0.024739239364862442
        },
        "quote_verified": true
       },
-      "explanation": "The provided passages discuss homework research and findings, but do not mention that Cooper, Robinson, and Patall conducted a comprehensive meta-analysis reviewing over 60 studies."
+      "explanation": "The passages support that homework positively influences achievement and has a stronger link in secondary grades (7–12), but they do not mention reviewing over 60 studies or the specific effect size range of d = 0.15 to 0.38."
      }
     ],
-    "reviewed": null
+    "reviewed": null,
+    "note": null
    },
    {
     "ref": {
@@ -319,9 +440,10 @@
      "year": 2017,
      "venue": "Educational Research Review",
      "doi": "10.1016/j.edurev.2016.11.003",
-     "url": null,
+     "url": "https://doi.org/10.1016/j.edurev.2016.11.003",
      "ref_type": "journal",
-     "parse_confidence": 1.0
+     "parse_confidence": 1.0,
+     "parsed": true
     },
     "claims": [
      {
@@ -364,62 +486,8 @@
       "explanation": "No accessible text found for this source."
      }
     ],
-    "reviewed": null
-   },
-   {
-    "ref": {
-     "ref_id": "R3",
-     "raw": "Hattie, J. (2009). Visible learning: A synthesis of over 800 meta-analyses relating to achievement. Routledge.",
-     "marker": null,
-     "title": "Visible learning: A synthesis of over 800 meta-analyses relating to achievement",
-     "authors": [
-      "Hattie, J."
-     ],
-     "year": 2009,
-     "venue": "Routledge",
-     "doi": null,
-     "url": null,
-     "ref_type": "book",
-     "parse_confidence": 1.0
-    },
-    "claims": [
-     {
-      "claim_id": "C3",
-      "text": "Hattie (2009) synthesized hundreds of meta-analyses relating to achievement and found that homework ranked among the factors with modest evidence of effectiveness (d = 0.29).",
-      "start": 1228,
-      "end": 1403,
-      "ref_ids": [
-       "R3"
-      ],
-      "link_method": "author_year"
-     }
-    ],
-    "match": {
-     "source": "openalex",
-     "id": "https://openalex.org/W1549788644",
-     "doi": null,
-     "title": "Visible Learning: A Synthesis of Over 800 Meta-Analyses Relating to Achievement",
-     "authors": [
-      "John A. C. Hattie"
-     ],
-     "year": 2008,
-     "venue": "",
-     "url": "https://openalex.org/W1549788644",
-     "score": 0.875,
-     "field_diffs": {}
-    },
-    "source_verdict": "VERIFIED",
-    "retraction": null,
-    "support": [
-     {
-      "claim_id": "C3",
-      "verdict": "NO_ACCESS",
-      "confidence": "low",
-      "evidence": null,
-      "explanation": "No accessible text found for this source."
-     }
-    ],
-    "reviewed": null
+    "reviewed": null,
+    "note": null
    },
    {
     "ref": {
@@ -435,14 +503,15 @@
      "doi": null,
      "url": null,
      "ref_type": "book",
-     "parse_confidence": 1.0
+     "parse_confidence": 1.0,
+     "parsed": true
     },
     "claims": [
      {
       "claim_id": "C2",
-      "text": "Kohn (2006) presented a more critical perspective, arguing that most homework studies confound the quantity of homework with its quality and that correlational designs cannot establish causal relationships.",
+      "text": "Kohn (2006) presented a more critical perspective, arguing that most homework studies confound the quantity of homework with its quality and that correlational designs cannot establish causal relationships. He noted that in countries where students do little homework, such as Finland, academic performance remains high.",
       "start": 820,
-      "end": 1027,
+      "end": 1140,
       "ref_ids": [
        "R4"
       ],
@@ -461,10 +530,15 @@
       "explanation": "Books, reports and webpages can't be read automatically; check this one by hand."
      }
     ],
-    "reviewed": null
+    "reviewed": null,
+    "note": "Closest indexed record: 'The homework myth: why our kids get too much of a bad thing' (2007)."
    }
   ],
-  "degraded_sources": [],
-  "text": "The Effects of Homework on Student Achievement: A Review\n\nHomework has been a cornerstone of educational practice for generations, yet its effectiveness remains a contested issue among researchers and policymakers. This essay examines the evidence for and against assigning homework, with particular attention to grade level and subject-area differences.\n\nCooper, Robinson, and Patall (2006) conducted the most comprehensive meta-analysis on the homework-achievement relationship, reviewing over 60 studies. They found that homework had a positive effect on academic achievement, particularly at the secondary school level, with effect sizes ranging from d = 0.15 to 0.38. At the elementary level, however, the relationship was negligible. This suggests that developmental readiness plays an important moderating role.\n\nKohn (2006) presented a more critical perspective, arguing that most homework studies confound the quantity of homework with its quality and that correlational designs cannot establish causal relationships. He noted that in countries where students do little homework, such as Finland, academic performance remains high. This critique highlights the importance of experimental designs in homework research.\n\nHattie (2009) synthesized hundreds of meta-analyses relating to achievement and found that homework ranked among the factors with modest evidence of effectiveness (d = 0.29). He emphasized that the nature of the task and teacher feedback matter more than the mere assignment of homework.\n\nA more recent analysis by Fan, Xu, Cai, He, and Fan (2017) examined homework in the context of Chinese students and found that homework volume negatively predicted academic outcomes beyond a certain threshold. This nonlinear relationship suggests that more homework is not always better and that educators must calibrate assignments carefully.\n\nIn conclusion, the evidence suggests that homework can support learning under specific conditions-appropriate grade level, manageable duration, and high quality-but blanket policies mandating large amounts of homework may be counterproductive. Future research should focus on the characteristics of effective homework assignments rather than quantity alone."
+  "degraded_sources": [
+   "Semantic Scholar"
+  ],
+  "text": "The Effects of Homework on Student Achievement: A Review\n\nHomework has been a cornerstone of educational practice for generations, yet its effectiveness remains a contested issue among researchers and policymakers. This essay examines the evidence for and against assigning homework, with particular attention to grade level and subject-area differences.\n\nCooper, Robinson, and Patall (2006) conducted the most comprehensive meta-analysis on the homework-achievement relationship, reviewing over 60 studies. They found that homework had a positive effect on academic achievement, particularly at the secondary school level, with effect sizes ranging from d = 0.15 to 0.38. At the elementary level, however, the relationship was negligible. This suggests that developmental readiness plays an important moderating role.\n\nKohn (2006) presented a more critical perspective, arguing that most homework studies confound the quantity of homework with its quality and that correlational designs cannot establish causal relationships. He noted that in countries where students do little homework, such as Finland, academic performance remains high. This critique highlights the importance of experimental designs in homework research.\n\nHattie (2009) synthesized hundreds of meta-analyses relating to achievement and found that homework ranked among the factors with modest evidence of effectiveness (d = 0.29). He emphasized that the nature of the task and teacher feedback matter more than the mere assignment of homework.\n\nA more recent analysis by Fan, Xu, Cai, He, and Fan (2017) examined homework in the context of Chinese students and found that homework volume negatively predicted academic outcomes beyond a certain threshold. This nonlinear relationship suggests that more homework is not always better and that educators must calibrate assignments carefully.\n\nIn conclusion, the evidence suggests that homework can support learning under specific conditions-appropriate grade level, manageable duration, and high quality-but blanket policies mandating large amounts of homework may be counterproductive. Future research should focus on the characteristics of effective homework assignments rather than quantity alone.",
+  "uncited": [],
+  "unlisted": []
  }
 }

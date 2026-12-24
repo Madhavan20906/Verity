@@ -33,6 +33,10 @@ async def _record(n: int) -> None:
     events = await get_events_since(job.job_id, 0)
     assert final and final["status"] == "completed", f"sample {n} did not complete"
     assert events[-1]["type"] == "job.completed"
+    # A saved run is replayed to every visitor, so one made while an index or Gemini was failing is refused.
+    # Semantic Scholar alone is allowed: without an API key it throttles most uncached searches.
+    bad = [s for s in final.get("degraded_sources") or [] if s != "Semantic Scholar"]
+    assert not bad, f"sample {n}: {bad} failed during the run; not saved"
     # Whether the NLI model actually scored a passage (it can fail to load on a low-memory machine).
     nli_used = any((sup.get("evidence") or {}).get("nli") for r in final["results"] for sup in r["support"])
     OUT.mkdir(exist_ok=True)
@@ -41,7 +45,7 @@ async def _record(n: int) -> None:
         "local_models": get_settings().local_models,
         "nli_used": nli_used,
         "events": [{"type": e["type"], "data": e["data"]} for e in events],
-        "job": {k: final[k] for k in ("words", "pages", "summary", "results", "degraded_sources", "text") if k in final},
+        "job": {k: final[k] for k in ("words", "pages", "summary", "results", "degraded_sources", "text", "uncited", "unlisted") if k in final},
     }, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"sample {n}: nli_used={nli_used} {json.dumps(final['summary'])}")
 

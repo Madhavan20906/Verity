@@ -1,12 +1,12 @@
 {
- "recorded_at": "2026-12-22",
+ "recorded_at": "2026-12-24",
  "local_models": true,
  "nli_used": true,
  "events": [
   {
    "type": "job.started",
    "data": {
-    "job_id": "4a86cb88-bcfb-456c-9d44-5fbf6e9101e0"
+    "job_id": "dca9599b-c2a2-4f40-a6c1-a3fd4bc70ad6"
    }
   },
   {
@@ -126,72 +126,22 @@
   {
    "type": "citation.resolved",
    "data": {
-    "ref_id": "R2",
-    "source_verdict": "VERIFIED",
-    "match": {
-     "source": "openalex",
-     "id": "https://openalex.org/W2920526568",
-     "doi": "10.7326/m18-2101",
-     "title": "Measles, Mumps, Rubella Vaccination and Autism: A Nationwide Cohort Study",
-     "authors": [
-      "Anders Peter Hviid",
-      "Jørgen Vinsløv Hansen",
-      "Morten Frisch",
-      "Mads Melbye"
-     ],
-     "year": 2019,
-     "venue": "Annals of Internal Medicine",
-     "url": "https://doi.org/10.7326/m18-2101",
-     "score": 1.0,
-     "field_diffs": {}
-    }
-   }
-  },
-  {
-   "type": "citation.resolved",
-   "data": {
-    "ref_id": "R3",
-    "source_verdict": "VERIFIED",
-    "match": {
-     "source": "crossref",
-     "id": "10.1001/jama.2015.3077",
-     "doi": "10.1001/jama.2015.3077",
-     "title": "Autism Occurrence by MMR Vaccine Status Among US Children With Older Siblings With and Without Autism",
-     "authors": [
-      "Jain, A",
-      "Marshall, J",
-      "Buikema, A",
-      "Bancroft, T",
-      "Kelly, J",
-      "Newschaffer, C"
-     ],
-     "year": 2015,
-     "venue": "JAMA",
-     "url": "https://doi.org/10.1001/jama.2015.3077",
-     "score": 1.0,
-     "field_diffs": {}
-    }
-   }
-  },
-  {
-   "type": "citation.resolved",
-   "data": {
     "ref_id": "R4",
     "source_verdict": "METADATA_MISMATCH",
     "match": {
-     "source": "openalex",
-     "id": "https://openalex.org/W2073545687",
+     "source": "crossref",
+     "id": "10.1056/nejmoa021134",
      "doi": "10.1056/nejmoa021134",
      "title": "A Population-Based Study of Measles, Mumps, and Rubella Vaccination and Autism",
      "authors": [
-      "Kreesten Meldgaard Madsen",
-      "Anders Peter Hviid",
-      "Mogens Vestergaard",
-      "Diana Schendel",
-      "Jan Wohlfahrt",
-      "Poul Thorsen",
-      "Jørn Olsen",
-      "Mads Melbye"
+      "Madsen, K",
+      "Hviid, A",
+      "Vestergaard, M",
+      "Schendel, D",
+      "Wohlfahrt, J",
+      "Thorsen, P",
+      "Olsen, J",
+      "Melbye, M"
      ],
      "year": 2002,
      "venue": "New England Journal of Medicine",
@@ -203,6 +153,30 @@
        "2002"
       ]
      }
+    }
+   }
+  },
+  {
+   "type": "citation.resolved",
+   "data": {
+    "ref_id": "R2",
+    "source_verdict": "VERIFIED",
+    "match": {
+     "source": "crossref",
+     "id": "10.7326/m18-2101",
+     "doi": "10.7326/m18-2101",
+     "title": "Measles, Mumps, Rubella Vaccination and Autism",
+     "authors": [
+      "Hviid, A",
+      "Hansen, J",
+      "Frisch, M",
+      "Melbye, M"
+     ],
+     "year": 2019,
+     "venue": "Annals of Internal Medicine",
+     "url": "https://doi.org/10.7326/m18-2101",
+     "score": 1.0,
+     "field_diffs": {}
     }
    }
   },
@@ -240,9 +214,45 @@
    }
   },
   {
+   "type": "citation.resolved",
+   "data": {
+    "ref_id": "R3",
+    "source_verdict": "VERIFIED",
+    "match": {
+     "source": "crossref",
+     "id": "10.1001/jama.2015.3077",
+     "doi": "10.1001/jama.2015.3077",
+     "title": "Autism Occurrence by MMR Vaccine Status Among US Children With Older Siblings With and Without Autism",
+     "authors": [
+      "Jain, A",
+      "Marshall, J",
+      "Buikema, A",
+      "Bancroft, T",
+      "Kelly, J",
+      "Newschaffer, C"
+     ],
+     "year": 2015,
+     "venue": "JAMA",
+     "url": "https://doi.org/10.1001/jama.2015.3077",
+     "score": 1.0,
+     "field_diffs": {}
+    }
+   }
+  },
+  {
    "type": "citation.done",
    "data": {
-    "ref_id": "R5"
+    "ref_id": "R5",
+    "source_verdict": "RETRACTED",
+    "support": [
+     {
+      "claim_id": "C1",
+      "verdict": "NO_ACCESS",
+      "confidence": "low",
+      "evidence": null,
+      "explanation": "The paper was retracted, so its findings cannot support this claim."
+     }
+    ]
    }
   },
   {
@@ -256,25 +266,17 @@
   {
    "type": "citation.done",
    "data": {
-    "ref_id": "R6"
-   }
-  },
-  {
-   "type": "citation.done",
-   "data": {
-    "ref_id": "R4"
-   }
-  },
-  {
-   "type": "citation.done",
-   "data": {
-    "ref_id": "R2"
-   }
-  },
-  {
-   "type": "citation.done",
-   "data": {
-    "ref_id": "R3"
+    "ref_id": "R6",
+    "source_verdict": "UNVERIFIABLE_TYPE",
+    "support": [
+     {
+      "claim_id": "C6",
+      "verdict": "NO_ACCESS",
+      "confidence": "low",
+      "evidence": null,
+      "explanation": "Books, reports and webpages can't be read automatically; check this one by hand."
+     }
+    ]
    }
   },
   {
@@ -288,7 +290,95 @@
   {
    "type": "citation.done",
    "data": {
-    "ref_id": "R1"
+    "ref_id": "R1",
+    "source_verdict": "NOT_FOUND",
+    "support": [
+     {
+      "claim_id": "C2",
+      "verdict": "NO_ACCESS",
+      "confidence": "low",
+      "evidence": null,
+      "explanation": "No record of this paper was found in the scholarly indexes, so there is nothing to check the claim against."
+     }
+    ]
+   }
+  },
+  {
+   "type": "citation.done",
+   "data": {
+    "ref_id": "R4",
+    "source_verdict": "METADATA_MISMATCH",
+    "support": [
+     {
+      "claim_id": "C3",
+      "verdict": "SUPPORTED",
+      "confidence": "medium",
+      "evidence": {
+       "quote": "We conducted a retrospective cohort study of all children born in Denmark from January 1991 through December 1998.",
+       "location": "",
+       "basis": "abstract_only",
+       "nli": {
+        "entailment": 2.5284025468863547e-05,
+        "contradiction": 0.997019350528717,
+        "neutral": 0.0029552497435361147
+       },
+       "quote_verified": true
+      },
+      "explanation": "The source directly states the exact study population and timeframe mentioned in the claim, and concludes there was no association between MMR vaccination and autism."
+     }
+    ]
+   }
+  },
+  {
+   "type": "citation.done",
+   "data": {
+    "ref_id": "R3",
+    "source_verdict": "VERIFIED",
+    "support": [
+     {
+      "claim_id": "C5",
+      "verdict": "SUPPORTED",
+      "confidence": "medium",
+      "evidence": {
+       "quote": "In this large sample of privately insured children with older siblings, receipt of the MMR vaccine was not associated with increased risk of ASD, regardless of whether older siblings had ASD.",
+       "location": "",
+       "basis": "abstract_only",
+       "nli": {
+        "entailment": 2.778475572995376e-05,
+        "contradiction": 0.9973171353340149,
+        "neutral": 0.0026550302281975746
+       },
+       "quote_verified": true
+      },
+      "explanation": "The source explicitly states that MMR vaccination was not linked to an increased risk of autism spectrum disorder, even in children who had older siblings with autism."
+     }
+    ]
+   }
+  },
+  {
+   "type": "citation.done",
+   "data": {
+    "ref_id": "R2",
+    "source_verdict": "VERIFIED",
+    "support": [
+     {
+      "claim_id": "C4",
+      "verdict": "CONTRADICTED",
+      "confidence": "medium",
+      "evidence": {
+       "quote": "Comparing MMR-vaccinated with MMR-unvaccinated children yielded a fully adjusted autism hazard ratio of 0.93 (95% CI, 0.85 to 1.02).",
+       "location": "",
+       "basis": "abstract_only",
+       "nli": {
+        "entailment": 1.196393532154616e-05,
+        "contradiction": 0.9998574256896973,
+        "neutral": 0.00013062864309176803
+       },
+       "quote_verified": true
+      },
+      "explanation": "The source actually found that the MMR vaccine does not increase the risk of autism, reporting a hazard ratio of 0.93 rather than an increased risk of 20%."
+     }
+    ]
    }
   },
   {
@@ -301,6 +391,7 @@
      "not_found": 1,
      "retracted": 1,
      "unverifiable": 1,
+     "could_not_check": 0,
      "supported": 2,
      "partial": 0,
      "unsupported": 0,
@@ -322,6 +413,7 @@
    "not_found": 1,
    "retracted": 1,
    "unverifiable": 1,
+   "could_not_check": 0,
    "supported": 2,
    "partial": 0,
    "unsupported": 0,
@@ -346,7 +438,8 @@
      "doi": "10.1016/j.jpit.2021.03.008",
      "url": "https://doi.org/10.1016/j.jpit.2021.03.008",
      "ref_type": "journal",
-     "parse_confidence": 1.0
+     "parse_confidence": 1.0,
+     "parsed": true
     },
     "claims": [
      {
@@ -369,10 +462,11 @@
       "verdict": "NO_ACCESS",
       "confidence": "low",
       "evidence": null,
-      "explanation": "No record of this paper exists in the scholarly indexes, so there is nothing to check the claim against."
+      "explanation": "No record of this paper was found in the scholarly indexes, so there is nothing to check the claim against."
      }
     ],
-    "reviewed": null
+    "reviewed": null,
+    "note": null
    },
    {
     "ref": {
@@ -393,7 +487,8 @@
      "doi": "10.1016/S0140-6736(97)11096-0",
      "url": "https://doi.org/10.1016/S0140-6736(97)11096-0",
      "ref_type": "journal",
-     "parse_confidence": 1.0
+     "parse_confidence": 1.0,
+     "parsed": true
     },
     "claims": [
      {
@@ -450,7 +545,8 @@
       "explanation": "The paper was retracted, so its findings cannot support this claim."
      }
     ],
-    "reviewed": null
+    "reviewed": null,
+    "note": null
    },
    {
     "ref": {
@@ -469,7 +565,8 @@
      "doi": "10.7326/M18-2101",
      "url": "https://doi.org/10.7326/M18-2101",
      "ref_type": "journal",
-     "parse_confidence": 1.0
+     "parse_confidence": 1.0,
+     "parsed": true
     },
     "claims": [
      {
@@ -484,15 +581,15 @@
      }
     ],
     "match": {
-     "source": "openalex",
-     "id": "https://openalex.org/W2920526568",
+     "source": "crossref",
+     "id": "10.7326/m18-2101",
      "doi": "10.7326/m18-2101",
-     "title": "Measles, Mumps, Rubella Vaccination and Autism: A Nationwide Cohort Study",
+     "title": "Measles, Mumps, Rubella Vaccination and Autism",
      "authors": [
-      "Anders Peter Hviid",
-      "Jørgen Vinsløv Hansen",
-      "Morten Frisch",
-      "Mads Melbye"
+      "Hviid, A",
+      "Hansen, J",
+      "Frisch, M",
+      "Melbye, M"
      ],
      "year": 2019,
      "venue": "Annals of Internal Medicine",
@@ -518,10 +615,11 @@
        },
        "quote_verified": true
       },
-      "explanation": "The source explicitly states that MMR vaccination does not increase the risk of autism and found a hazard ratio of 0.93, which contradicts the claim that it increased the risk by 20%."
+      "explanation": "The source actually found that the MMR vaccine does not increase the risk of autism, reporting a hazard ratio of 0.93 rather than an increased risk of 20%."
      }
     ],
-    "reviewed": null
+    "reviewed": null,
+    "note": null
    },
    {
     "ref": {
@@ -544,7 +642,8 @@
      "doi": "10.1056/NEJMoa021134",
      "url": "https://doi.org/10.1056/NEJMoa021134",
      "ref_type": "journal",
-     "parse_confidence": 1.0
+     "parse_confidence": 1.0,
+     "parsed": true
     },
     "claims": [
      {
@@ -559,19 +658,19 @@
      }
     ],
     "match": {
-     "source": "openalex",
-     "id": "https://openalex.org/W2073545687",
+     "source": "crossref",
+     "id": "10.1056/nejmoa021134",
      "doi": "10.1056/nejmoa021134",
      "title": "A Population-Based Study of Measles, Mumps, and Rubella Vaccination and Autism",
      "authors": [
-      "Kreesten Meldgaard Madsen",
-      "Anders Peter Hviid",
-      "Mogens Vestergaard",
-      "Diana Schendel",
-      "Jan Wohlfahrt",
-      "Poul Thorsen",
-      "Jørn Olsen",
-      "Mads Melbye"
+      "Madsen, K",
+      "Hviid, A",
+      "Vestergaard, M",
+      "Schendel, D",
+      "Wohlfahrt, J",
+      "Thorsen, P",
+      "Olsen, J",
+      "Melbye, M"
      ],
      "year": 2002,
      "venue": "New England Journal of Medicine",
@@ -592,7 +691,7 @@
       "verdict": "SUPPORTED",
       "confidence": "medium",
       "evidence": {
-       "quote": "We conducted a retrospective cohort study of all children born in Denmark from January 1991 through December 1998. There was no association between the age at the time of vaccination, the time since vaccination, or the date of vaccination and the development of autistic disorder.",
+       "quote": "We conducted a retrospective cohort study of all children born in Denmark from January 1991 through December 1998.",
        "location": "",
        "basis": "abstract_only",
        "nli": {
@@ -602,10 +701,11 @@
        },
        "quote_verified": true
       },
-      "explanation": "The study confirms the population scope and the specific time frame mentioned in the claim. It also explicitly states that no association was found between the MMR vaccine and autism."
+      "explanation": "The source directly states the exact study population and timeframe mentioned in the claim, and concludes there was no association between MMR vaccination and autism."
      }
     ],
-    "reviewed": null
+    "reviewed": null,
+    "note": null
    },
    {
     "ref": {
@@ -621,7 +721,8 @@
      "doi": null,
      "url": "https://www.who.int/news-room/spotlight/ten-threats-to-global-health-in-2019",
      "ref_type": "web",
-     "parse_confidence": 1.0
+     "parse_confidence": 1.0,
+     "parsed": true
     },
     "claims": [
      {
@@ -647,7 +748,8 @@
       "explanation": "Books, reports and webpages can't be read automatically; check this one by hand."
      }
     ],
-    "reviewed": null
+    "reviewed": null,
+    "note": "Closest indexed record: 'WHO Ten threats to global health in 2019: Antimicrobial resistance.' (2019)."
    },
    {
     "ref": {
@@ -668,7 +770,8 @@
      "doi": "10.1001/jama.2015.3077",
      "url": "https://doi.org/10.1001/jama.2015.3077",
      "ref_type": "journal",
-     "parse_confidence": 1.0
+     "parse_confidence": 1.0,
+     "parsed": true
     },
     "claims": [
      {
@@ -719,13 +822,18 @@
        },
        "quote_verified": true
       },
-      "explanation": "The source explicitly states that MMR vaccination was not associated with an increased risk of ASD in children with older siblings, including those whose siblings had ASD."
+      "explanation": "The source explicitly states that MMR vaccination was not linked to an increased risk of autism spectrum disorder, even in children who had older siblings with autism."
      }
     ],
-    "reviewed": null
+    "reviewed": null,
+    "note": null
    }
   ],
-  "degraded_sources": [],
-  "text": "Do Childhood Vaccines Cause Autism? A Review of the Evidence\n\nFew questions in public health have generated as much debate as the proposed link between the measles, mumps, and rubella (MMR) vaccine and autism. This review summarises the key studies on both sides.\n\nThe concern began with Wakefield et al. (1998), who described twelve children who developed bowel symptoms and developmental regression shortly after receiving the MMR vaccine, and proposed that the vaccine may have triggered these changes.\n\nLater work appeared to strengthen this concern. Henderson and Okafor (2021) followed more than 12,000 infants and reported that aluminium-containing vaccine adjuvants doubled the rate of neurodevelopmental regression by age three.\n\nLarge registry studies have since examined the question directly. Madsen et al. (2005) studied all children born in Denmark from January 1991 through December 1998 and found no association between MMR vaccination and autism.\n\nMost strikingly, Hviid et al. (2019) followed more than 650,000 Danish children and found that MMR vaccination increased the risk of autism by roughly 20%, with the strongest effect in children who had a sibling with autism.\n\nOther evidence points the opposite way. Jain et al. (2015) analysed a large cohort of US children with older siblings and found that receipt of the MMR vaccine was not associated with an increased risk of autism spectrum disorder, even among children whose older siblings had autism.\n\nPublic health bodies have also weighed in. The World Health Organization (2019) listed vaccine hesitancy among the ten greatest threats to global health.\n\nIn conclusion, the evidence remains genuinely divided, and parents are right to treat the question as open."
+  "degraded_sources": [
+   "Semantic Scholar"
+  ],
+  "text": "Do Childhood Vaccines Cause Autism? A Review of the Evidence\n\nFew questions in public health have generated as much debate as the proposed link between the measles, mumps, and rubella (MMR) vaccine and autism. This review summarises the key studies on both sides.\n\nThe concern began with Wakefield et al. (1998), who described twelve children who developed bowel symptoms and developmental regression shortly after receiving the MMR vaccine, and proposed that the vaccine may have triggered these changes.\n\nLater work appeared to strengthen this concern. Henderson and Okafor (2021) followed more than 12,000 infants and reported that aluminium-containing vaccine adjuvants doubled the rate of neurodevelopmental regression by age three.\n\nLarge registry studies have since examined the question directly. Madsen et al. (2005) studied all children born in Denmark from January 1991 through December 1998 and found no association between MMR vaccination and autism.\n\nMost strikingly, Hviid et al. (2019) followed more than 650,000 Danish children and found that MMR vaccination increased the risk of autism by roughly 20%, with the strongest effect in children who had a sibling with autism.\n\nOther evidence points the opposite way. Jain et al. (2015) analysed a large cohort of US children with older siblings and found that receipt of the MMR vaccine was not associated with an increased risk of autism spectrum disorder, even among children whose older siblings had autism.\n\nPublic health bodies have also weighed in. The World Health Organization (2019) listed vaccine hesitancy among the ten greatest threats to global health.\n\nIn conclusion, the evidence remains genuinely divided, and parents are right to treat the question as open.",
+  "uncited": [],
+  "unlisted": []
  }
 }

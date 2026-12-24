@@ -1,18 +1,18 @@
 {
- "recorded_at": "2026-12-22",
+ "recorded_at": "2026-12-24",
  "local_models": true,
- "nli_used": false,
+ "nli_used": true,
  "events": [
   {
    "type": "job.started",
    "data": {
-    "job_id": "26045a48-f54a-43bd-94d5-796d118545ab"
+    "job_id": "8de1be28-bb98-45ef-b7b2-1212c958f06a"
    }
   },
   {
    "type": "ingest.done",
    "data": {
-    "words": 369,
+    "words": 441,
     "pages": 0
    }
   },
@@ -23,28 +23,28 @@
     "refs": [
      {
       "ref_id": "R1",
-      "raw": "Coutinho, S. A. (2007). The relationship between goals, metacognition, and acade",
-      "doi": null
+      "raw": "Acosta-Gonzaga, E., & Ramírez-Arellano, A. (2021). The influence of motivation, ",
+      "doi": "10.1177/21582440211027561"
      },
      {
       "ref_id": "R2",
-      "raw": "Dignath, C., & Büttner, G. (2008). Components of fostering self-regulated learni",
-      "doi": "10.1007/s11409-008-9029-x"
+      "raw": "Brown, G. T. L., Peterson, E. R., & Yao, E. S. (2016). Student conceptions of fe",
+      "doi": "10.1111/bjep.12126"
      },
      {
       "ref_id": "R3",
-      "raw": "Flavell, J. H. (1979). Metacognition and cognitive monitoring: A new area of cog",
-      "doi": "10.1037/0003-066X.34.10.906"
+      "raw": "Loksa, D., Margulieux, L., Becker, B. A., Craig, M., Denny, P., & Pettit, R. (20",
+      "doi": "10.1145/3487050"
      },
      {
       "ref_id": "R4",
-      "raw": "Schraw, G., & Dennison, R. S. (1994). Assessing metacognitive awareness. Contemp",
-      "doi": "10.1006/ceps.1994.1033"
+      "raw": "Rivas, S. F., Saiz, C., & Ossa, C. (2022). Metacognitive strategies and developm",
+      "doi": "10.3389/fpsyg.2022.913219"
      },
      {
       "ref_id": "R5",
-      "raw": "Zimmerman, B. J. (2000). Attaining self-regulation: A social cognitive perspecti",
-      "doi": "10.1016/B978-012109890-2/50031-7"
+      "raw": "van Vliet, E. A., Winnips, J. C., & Brouwer, N. (2015). Flipped-class pedagogy e",
+      "doi": "10.1187/cbe.14-09-0141"
      }
     ]
    }
@@ -57,29 +57,29 @@
     "claims": [
      {
       "claim_id": "C1",
-      "text": "Flavell (1979) introduced the term metacognition and distinguished between metacognitive knowledge (what a learner knows about cognition) and metacognitive regulation (how a learner monitors and controls cognitive processes).",
-      "start": 335,
-      "end": 561,
-      "ref_ids": [
-       "R3"
-      ],
-      "link_method": "author_year"
-     },
-     {
-      "claim_id": "C2",
-      "text": "Zimmerman (2000) developed a cyclical model of self-regulated learning in which metacognition plays a central role.",
-      "start": 644,
-      "end": 760,
+      "text": "Van Vliet et al. (2015) followed the same students through a traditional course and a course with flipped classes, and found that flipped-class pedagogy enhanced critical thinking, task value and peer learning.",
+      "start": 435,
+      "end": 646,
       "ref_ids": [
        "R5"
       ],
       "link_method": "author_year"
      },
      {
+      "claim_id": "C2",
+      "text": "Acosta-Gonzaga and Ramírez-Arellano (2021) compared blended and face-to-face courses and found that positive emotions played a significant role in blended learning but not in face-to-face learning, while help-seeking and peer learning were relevant only in the blended setting.",
+      "start": 800,
+      "end": 1079,
+      "ref_ids": [
+       "R1"
+      ],
+      "link_method": "author_year"
+     },
+     {
       "claim_id": "C3",
-      "text": "A meta-analysis by Dignath and Büttner (2008) examined 74 studies on self-regulation training in primary and secondary school and reported an average effect size of d = 0.69.",
-      "start": 998,
-      "end": 1173,
+      "text": "In a study of 278 university students, Brown et al. (2016) found that students who reported using feedback showed stronger self-regulated learning and higher grade point averages.",
+      "start": 1125,
+      "end": 1306,
       "ref_ids": [
        "R2"
       ],
@@ -87,9 +87,9 @@
      },
      {
       "claim_id": "C4",
-      "text": "Schraw and Dennison (1994) developed the Metacognitive Awareness Inventory (MAI), a widely used self-report measure of metacognitive knowledge and regulation.",
-      "start": 1380,
-      "end": 1539,
+      "text": "Rivas et al. (2022) argue that metacognition plays a crucial role in developing critical thinking at university, and they present an intervention proposal to develop both critical thinking and metacognitive skills.",
+      "start": 1357,
+      "end": 1573,
       "ref_ids": [
        "R4"
       ],
@@ -97,11 +97,11 @@
      },
      {
       "claim_id": "C5",
-      "text": "Subsequent research using the MAI has confirmed its predictive validity for GPA and course performance in undergraduate populations (Coutinho, 2007).",
-      "start": 1539,
-      "end": 1690,
+      "text": "Loksa et al. (2022) carried out a systematic review of metacognition and self-regulation research in programming education and discussed theories from psychology and education that have yet to be applied to programming.",
+      "start": 1632,
+      "end": 1853,
       "ref_ids": [
-       "R1"
+       "R3"
       ],
       "link_method": "author_year"
      }
@@ -111,41 +111,20 @@
   {
    "type": "citation.resolved",
    "data": {
-    "ref_id": "R2",
+    "ref_id": "R1",
     "source_verdict": "VERIFIED",
     "match": {
      "source": "crossref",
-     "id": "10.1007/s11409-008-9029-x",
-     "doi": "10.1007/s11409-008-9029-x",
-     "title": "Components of fostering self-regulated learning among students. A meta-analysis on intervention studies at primary and secondary school level",
+     "id": "10.1177/21582440211027561",
+     "doi": "10.1177/21582440211027561",
+     "title": "The Influence of Motivation, Emotions, Cognition, and Metacognition on Students’ Learning Performance: A Comparative Study in Higher Education in Blended and Traditional Contexts",
      "authors": [
-      "Dignath, C",
-      "Büttner, G"
+      "Acosta-Gonzaga, E",
+      "Ramirez-Arellano, A"
      ],
-     "year": 2008,
-     "venue": "Metacognition and Learning",
-     "url": "https://doi.org/10.1007/s11409-008-9029-x",
-     "score": 1.0,
-     "field_diffs": {}
-    }
-   }
-  },
-  {
-   "type": "citation.resolved",
-   "data": {
-    "ref_id": "R3",
-    "source_verdict": "VERIFIED",
-    "match": {
-     "source": "crossref",
-     "id": "10.1037/0003-066x.34.10.906",
-     "doi": "10.1037/0003-066x.34.10.906",
-     "title": "Metacognition and cognitive monitoring: A new area of cognitive–developmental inquiry.",
-     "authors": [
-      "Flavell, J"
-     ],
-     "year": 1979,
-     "venue": "American Psychologist",
-     "url": "https://doi.org/10.1037/0003-066x.34.10.906",
+     "year": 2021,
+     "venue": "Sage Open",
+     "url": "https://doi.org/10.1177/21582440211027561",
      "score": 1.0,
      "field_diffs": {}
     }
@@ -158,16 +137,67 @@
     "source_verdict": "VERIFIED",
     "match": {
      "source": "crossref",
-     "id": "10.1006/ceps.1994.1033",
-     "doi": "10.1006/ceps.1994.1033",
-     "title": "Assessing Metacognitive Awareness",
+     "id": "10.3389/fpsyg.2022.913219",
+     "doi": "10.3389/fpsyg.2022.913219",
+     "title": "Metacognitive Strategies and Development of Critical Thinking in Higher Education",
      "authors": [
-      "Schraw, G",
-      "Dennison, R"
+      "Rivas, S",
+      "Saiz, C",
+      "Ossa, C"
      ],
-     "year": 1994,
-     "venue": "Contemporary Educational Psychology",
-     "url": "https://doi.org/10.1006/ceps.1994.1033",
+     "year": 2022,
+     "venue": "Frontiers in Psychology",
+     "url": "https://doi.org/10.3389/fpsyg.2022.913219",
+     "score": 1.0,
+     "field_diffs": {}
+    }
+   }
+  },
+  {
+   "type": "citation.resolved",
+   "data": {
+    "ref_id": "R2",
+    "source_verdict": "VERIFIED",
+    "match": {
+     "source": "crossref",
+     "id": "10.1111/bjep.12126",
+     "doi": "10.1111/bjep.12126",
+     "title": "Student conceptions of feedback: Impact on self‐regulation, self‐efficacy, and academic achievement",
+     "authors": [
+      "Brown, G",
+      "Peterson, E",
+      "Yao, E"
+     ],
+     "year": 2016,
+     "venue": "British Journal of Educational Psychology",
+     "url": "https://doi.org/10.1111/bjep.12126",
+     "score": 1.0,
+     "field_diffs": {}
+    }
+   }
+  },
+  {
+   "type": "citation.resolved",
+   "data": {
+    "ref_id": "R3",
+    "source_verdict": "VERIFIED",
+    "match": {
+     "source": "crossref",
+     "id": "10.1145/3487050",
+     "doi": "10.1145/3487050",
+     "title": "Metacognition and Self-Regulation in Programming Education: Theories and Exemplars of Use",
+     "authors": [
+      "Loksa, D",
+      "Margulieux, L",
+      "Becker, B",
+      "Craig, M",
+      "Denny, P",
+      "Pettit, R",
+      "Prather, J"
+     ],
+     "year": 2022,
+     "venue": "ACM Transactions on Computing Education",
+     "url": "https://doi.org/10.1145/3487050",
      "score": 1.0,
      "field_diffs": {}
     }
@@ -180,15 +210,17 @@
     "source_verdict": "VERIFIED",
     "match": {
      "source": "crossref",
-     "id": "10.1016/b978-012109890-2/50031-7",
-     "doi": "10.1016/b978-012109890-2/50031-7",
-     "title": "Attaining Self-Regulation",
+     "id": "10.1187/cbe.14-09-0141",
+     "doi": "10.1187/cbe.14-09-0141",
+     "title": "Flipped-Class Pedagogy Enhances Student Metacognition and Collaborative-Learning Strategies in Higher Education But Effect Does Not Persist",
      "authors": [
-      "Zimmerman, B"
+      "van Vliet, E",
+      "Winnips, J",
+      "Brouwer, N"
      ],
-     "year": 2000,
-     "venue": "Handbook of Self-Regulation",
-     "url": "https://doi.org/10.1016/b978-012109890-2/50031-7",
+     "year": 2015,
+     "venue": "CBE—Life Sciences Education",
+     "url": "https://doi.org/10.1187/cbe.14-09-0141",
      "score": 1.0,
      "field_diffs": {}
     }
@@ -197,52 +229,131 @@
   {
    "type": "citation.done",
    "data": {
-    "ref_id": "R2"
+    "ref_id": "R3",
+    "source_verdict": "VERIFIED",
+    "support": [
+     {
+      "claim_id": "C5",
+      "verdict": "SUPPORTED",
+      "confidence": "medium",
+      "evidence": {
+       "quote": "This article presents a thorough systematic review of metacognition and self-regulation work in the context of computer programming and an in-depth discussion of the theories that have been leveraged in some way.",
+       "location": "",
+       "basis": "abstract_only",
+       "nli": {
+        "entailment": 0.0003188428527209908,
+        "contradiction": 0.9936217665672302,
+        "neutral": 0.006059370934963226
+       },
+       "quote_verified": true
+      },
+      "explanation": "The source explicitly states that it presents a systematic review of metacognition and self-regulation in programming education and discusses theories from outside computing education that have yet to be applied."
+     }
+    ]
    }
   },
   {
    "type": "citation.done",
    "data": {
-    "ref_id": "R3"
+    "ref_id": "R2",
+    "source_verdict": "VERIFIED",
+    "support": [
+     {
+      "claim_id": "C3",
+      "verdict": "SUPPORTED",
+      "confidence": "medium",
+      "evidence": {
+       "quote": "A total of 278 university students in a general education course on learning theory and approaches in a research-intensive university.",
+       "location": "",
+       "basis": "abstract_only",
+       "nli": {
+        "entailment": 4.784072643815307e-06,
+        "contradiction": 0.9964158535003662,
+        "neutral": 0.0035793378483504057
+       },
+       "quote_verified": true
+      },
+      "explanation": "The source confirms the study size of 278 university students and directly states that the factor of using feedback had positive associations with self-regulated learning and grade point averages."
+     }
+    ]
    }
   },
   {
    "type": "citation.done",
    "data": {
-    "ref_id": "R5"
+    "ref_id": "R4",
+    "source_verdict": "VERIFIED",
+    "support": [
+     {
+      "claim_id": "C4",
+      "verdict": "SUPPORTED",
+      "confidence": "medium",
+      "evidence": {
+       "quote": "Metacognition therefore plays a crucial role in developing critical thinking and consists of a person being aware of their own thinking processes in order to improve them for better knowledge acquisition.",
+       "location": "",
+       "basis": "full_text",
+       "nli": {
+        "entailment": 0.00017918300000019372,
+        "contradiction": 0.041849374771118164,
+        "neutral": 0.9579713940620422
+       },
+       "quote_verified": true
+      },
+      "explanation": "The source explicitly states that metacognition plays a crucial role in developing critical thinking and also presents an intervention proposal to develop critical thinking and meta knowledge skills."
+     }
+    ]
    }
   },
   {
    "type": "citation.done",
    "data": {
-    "ref_id": "R4"
+    "ref_id": "R5",
+    "source_verdict": "VERIFIED",
+    "support": [
+     {
+      "claim_id": "C1",
+      "verdict": "SUPPORTED",
+      "confidence": "medium",
+      "evidence": {
+       "quote": "On the basis of the validated Motivated Strategies for Learning Questionnaire (MSLQ), we found that flipped-class pedagogy enhanced the MSLQ components critical thinking, task value, and peer learning.",
+       "location": "",
+       "basis": "abstract_only",
+       "nli": {
+        "entailment": 4.0578994230600074e-05,
+        "contradiction": 0.0029543349519371986,
+        "neutral": 0.997005045413971
+       },
+       "quote_verified": true
+      },
+      "explanation": "The text directly confirms that the study followed the same students in both traditional and flipped courses and found enhancements in critical thinking, task value, and peer learning."
+     }
+    ]
    }
   },
   {
-   "type": "citation.resolved",
+   "type": "citation.done",
    "data": {
     "ref_id": "R1",
     "source_verdict": "VERIFIED",
-    "match": {
-     "source": "openalex",
-     "id": "https://openalex.org/W1592460624",
-     "doi": null,
-     "title": "The relationship between goals, metacognition, and academic success",
-     "authors": [
-      "Savia A. Coutinho"
-     ],
-     "year": 2007,
-     "venue": "Educate~/Educate",
-     "url": "https://openalex.org/W1592460624",
-     "score": 1.0,
-     "field_diffs": {}
-    }
-   }
-  },
-  {
-   "type": "citation.done",
-   "data": {
-    "ref_id": "R1"
+    "support": [
+     {
+      "claim_id": "C2",
+      "verdict": "SUPPORTED",
+      "confidence": "medium",
+      "evidence": {
+       "quote": "The role of positive emotions was significant in blended learning but not in face-to-face learning.",
+       "location": "",
+       "basis": "abstract_only",
+       "nli": {
+        "entailment": 3.115261279162951e-05,
+        "contradiction": 0.9990555644035339,
+        "neutral": 0.000913269876036793
+       },
+       "quote_verified": true
+      },
+      "explanation": "The passages explicitly state that positive emotions were significant only in blended learning, and that help-seeking and peer learning were relevant exclusively in the blended setting."
+     }
+    ]
    }
   },
   {
@@ -255,11 +366,12 @@
      "not_found": 0,
      "retracted": 0,
      "unverifiable": 0,
-     "supported": 0,
+     "could_not_check": 0,
+     "supported": 5,
      "partial": 0,
      "unsupported": 0,
      "contradicted": 0,
-     "no_access": 5,
+     "no_access": 0,
      "needs_review": 0,
      "uncited": 0
     }
@@ -267,7 +379,7 @@
   }
  ],
  "job": {
-  "words": 369,
+  "words": 441,
   "pages": 0,
   "summary": {
    "total": 5,
@@ -276,11 +388,12 @@
    "not_found": 0,
    "retracted": 0,
    "unverifiable": 0,
-   "supported": 0,
+   "could_not_check": 0,
+   "supported": 5,
    "partial": 0,
    "unsupported": 0,
    "contradicted": 0,
-   "no_access": 5,
+   "no_access": 0,
    "needs_review": 0,
    "uncited": 0
   },
@@ -288,25 +401,27 @@
    {
     "ref": {
      "ref_id": "R1",
-     "raw": "Coutinho, S. A. (2007). The relationship between goals, metacognition, and academic success. Educate, 7(1), 39-47.",
+     "raw": "Acosta-Gonzaga, E., & Ramírez-Arellano, A. (2021). The influence of motivation, emotions, cognition, and metacognition on students' learning performance: A comparative study in higher education in blended and traditional contexts. SAGE Open, 11(2). https://doi.org/10.1177/21582440211027561",
      "marker": null,
-     "title": "The relationship between goals, metacognition, and academic success",
+     "title": "The influence of motivation, emotions, cognition, and metacognition on students' learning performance: A comparative study in higher education in blended and traditional contexts",
      "authors": [
-      "Coutinho, S. A."
+      "Acosta-Gonzaga, E.",
+      "Ramírez-Arellano, A."
      ],
-     "year": 2007,
-     "venue": "Educate",
-     "doi": null,
-     "url": null,
+     "year": 2021,
+     "venue": "SAGE Open",
+     "doi": "10.1177/21582440211027561",
+     "url": "https://doi.org/10.1177/21582440211027561",
      "ref_type": "journal",
-     "parse_confidence": 1.0
+     "parse_confidence": 1.0,
+     "parsed": true
     },
     "claims": [
      {
-      "claim_id": "C5",
-      "text": "Subsequent research using the MAI has confirmed its predictive validity for GPA and course performance in undergraduate populations (Coutinho, 2007).",
-      "start": 1539,
-      "end": 1690,
+      "claim_id": "C2",
+      "text": "Acosta-Gonzaga and Ramírez-Arellano (2021) compared blended and face-to-face courses and found that positive emotions played a significant role in blended learning but not in face-to-face learning, while help-seeking and peer learning were relevant only in the blended setting.",
+      "start": 800,
+      "end": 1079,
       "ref_ids": [
        "R1"
       ],
@@ -314,16 +429,17 @@
      }
     ],
     "match": {
-     "source": "openalex",
-     "id": "https://openalex.org/W1592460624",
-     "doi": null,
-     "title": "The relationship between goals, metacognition, and academic success",
+     "source": "crossref",
+     "id": "10.1177/21582440211027561",
+     "doi": "10.1177/21582440211027561",
+     "title": "The Influence of Motivation, Emotions, Cognition, and Metacognition on Students’ Learning Performance: A Comparative Study in Higher Education in Blended and Traditional Contexts",
      "authors": [
-      "Savia A. Coutinho"
+      "Acosta-Gonzaga, E",
+      "Ramirez-Arellano, A"
      ],
-     "year": 2007,
-     "venue": "Educate~/Educate",
-     "url": "https://openalex.org/W1592460624",
+     "year": 2021,
+     "venue": "Sage Open",
+     "url": "https://doi.org/10.1177/21582440211027561",
      "score": 1.0,
      "field_diffs": {}
     },
@@ -331,38 +447,51 @@
     "retraction": null,
     "support": [
      {
-      "claim_id": "C5",
-      "verdict": "NO_ACCESS",
-      "confidence": "low",
-      "evidence": null,
-      "explanation": "No accessible text found for this source."
+      "claim_id": "C2",
+      "verdict": "SUPPORTED",
+      "confidence": "medium",
+      "evidence": {
+       "quote": "The role of positive emotions was significant in blended learning but not in face-to-face learning.",
+       "location": "",
+       "basis": "abstract_only",
+       "nli": {
+        "entailment": 3.115261279162951e-05,
+        "contradiction": 0.9990555644035339,
+        "neutral": 0.000913269876036793
+       },
+       "quote_verified": true
+      },
+      "explanation": "The passages explicitly state that positive emotions were significant only in blended learning, and that help-seeking and peer learning were relevant exclusively in the blended setting."
      }
     ],
-    "reviewed": null
+    "reviewed": null,
+    "note": null
    },
    {
     "ref": {
      "ref_id": "R2",
-     "raw": "Dignath, C., & Büttner, G. (2008). Components of fostering self-regulated learning among students. A meta-analysis on intervention studies at primary and secondary school level. Metacognition and Learning, 3(3), 231-264. https://doi.org/10.1007/s11409-008-9029-x",
+     "raw": "Brown, G. T. L., Peterson, E. R., & Yao, E. S. (2016). Student conceptions of feedback: Impact on self-regulation, self-efficacy, and academic achievement. British Journal of Educational Psychology, 86(4), 606-629. https://doi.org/10.1111/bjep.12126",
      "marker": null,
-     "title": "Components of fostering self-regulated learning among students. A meta-analysis on intervention studies at primary and secondary school level",
+     "title": "Student conceptions of feedback: Impact on self-regulation, self-efficacy, and academic achievement",
      "authors": [
-      "Dignath, C.",
-      "Büttner, G."
+      "Brown, G. T. L.",
+      "Peterson, E. R.",
+      "Yao, E. S."
      ],
-     "year": 2008,
-     "venue": "Metacognition and Learning",
-     "doi": "10.1007/s11409-008-9029-x",
-     "url": "https://doi.org/10.1007/s11409-008-9029-x",
+     "year": 2016,
+     "venue": "British Journal of Educational Psychology",
+     "doi": "10.1111/bjep.12126",
+     "url": "https://doi.org/10.1111/bjep.12126",
      "ref_type": "journal",
-     "parse_confidence": 1.0
+     "parse_confidence": 1.0,
+     "parsed": true
     },
     "claims": [
      {
       "claim_id": "C3",
-      "text": "A meta-analysis by Dignath and Büttner (2008) examined 74 studies on self-regulation training in primary and secondary school and reported an average effect size of d = 0.69.",
-      "start": 998,
-      "end": 1173,
+      "text": "In a study of 278 university students, Brown et al. (2016) found that students who reported using feedback showed stronger self-regulated learning and higher grade point averages.",
+      "start": 1125,
+      "end": 1306,
       "ref_ids": [
        "R2"
       ],
@@ -371,16 +500,17 @@
     ],
     "match": {
      "source": "crossref",
-     "id": "10.1007/s11409-008-9029-x",
-     "doi": "10.1007/s11409-008-9029-x",
-     "title": "Components of fostering self-regulated learning among students. A meta-analysis on intervention studies at primary and secondary school level",
+     "id": "10.1111/bjep.12126",
+     "doi": "10.1111/bjep.12126",
+     "title": "Student conceptions of feedback: Impact on self‐regulation, self‐efficacy, and academic achievement",
      "authors": [
-      "Dignath, C",
-      "Büttner, G"
+      "Brown, G",
+      "Peterson, E",
+      "Yao, E"
      ],
-     "year": 2008,
-     "venue": "Metacognition and Learning",
-     "url": "https://doi.org/10.1007/s11409-008-9029-x",
+     "year": 2016,
+     "venue": "British Journal of Educational Psychology",
+     "url": "https://doi.org/10.1111/bjep.12126",
      "score": 1.0,
      "field_diffs": {}
     },
@@ -389,36 +519,53 @@
     "support": [
      {
       "claim_id": "C3",
-      "verdict": "NO_ACCESS",
-      "confidence": "low",
-      "evidence": null,
-      "explanation": "No accessible text found for this source."
+      "verdict": "SUPPORTED",
+      "confidence": "medium",
+      "evidence": {
+       "quote": "A total of 278 university students in a general education course on learning theory and approaches in a research-intensive university.",
+       "location": "",
+       "basis": "abstract_only",
+       "nli": {
+        "entailment": 4.784072643815307e-06,
+        "contradiction": 0.9964158535003662,
+        "neutral": 0.0035793378483504057
+       },
+       "quote_verified": true
+      },
+      "explanation": "The source confirms the study size of 278 university students and directly states that the factor of using feedback had positive associations with self-regulated learning and grade point averages."
      }
     ],
-    "reviewed": null
+    "reviewed": null,
+    "note": null
    },
    {
     "ref": {
      "ref_id": "R3",
-     "raw": "Flavell, J. H. (1979). Metacognition and cognitive monitoring: A new area of cognitive-developmental inquiry. American Psychologist, 34(10), 906-911. https://doi.org/10.1037/0003-066X.34.10.906",
+     "raw": "Loksa, D., Margulieux, L., Becker, B. A., Craig, M., Denny, P., & Pettit, R. (2022). Metacognition and self-regulation in programming education: Theories and exemplars of use. ACM Transactions on Computing Education, 22(4), 1-31. https://doi.org/10.1145/3487050",
      "marker": null,
-     "title": "Metacognition and cognitive monitoring: A new area of cognitive-developmental inquiry",
+     "title": "Metacognition and self-regulation in programming education: Theories and exemplars of use",
      "authors": [
-      "Flavell, J. H."
+      "Loksa, D.",
+      "Margulieux, L.",
+      "Becker, B. A.",
+      "Craig, M.",
+      "Denny, P.",
+      "Pettit, R."
      ],
-     "year": 1979,
-     "venue": "American Psychologist",
-     "doi": "10.1037/0003-066X.34.10.906",
-     "url": "https://doi.org/10.1037/0003-066X.34.10.906",
+     "year": 2022,
+     "venue": "ACM Transactions on Computing Education",
+     "doi": "10.1145/3487050",
+     "url": "https://doi.org/10.1145/3487050",
      "ref_type": "journal",
-     "parse_confidence": 1.0
+     "parse_confidence": 1.0,
+     "parsed": true
     },
     "claims": [
      {
-      "claim_id": "C1",
-      "text": "Flavell (1979) introduced the term metacognition and distinguished between metacognitive knowledge (what a learner knows about cognition) and metacognitive regulation (how a learner monitors and controls cognitive processes).",
-      "start": 335,
-      "end": 561,
+      "claim_id": "C5",
+      "text": "Loksa et al. (2022) carried out a systematic review of metacognition and self-regulation research in programming education and discussed theories from psychology and education that have yet to be applied to programming.",
+      "start": 1632,
+      "end": 1853,
       "ref_ids": [
        "R3"
       ],
@@ -427,15 +574,21 @@
     ],
     "match": {
      "source": "crossref",
-     "id": "10.1037/0003-066x.34.10.906",
-     "doi": "10.1037/0003-066x.34.10.906",
-     "title": "Metacognition and cognitive monitoring: A new area of cognitive–developmental inquiry.",
+     "id": "10.1145/3487050",
+     "doi": "10.1145/3487050",
+     "title": "Metacognition and Self-Regulation in Programming Education: Theories and Exemplars of Use",
      "authors": [
-      "Flavell, J"
+      "Loksa, D",
+      "Margulieux, L",
+      "Becker, B",
+      "Craig, M",
+      "Denny, P",
+      "Pettit, R",
+      "Prather, J"
      ],
-     "year": 1979,
-     "venue": "American Psychologist",
-     "url": "https://doi.org/10.1037/0003-066x.34.10.906",
+     "year": 2022,
+     "venue": "ACM Transactions on Computing Education",
+     "url": "https://doi.org/10.1145/3487050",
      "score": 1.0,
      "field_diffs": {}
     },
@@ -443,38 +596,51 @@
     "retraction": null,
     "support": [
      {
-      "claim_id": "C1",
-      "verdict": "NO_ACCESS",
-      "confidence": "low",
-      "evidence": null,
-      "explanation": "No accessible text found for this source."
+      "claim_id": "C5",
+      "verdict": "SUPPORTED",
+      "confidence": "medium",
+      "evidence": {
+       "quote": "This article presents a thorough systematic review of metacognition and self-regulation work in the context of computer programming and an in-depth discussion of the theories that have been leveraged in some way.",
+       "location": "",
+       "basis": "abstract_only",
+       "nli": {
+        "entailment": 0.0003188428527209908,
+        "contradiction": 0.9936217665672302,
+        "neutral": 0.006059370934963226
+       },
+       "quote_verified": true
+      },
+      "explanation": "The source explicitly states that it presents a systematic review of metacognition and self-regulation in programming education and discusses theories from outside computing education that have yet to be applied."
      }
     ],
-    "reviewed": null
+    "reviewed": null,
+    "note": null
    },
    {
     "ref": {
      "ref_id": "R4",
-     "raw": "Schraw, G., & Dennison, R. S. (1994). Assessing metacognitive awareness. Contemporary Educational Psychology, 19(4), 460-475. https://doi.org/10.1006/ceps.1994.1033",
+     "raw": "Rivas, S. F., Saiz, C., & Ossa, C. (2022). Metacognitive strategies and development of critical thinking in higher education. Frontiers in Psychology, 13, 913219. https://doi.org/10.3389/fpsyg.2022.913219",
      "marker": null,
-     "title": "Assessing metacognitive awareness",
+     "title": "Metacognitive strategies and development of critical thinking in higher education",
      "authors": [
-      "Schraw, G.",
-      "Dennison, R. S."
+      "Rivas, S. F.",
+      "Saiz, C.",
+      "Ossa, C."
      ],
-     "year": 1994,
-     "venue": "Contemporary Educational Psychology",
-     "doi": "10.1006/ceps.1994.1033",
-     "url": "https://doi.org/10.1006/ceps.1994.1033",
+     "year": 2022,
+     "venue": "Frontiers in Psychology",
+     "doi": "10.3389/fpsyg.2022.913219",
+     "url": "https://doi.org/10.3389/fpsyg.2022.913219",
      "ref_type": "journal",
-     "parse_confidence": 1.0
+     "parse_confidence": 1.0,
+     "parsed": true
     },
     "claims": [
      {
       "claim_id": "C4",
-      "text": "Schraw and Dennison (1994) developed the Metacognitive Awareness Inventory (MAI), a widely used self-report measure of metacognitive knowledge and regulation.",
-      "start": 1380,
-      "end": 1539,
+      "text": "Rivas et al. (2022) argue that metacognition plays a crucial role in developing critical thinking at university, and they present an intervention proposal to develop both critical thinking and metacognitive skills.",
+      "start": 1357,
+      "end": 1573,
       "ref_ids": [
        "R4"
       ],
@@ -483,16 +649,17 @@
     ],
     "match": {
      "source": "crossref",
-     "id": "10.1006/ceps.1994.1033",
-     "doi": "10.1006/ceps.1994.1033",
-     "title": "Assessing Metacognitive Awareness",
+     "id": "10.3389/fpsyg.2022.913219",
+     "doi": "10.3389/fpsyg.2022.913219",
+     "title": "Metacognitive Strategies and Development of Critical Thinking in Higher Education",
      "authors": [
-      "Schraw, G",
-      "Dennison, R"
+      "Rivas, S",
+      "Saiz, C",
+      "Ossa, C"
      ],
-     "year": 1994,
-     "venue": "Contemporary Educational Psychology",
-     "url": "https://doi.org/10.1006/ceps.1994.1033",
+     "year": 2022,
+     "venue": "Frontiers in Psychology",
+     "url": "https://doi.org/10.3389/fpsyg.2022.913219",
      "score": 1.0,
      "field_diffs": {}
     },
@@ -501,36 +668,50 @@
     "support": [
      {
       "claim_id": "C4",
-      "verdict": "NO_ACCESS",
-      "confidence": "low",
-      "evidence": null,
-      "explanation": "No accessible text found for this source."
+      "verdict": "SUPPORTED",
+      "confidence": "medium",
+      "evidence": {
+       "quote": "Metacognition therefore plays a crucial role in developing critical thinking and consists of a person being aware of their own thinking processes in order to improve them for better knowledge acquisition.",
+       "location": "",
+       "basis": "full_text",
+       "nli": {
+        "entailment": 0.00017918300000019372,
+        "contradiction": 0.041849374771118164,
+        "neutral": 0.9579713940620422
+       },
+       "quote_verified": true
+      },
+      "explanation": "The source explicitly states that metacognition plays a crucial role in developing critical thinking and also presents an intervention proposal to develop critical thinking and meta knowledge skills."
      }
     ],
-    "reviewed": null
+    "reviewed": null,
+    "note": null
    },
    {
     "ref": {
      "ref_id": "R5",
-     "raw": "Zimmerman, B. J. (2000). Attaining self-regulation: A social cognitive perspective. In M. Boekaerts, P. R. Pintrich, & M. Zeidner (Eds.), Handbook of self-regulation (pp. 13-39). Academic Press. https://doi.org/10.1016/B978-012109890-2/50031-7",
+     "raw": "van Vliet, E. A., Winnips, J. C., & Brouwer, N. (2015). Flipped-class pedagogy enhances student metacognition and collaborative-learning strategies in higher education but effect does not persist. CBE-Life Sciences Education, 14(3), ar26. https://doi.org/10.1187/cbe.14-09-0141",
      "marker": null,
-     "title": "Attaining self-regulation: A social cognitive perspective",
+     "title": "Flipped-class pedagogy enhances student metacognition and collaborative-learning strategies in higher education but effect does not persist",
      "authors": [
-      "Zimmerman, B. J."
+      "van Vliet, E. A.",
+      "Winnips, J. C.",
+      "Brouwer, N."
      ],
-     "year": 2000,
-     "venue": "Handbook of self-regulation",
-     "doi": "10.1016/B978-012109890-2/50031-7",
-     "url": "https://doi.org/10.1016/B978-012109890-2/50031-7",
-     "ref_type": "chapter",
-     "parse_confidence": 1.0
+     "year": 2015,
+     "venue": "CBE-Life Sciences Education",
+     "doi": "10.1187/cbe.14-09-0141",
+     "url": "https://doi.org/10.1187/cbe.14-09-0141",
+     "ref_type": "journal",
+     "parse_confidence": 1.0,
+     "parsed": true
     },
     "claims": [
      {
-      "claim_id": "C2",
-      "text": "Zimmerman (2000) developed a cyclical model of self-regulated learning in which metacognition plays a central role.",
-      "start": 644,
-      "end": 760,
+      "claim_id": "C1",
+      "text": "Van Vliet et al. (2015) followed the same students through a traditional course and a course with flipped classes, and found that flipped-class pedagogy enhanced critical thinking, task value and peer learning.",
+      "start": 435,
+      "end": 646,
       "ref_ids": [
        "R5"
       ],
@@ -539,15 +720,17 @@
     ],
     "match": {
      "source": "crossref",
-     "id": "10.1016/b978-012109890-2/50031-7",
-     "doi": "10.1016/b978-012109890-2/50031-7",
-     "title": "Attaining Self-Regulation",
+     "id": "10.1187/cbe.14-09-0141",
+     "doi": "10.1187/cbe.14-09-0141",
+     "title": "Flipped-Class Pedagogy Enhances Student Metacognition and Collaborative-Learning Strategies in Higher Education But Effect Does Not Persist",
      "authors": [
-      "Zimmerman, B"
+      "van Vliet, E",
+      "Winnips, J",
+      "Brouwer, N"
      ],
-     "year": 2000,
-     "venue": "Handbook of Self-Regulation",
-     "url": "https://doi.org/10.1016/b978-012109890-2/50031-7",
+     "year": 2015,
+     "venue": "CBE—Life Sciences Education",
+     "url": "https://doi.org/10.1187/cbe.14-09-0141",
      "score": 1.0,
      "field_diffs": {}
     },
@@ -555,17 +738,30 @@
     "retraction": null,
     "support": [
      {
-      "claim_id": "C2",
-      "verdict": "NO_ACCESS",
-      "confidence": "low",
-      "evidence": null,
-      "explanation": "No accessible text found for this source."
+      "claim_id": "C1",
+      "verdict": "SUPPORTED",
+      "confidence": "medium",
+      "evidence": {
+       "quote": "On the basis of the validated Motivated Strategies for Learning Questionnaire (MSLQ), we found that flipped-class pedagogy enhanced the MSLQ components critical thinking, task value, and peer learning.",
+       "location": "",
+       "basis": "abstract_only",
+       "nli": {
+        "entailment": 4.0578994230600074e-05,
+        "contradiction": 0.0029543349519371986,
+        "neutral": 0.997005045413971
+       },
+       "quote_verified": true
+      },
+      "explanation": "The text directly confirms that the study followed the same students in both traditional and flipped courses and found enhancements in critical thinking, task value, and peer learning."
      }
     ],
-    "reviewed": null
+    "reviewed": null,
+    "note": null
    }
   ],
   "degraded_sources": [],
-  "text": "Metacognition and Self-Regulated Learning in Higher Education\n\nMetacognition-the capacity to think about one's own thinking-has emerged as one of the strongest predictors of academic success in higher education. This literature review synthesizes evidence on metacognitive interventions and their transfer effects across disciplines.\n\nFlavell (1979) introduced the term metacognition and distinguished between metacognitive knowledge (what a learner knows about cognition) and metacognitive regulation (how a learner monitors and controls cognitive processes). This foundational distinction continues to frame empirical research in the field.\n\nZimmerman (2000) developed a cyclical model of self-regulated learning in which metacognition plays a central role. According to this model, students who plan, monitor, and reflect on their learning outperform those who engage with material passively. Zimmerman's model has been validated in university samples across mathematics, science, and writing.\n\nA meta-analysis by Dignath and Büttner (2008) examined 74 studies on self-regulation training in primary and secondary school and reported an average effect size of d = 0.69. Although their sample was not limited to higher education, the magnitude of effects supports the view that metacognitive strategy instruction is among the more powerful educational interventions available.\n\nSchraw and Dennison (1994) developed the Metacognitive Awareness Inventory (MAI), a widely used self-report measure of metacognitive knowledge and regulation. Subsequent research using the MAI has confirmed its predictive validity for GPA and course performance in undergraduate populations (Coutinho, 2007).\n\nTaken together, this evidence supports the integration of explicit metacognitive instruction into university curricula, particularly in first-year courses where students transition from externally regulated high school environments to the greater autonomy of higher education."
+  "text": "Metacognition and Self-Regulated Learning in Higher Education\n\nMetacognition, the capacity to think about one's own thinking, is increasingly treated as a core skill in higher education. This short review summarises recent evidence on how teaching methods, feedback and learning contexts relate to students' metacognitive and self-regulatory strategies.\n\nTeaching methods can shift students' learning strategies, at least for a while. Van Vliet et al. (2015) followed the same students through a traditional course and a course with flipped classes, and found that flipped-class pedagogy enhanced critical thinking, task value and peer learning. However, these effects were not long-lasting, so the authors recommend repeating flipped classes across a curriculum.\n\nThe learning context also matters. Acosta-Gonzaga and Ramírez-Arellano (2021) compared blended and face-to-face courses and found that positive emotions played a significant role in blended learning but not in face-to-face learning, while help-seeking and peer learning were relevant only in the blended setting.\n\nFeedback is another route to self-regulation. In a study of 278 university students, Brown et al. (2016) found that students who reported using feedback showed stronger self-regulated learning and higher grade point averages.\n\nMetacognition is also linked to critical thinking. Rivas et al. (2022) argue that metacognition plays a crucial role in developing critical thinking at university, and they present an intervention proposal to develop both critical thinking and metacognitive skills.\n\nFinally, interest in these skills has spread to computing. Loksa et al. (2022) carried out a systematic review of metacognition and self-regulation research in programming education and discussed theories from psychology and education that have yet to be applied to programming.\n\nTaken together, these studies suggest that metacognitive strategies can be taught and supported, but that one-off interventions fade unless they are repeated.",
+  "uncited": [],
+  "unlisted": []
  }
 }
