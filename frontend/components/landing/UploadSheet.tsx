@@ -21,6 +21,7 @@ export function UploadSheet() {
   const [over, setOver] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [waking, setWaking] = useState(false);
   const input = useRef<HTMLInputElement>(null);
 
   const pick = (f: File | undefined) => {
@@ -35,6 +36,7 @@ export function UploadSheet() {
     e.preventDefault();
     if (!file && !text.trim()) { setError("Add a file or paste the essay first."); return; }
     setBusy(true); setError(null);
+    const wake = setTimeout(() => setWaking(true), 5000); // free Render instance sleeps when idle
     try {
       const fd = new FormData();
       fd.append("mode", mode);
@@ -43,6 +45,9 @@ export function UploadSheet() {
     } catch (err) {
       setError(err instanceof Error ? err.message : "Verity couldn’t start the check.");
       setBusy(false);
+    } finally {
+      clearTimeout(wake);
+      setWaking(false);
     }
   };
 
@@ -122,6 +127,11 @@ export function UploadSheet() {
           <button type="submit" className="btn-primary" disabled={busy}>
             <span className="btn-label">{busy ? "Starting the check…" : "Check citations"}</span>
           </button>
+          {waking && (
+            <p role="status" className="font-serif text-base text-graphite">
+              Waking the free server, this can take about a minute. <a href="#desk-title" className="text-ink underline">Open a sample</a> in the meantime.
+            </p>
+          )}
           {error && <p role="alert" className="font-serif text-base" style={{ color: "rgb(var(--v-notfound))" }}>{error}</p>}
         </div>
       </div>

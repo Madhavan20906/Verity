@@ -158,6 +158,24 @@ VERITY_INTEGRATION=1 pytest tests/integration/  # end-to-end, needs API keys
 
 ## Benchmark
 
+Source verdicts on 53 unique references (repeated rows counted once), from `backend/benchmark/results/latest.json`:
+
+| | Value |
+|---|---|
+| Accuracy | 92.5% |
+| Precision / recall at flagging a problem citation | 0.933 / 0.933 |
+| Untouched dev split, before matcher fixes (2 Dec 2026) | 76.9% |
+| Later run with OpenAlex answering every search | same 92.5% accuracy, F1 0.903 (two grey-literature items marked "details differ") |
+
+| Class | n | Correct | Accuracy |
+|---|---|---|---|
+| Real papers (should pass) | 28 | 28 | 100% |
+| Fabricated (should be not found) | 5 | 5 | 100% |
+| Wrong details (should be flagged) | 10 | 9 | 90% |
+| Books and reports (should be not indexed) | 10 | 7 | 70% |
+
+This is a development-set figure: every item was inspected while fixing matcher bugs. **Claim support is not measured**, because the dataset's support labels are auto-generated and not yet checked by a person.
+
 ```bash
 cd backend
 python scripts/build_benchmark.py   # builds benchmark/dataset.json
