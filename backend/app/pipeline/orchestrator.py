@@ -18,7 +18,7 @@ from ..models.verdicts import Confidence, SourceVerdict, SupportVerdict
 from ..store.db import append_event, get_job, update_job
 from .aggregate import build_summary, sort_by_severity
 from .ingest import IngestResult, ingest
-from .link_claims import link_claims
+from .link_claims import link_claims, unlisted_citations
 from .parse_refs import parse_references
 from .resolve import outage
 from .resolve.crossref import FULL_RETRACTION
@@ -93,6 +93,7 @@ async def run_pipeline(
 
         # 4. Link claims
         claims, uncited = link_claims(body, refs)
+        job_data["uncited"], job_data["unlisted"] = uncited, unlisted_citations(body, refs)
         # Save the body now so the report can typeset the essay while citations stream in.
         job_data["text"] = body
         await update_job(job_id, job_data)
@@ -175,6 +176,7 @@ async def run_pipeline(
         results = sort_by_severity(list(citation_results))
 
         summary = build_summary(results)
+        summary.uncited = len(uncited)
         await emit_event("job.completed", {"summary": summary.model_dump()})
 
         job_data.update({

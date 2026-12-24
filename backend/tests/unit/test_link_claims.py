@@ -136,3 +136,18 @@ def test_a_follow_on_with_its_own_citation_is_not_merged():
     refs = [_ref("r1", ["Cooper, H."], 2006), _ref("r2", ["Smith, J."], 2010)]
     claims, _ = link_claims("Cooper (2006) reviewed 60 studies. They found gains (Smith, 2010).", refs)
     assert [c.text for c in claims] == ["Cooper (2006) reviewed 60 studies.", "They found gains (Smith, 2010)."]
+
+
+def test_citations_missing_from_the_reference_list_are_reported():
+    from app.pipeline.link_claims import unlisted_citations
+
+    refs = [_ref("r1", ["Cooper, H."], 2006), _ref("r2", ["Hviid, A."], 2019)]
+    body = ("Homework helps (Cooper, 2006; Smith, 2020). Lee et al. (2019) disagreed. In January (2020) a review "
+            "appeared. Vaccines are safe (Hviid et al., 2019, p. 4). See also [3] and [1].")
+    assert unlisted_citations(body, refs) == ["(Smith, 2020)", "Lee et al. (2019)", "[3]"]
+
+
+def test_references_never_cited_are_returned():
+    refs = [_ref("r1", ["Cooper, H."], 2006), _ref("r2", ["Hviid, A."], 2019)]
+    _, uncited = link_claims("Homework helps (Cooper, 2006).", refs)
+    assert uncited == ["r2"]

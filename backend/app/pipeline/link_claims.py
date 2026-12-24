@@ -76,6 +76,33 @@ def _parenthetical_refs(inner: str, ay_map: dict[tuple[str, str], str], refs: li
     return found
 
 
+def unlisted_citations(body: str, refs: list[ParsedReference]) -> list[str]:
+    """In-text citations that match no listed reference: "(Smith, 2020)" with no Smith 2020 in the list,
+    "Lee et al. (2019)", or "[7]" in a six-item list. A single-name narrative "Smith (2020)" is left out:
+    "January (2020)" looks the same."""
+    ay_map = _build_author_year_map(refs)
+    out: list[str] = []
+    for m in _PAREN_RE.finditer(body):
+        for piece in m.group(1).split(";"):
+            cite = _LOCATOR_RE.sub("", _SIGNAL_RE.sub("", piece.strip())).strip()
+            years = list(_YEAR_RE.finditer(cite))
+            if not years or not re.match(_NAME, cite) or not (key := _lead_surname(cite[: years[0].start()])):
+                continue
+            if not any(_find(key, y.group(1), ay_map) for y in years):
+                out.append(f"({cite})")
+    for m in _NARRATIVE_RE.finditer(body):
+        names = m.group(1)
+        if re.search(r"et\s+al\.|\band\b|&", names) and not any(
+            _lookup(names, y.group(1), ay_map) for y in _YEAR_RE.finditer(_LOCATOR_RE.sub("", m.group(2)))
+        ):
+            out.append(f"{names} ({m.group(2)})")
+    for m in _NUMERIC_RE.finditer(body):
+        nums = [n for part in re.split(r"[,;\s]+", m.group(1)) if (n := part.split("-")[0].split("–")[0]).isdigit()]
+        if any(int(n) > len(refs) for n in nums):
+            out.append(m.group(0))
+    return list(dict.fromkeys(out))
+
+
 _SUFFIX_RE = re.compile(r"\((\d{4}[a-z])\)")
 
 

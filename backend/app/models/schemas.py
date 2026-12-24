@@ -112,6 +112,8 @@ class Job(BaseModel):
     recorded_at: str | None = None  # set when a built-in sample is replayed from a saved run
     recorded_nli: bool | None = None  # whether that saved run used the local NLI model
     degraded_sources: list[str] = Field(default_factory=list)
+    uncited: list[str] = Field(default_factory=list)  # ref_ids listed but never cited in the text
+    unlisted: list[str] = Field(default_factory=list)  # in-text citations that match no listed reference
     error: str | None = None
     # "Read it before you cite it" results by ref_id; stored on the job so they expire and delete with it.
     repairs: dict[str, dict] = Field(default_factory=dict)

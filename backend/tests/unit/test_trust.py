@@ -282,3 +282,22 @@ async def test_only_a_full_retraction_is_stamped_retracted(database, monkeypatch
     result = done.results[0]
     assert result.source_verdict == verdict and result.retraction["type"] == notice_type
     assert (result.support[0].verdict == SupportVerdict.SUPPORTED) == judged
+
+
+async def test_report_lists_uncited_and_unlisted_citations(database, monkeypatch):
+    refs = [_ref(title=MATCH.title, authors=["Wakefield, A."], year=1998, doi="10.1/w"),
+            _ref(title="Reading speed among adults", authors=["Okafor, L."], year=2001)]
+    refs[1].ref_id = "R2"
+
+    async def parse(*_, **__):
+        return refs
+
+    async def found(r):
+        return None, SourceVerdict.NOT_FOUND, None, None, None
+
+    monkeypatch.setattr(orchestrator, "parse_references", parse)
+    monkeypatch.setattr(orchestrator, "resolve", found)
+    job = _job()
+    await db.upsert_job(job["job_id"], job)
+    done = await orchestrator.run_pipeline(job["job_id"], raw_text="A claim (Wakefield, 1998). Another (Smith, 2020).\n\nReferences\n\nWakefield")
+    assert done.uncited == ["R2"] and done.unlisted == ["(Smith, 2020)"] and done.summary.uncited == 1

@@ -116,6 +116,10 @@ export interface Job {
   /** Whether that saved run used the local NLI model as well as Gemini. */
   recorded_nli?: boolean | null;
   degraded_sources: string[];
+  /** ref_ids listed in the references but never cited in the text. */
+  uncited?: string[];
+  /** In-text citations that match no listed reference, as written ("(Smith, 2020)", "[7]"). */
+  unlisted?: string[];
   error: string | null;
   /** "Read it before you cite it" results by ref_id. */
   repairs?: Record<string, Repair>;

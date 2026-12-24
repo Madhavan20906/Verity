@@ -408,6 +408,21 @@ export default function CheckPage({ params }: { params: Promise<{ id: string }> 
         </div>
       ) : null}
 
+      {completed && (job?.unlisted?.length || job?.uncited?.length) ? (
+        <div className="wrap">
+          <div className="mt-2 space-y-1 border-l-2 pl-3 font-serif text-base" style={{ borderColor: pigment("METADATA_MISMATCH") }}>
+            {job.unlisted?.length ? (
+              <p><span className="font-semibold">Cited but not listed:</span> {job.unlisted.join(", ")}. These appear in the text but match nothing in the reference list.</p>
+            ) : null}
+            {job.uncited?.length ? (
+              <p><span className="font-semibold">Listed but never cited:</span>{" "}
+                {job.uncited.map((id) => { const raw = job.results.find((r) => r.ref.ref_id === id)?.ref.raw ?? ""; return `${id} (${raw.slice(0, 60)}${raw.length > 60 ? "…" : ""})`; }).join("; ")}.
+              </p>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+
       <main id="main" className="wrap pb-28 pt-6 xl:pb-16">
         {search !== null && (
           <div className="no-print mb-4 flex max-w-xl items-end gap-3">
