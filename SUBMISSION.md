@@ -1,96 +1,112 @@
-# SLAY HACKS 2026 — Submission Checklist
+# SLAY HACKS 2026 — Submission
 
-**Project:** Verity — Citation Verification at Scale  
-**Deadline:** December 7, 2026 per the rules (Devpost banner shows Dec 26, 2026 03:30 IST; target Dec 7 to be safe)  
+**Project:** Verity: every citation, checked against the source
+**Deadline:** 26 December 2026, 03:30 IST (Devpost)
 **Team:** Madhavan P (solo)
+**Live demo:** https://verity-bay-two.vercel.app
+**Source:** https://github.com/Madhavan20906/Verity
 
 ---
 
-## Pre-submission checklist
+## Checklist
 
 ### Code quality
 - [x] 255 unit tests pass (`pytest tests/unit -v`)
-- [x] `ruff check app tests` — no errors
-- [x] `mypy app --ignore-missing-imports` — no errors
-- [x] `npm run typecheck` — no errors
-- [x] `npm run build` — succeeds with NEXT_PUBLIC_API_URL set
+- [x] `ruff check app tests`, `mypy app`: clean
+- [x] Frontend lint, typecheck, segment tests, 44/44 contrast pairs, production build: pass
+- [x] CI green on `main`
 
-### Security
-- [x] `.env` in `.gitignore` — no secrets committed
-- [x] `.env.example` with placeholder values only
-- [x] Security headers middleware (CSP, X-Frame-Options, etc.)
-- [x] Rate limiting via slowapi: 5 checks/minute and 30/day per connection; repairs separately 10/minute and 60/day; 429 shows a plain message
-- [x] Input validation: file size limit (10 MB), word limit (15,000)
-
-### Features
-- [x] PDF / DOCX / plain-text ingestion
-- [x] Reference section detection (regex + LLM fallback)
-- [x] LLM reference parsing (Gemini Flash, batched)
-- [x] In-text citation linking (numeric + author-year)
-- [x] Source resolution (Crossref + OpenAlex + Semantic Scholar)
-- [x] Retraction check (Crossref + OpenAlex)
-- [x] Evidence retrieval (Unpaywall OA PDF → abstract fallback)
-- [x] NLI scoring (DeBERTa-v3-base)
-- [x] Support judgment (NLI + Gemini Flash arbitration)
-- [x] SSE real-time streaming to browser
-- [x] "Read it before you cite it": on request, real papers for an unfindable citation (Crossref + OpenAlex, verified quotes) or a faithful rewrite of a misstated claim; saved for the chatbot sample so it replays without Gemini
-- [x] Every Gemini call has a 40 s limit and falls through the model chain
-- [x] Frontend "annotated manuscript": essay with hand-drawn marks on each cited claim, live ledger, evidence dossier per citation
-- [x] Keyboard shortcuts + command palette, verdict filters, teacher agree/override review, printable report
-- [x] Evaluation page (shows "no results yet" until the benchmark has run)
-- [x] Run benchmark with GEMINI_API_KEY and commit `backend/benchmark/results/latest.json`
-- [x] Merge `redesign/annotated-manuscript` into `main` and push
+### Security and privacy
+- [x] No secrets in the repo; `.env.example` has placeholders only
+- [x] CSP and security headers; 10 MB / 15,000-word limits
+- [x] Rate limits: 5 checks/min and 30/day per connection; repairs 10/min and 60/day
+- [x] Essays and reports deleted after 24 h, or at once with "Delete my data"
 
 ### Deploy
-- [x] Frontend on Vercel: https://verity-bay-two.vercel.app (auto-deploys from `main`)
-- [x] Backend on Render free tier (Blueprint `verity`): https://verity-backend-t0t0.onrender.com
-- [x] `/api/health` returns 200; CORS allows the Vercel origin
-- [x] Keep-alive workflow pings the backend every 10 min, through January (judging)
-- [x] Verify a sample essay runs end to end on the live site (replay and live re-run, 22 Dec)
-- [x] Add live demo URL to README
+- [x] Frontend on Vercel, auto-deploys from `main`
+- [x] Backend on Render free tier: https://verity-backend-t0t0.onrender.com (`/api/health` → 200)
+- [x] Keep-alive workflow scheduled every 10 minutes through January, though GitHub often runs it hours late; the first check after the backend sleeps takes about a minute to wake it
+- [x] Samples bundled with the frontend: they open even while the backend sleeps
+- [x] Audit essay run on the live site after the final deploy (24 Dec): Taylor details differ + contradicted, Quill not found with the wrong-DOI note, Hviid and Cooper verified + supported
 
 ### Submission
-- [ ] Record 3-minute demo video
-- [ ] Submit project URL to hackathon platform
-- [ ] Add demo video link to README
+- [x] README with screenshots, architecture, evaluation and limitations
+- [ ] Record the 3-minute demo video
+- [ ] Add the video link to Devpost (and to the README header)
+- [ ] Submit on Devpost
+
+> Don't push to `main` during judging: every push redeploys Render, which clears saved reports and makes the next check wait for a cold start.
 
 ---
 
-## Demo script (3 minutes)
+## Demo
 
-1. **[0:00] The problem (20 s).** AI tools invent references that look real; teachers can't check 30 essays × 15 citations by hand.
-2. **[0:20] Landing page.** Show the specimen: a marked-up essay page, the proofreader's stamp.
-3. **[0:35] Open the "AI chatbot answer" sample (vaccines and autism).** Marks appear on the essay as each citation resolves over SSE; the ledger fills with every kind of problem.
-4. **[1:00] The contradicted claim.** Click "Hviid et al. (2019)": the essay says MMR raised autism risk by 20%; the source says hazard ratio 0.93. Side by side.
-5. **[1:25] Read it before you cite it.** On the Hviid slip press "Suggest faithful wording": the rewrite uses only the quote's numbers. On the invented study press "Find real sources": Verity searched Crossref and OpenAlex and says no paper supports that claim, instead of inventing one.
-6. **[1:50] The retracted and fabricated ones.** Wakefield 1998 gets the RETRACTED stamp with a link to the 2010 notice; the invented "Henderson & Okafor" study is in no index. Then Madsen: real paper, wrong year, claim still supported.
-7. **[2:15] Teacher workflow.** Filter by verdict, keyboard through flags (j/k), agree or override a verdict (a/o), print the report.
-8. **[2:35] /eval and /about.** Benchmark numbers, then the limits: verification not accusation, no AI-text detection, essays deleted after 24 h.
+See final video.
 
 ---
 
-## Devpost write-up (paste into the submission form)
+## Devpost write-up (paste into the form)
 
-**1. Name & overview.** Verity checks every citation in an essay against the scholarly record (does the paper exist, are the details right, has it been retracted, does it actually say what the essay claims) and shows the result as a proofreader's marked-up manuscript. Every Supported, Partly supported or Contradicted verdict comes with the quote behind it.
+### Tagline
+Every citation, checked against the source. Verity finds each paper an essay cites, checks it's real and correctly described, flags retractions, and reads the paper to see whether it says what the essay claims, with the quote to prove it.
 
-**2. Problem & solution.** Students increasingly hand in essays whose references were generated by AI: plausible titles, real-sounding authors, papers that don't exist, or real papers cited for claims they never make. Teachers have no practical way to check hundreds of references by hand, and AI-text detectors are unreliable and biased against non-native writers. Verity is for teachers and students: it verifies the *citations*, not the *writer*, and every Supported, Partly supported or Contradicted verdict comes with the quote behind it, so a human makes the final call.
+### Inspiration
+AI writing tools produce references that look perfect: plausible titles, real-sounding authors, believable journals, sometimes a DOI. Some of those papers don't exist. Others are real, but the sentence citing it says something the paper never said, or the opposite of what it found. That second kind passes every "does this DOI resolve?" check and quietly survives into essays and theses.
 
-**3. AI implementation.**
-- **Gemini Flash** parses messy reference lists into structured records, links in-text citations to the sentences that make claims, and arbitrates borderline support judgments.
-- **DeBERTa-v3 NLI** (`cross-encoder/nli-deberta-v3-base`) scores whether passages from the source entail, contradict or are neutral to the claim.
-- **bge-small-en-v1.5** embeddings pick the most relevant passages from open-access full text (via Unpaywall) or abstracts.
-- **Read it before you cite it (on request):** for an unfindable citation Gemini writes three search queries, Crossref and OpenAlex supply the candidate papers, and the same evidence + judge code keeps only papers with a verified supporting quote (at most three). For a misstated claim it suggests wording that says only what the verified quote says. The AI never supplies a paper and never edits the essay.
-- **Deterministic checks** for existence and metadata: Crossref, OpenAlex and Semantic Scholar, plus retraction notices. Fuzzy matching turns fabricated references into "Did you mean…?" suggestions.
-- **Responsible use:** abstains (`NO_ACCESS` / `NEEDS_REVIEW`) rather than guessing, no single "integrity score", no AI-authorship detection, essays expire after 24 h (expired reports are refused at once and swept hourly) and are never used for training; checks and repairs are rate limited per connection; an index or Gemini outage is reported as "couldn't check", never as "not found" or "no papers exist".
+Teachers can't read 450 papers to grade 30 essays, and the usual substitute, AI-text detection, answers a different question unreliably and is biased against non-native English writers. I wanted a tool that checks the **citations**, not the **writer**, and shows its evidence every time.
 
-**4. Working demo.** https://verity-bay-two.vercel.app (built-in sample essays, no sign-up). Samples replay a saved run of the real pipeline, so they open in seconds; the report says it is a saved run and has a "Re-run it live" button. Pasted or uploaded essays always run live. The backend runs on Render's free tier, so the first check after it has been idle takes about a minute to wake. Disclosure: free hosting has 512 MB RAM, so the hosted demo skips the local DeBERTa/bge models and lets Gemini judge claim support alone (it abstains with NEEDS_REVIEW if Gemini is unavailable). The full NLI pipeline runs with `docker compose up` (README).
+### What it does
+Upload or paste an essay (text, PDF or Word). For every reference, Verity answers four questions:
 
-**Accuracy.** Source verdicts are 92.5% correct (precision and recall 0.933 at flagging problem citations) on 53 unique references: real, metadata-corrupted, fabricated and grey-literature. A later run, with OpenAlex answering every search, gave the same 92.5% accuracy but F1 0.903, because two grey-literature items were marked 'details differ'. All 28 real papers passed with no false flag and all 5 fabricated ones were caught. This is a development-set figure: matcher bugs were fixed after inspecting errors on every item, and before those fixes the untouched dev split scored 76.9%. Claim-support accuracy and repair suggestions are not yet measured.
+1. **Does the paper exist?** DOI lookup, then title search across Crossref, OpenAlex and Semantic Scholar at once, with fuzzy matching.
+2. **Is it described correctly?** Title, authors, year, venue and DOI compared field by field. It catches a real DOI pasted onto an invented paper, and a title with its "not" removed.
+3. **Has it been retracted?** Crossref notices (including Retraction Watch data) and OpenAlex.
+4. **Does it support the claim?** It reads the paper's open-access full text or abstract, scores passages with an NLI model, and asks Gemini to judge. Gemini must quote the source, and Verity checks the quote appears in the source word for word. No verified quote, no Supported, Partly supported or Contradicted verdict.
 
-**5. Screenshots.** Landing page, a live report mid-check, the evidence dossier, the printed report, the phone layout.
+Then **Read it before you cite it**, on request: real papers that support a claim whose citation couldn't be found (each with a verified quote), or a rewrite of a misstated claim that says only what the source says.
 
-**6. Source code.** https://github.com/Madhavan20906/Verity (README has setup and tests).
+The result is a **proofreader's marked-up manuscript**: a hand-drawn mark on every cited sentence, a ledger of verdicts, an evidence dossier sorted most serious first, and a thread from each claim to the passage that judges it. Teacher and Student views, agree/override review, keyboard shortcuts and a printable referee's report are included.
 
-**7. Video.** <YouTube link> (follow the demo script above).
+### How I built it
+- **Backend:** FastAPI with a background pipeline that streams every step to the browser over Server-Sent Events, and SQLite for jobs, events and caches (everything expires after 24 h).
+- **Pipeline:** ingest (PyMuPDF, python-docx, with PDF line-break repair) → find the reference list → Gemini parses references (regex fallback) → deterministic claim linking (numeric, author-year, narrative, MLA, follow-on sentences, per-source parts of multi-citation sentences) → resolve across three indexes with a weighted matcher → retraction check → evidence (OpenAlex/Unpaywall open-access PDF, then abstracts from OpenAlex, Europe PMC or Semantic Scholar) → NLI + Gemini judging with verbatim quote verification.
+- **Frontend:** Next.js 15, React 19, Tailwind and Motion, designed as an annotated manuscript rather than a dashboard. Verdicts use distinct proofreader's marks, so they survive grayscale and print.
+- **Free everywhere:** Vercel, Render's free tier, Gemini's free tier, and open scholarly APIs. Sample reports are bundled with the site and replay in the browser, so they work even when the free backend is asleep.
 
-**Built with:** Python, FastAPI, SSE, SQLite, PyTorch, Hugging Face Transformers, sentence-transformers, Gemini API, Crossref, OpenAlex, Semantic Scholar, Unpaywall, Next.js, React, Tailwind CSS, Motion.
+### AI implementation
+- **Gemini** (3.5 Flash-Lite → 3.1 Flash-Lite → Flash fallback chain, 40 s limit per call) parses messy reference lists into structured records, finds the reference section in unusual layouts, judges claim support, writes search queries for repairs, and writes faithful rewrites.
+- **DeBERTa-v3 NLI** (`cross-encoder/nli-deberta-v3-base`) scores passages first; confident entailment skips the Gemini call. A contradiction is never reported on NLI alone.
+- **bge-small-en-v1.5** embeddings pick the passages closest to the claim from full text.
+- **Guardrails that make the AI trustworthy:** the judge must quote the source verbatim, and the quote is checked; each source is judged only on its own part of a shared sentence; abstract-only evidence is capped at medium confidence; the AI never supplies a paper (repairs come only from index results, each with a verified quote); a rewrite that adds a number the quote lacks is refused.
+- **Deterministic where it can be:** existence, metadata, retractions and citation linking use no LLM at all.
+
+### Challenges I ran into
+- **Outages that look like fabrication.** A timed-out search looks exactly like "this paper doesn't exist". I built outage tracking so that a reference is only called *not found* when Crossref and at least one other index actually answered; otherwise it's *couldn't check*.
+- **PDFs.** Hanging indents disappear, words and DOIs break across lines, and "van Vliet" starts with a lowercase letter. Each case got a real-PDF test.
+- **Judging the right claim.** In "X (Hviid, 2019), but Y (Cooper, 2006)", judging Cooper on the whole sentence made a correct citation look partly supported. I now split each sentence into per-source parts in code.
+- **Free-tier limits.** 512 MB RAM means no local models on the host, and Gemini Flash allows 20 free requests a day. I measured the backup models (3 cold-cache runs each) and put the most reliable one with a 500/day quota first.
+
+### Accomplishments I'm proud of
+- **92.5% source-verdict accuracy** on 53 references: all 28 real papers passed with no false flag, and every fabricated reference was caught (5 of 5). Reported honestly as a development-set figure (the untouched split scored 76.9% before matcher fixes).
+- An AI system that **abstains instead of bluffing**: *No access*, *Needs review* and *Couldn't check* are first-class verdicts.
+- 255 unit tests, CI on every push, and a decision log explaining the trade-offs.
+
+### What I learned
+Trust comes from showing the evidence, not from a score. The most valuable feature turned out to be the plainest: putting the essay's sentence next to the paper's own words.
+
+### What's next
+A human-labelled claim-support benchmark, a class view that summarises a whole class's citation problems, library-proxy access for paywalled full text, and a browser extension that checks citations as students write.
+
+### Accuracy and limits (disclosure)
+Source verdicts: 92.5% accuracy, precision and recall 0.933, on 53 unique references (real, detail-corrupted, fabricated, books and reports). Claim-support accuracy is not yet benchmarked: the support labels are auto-generated and not human-checked. The hosted demo runs on 512 MB, so live checks use Gemini without the local NLI model; samples were recorded with the full pipeline, and the report says which ran. Paywalled papers are judged on their abstract only, and labelled so. Built with AI coding assistance (Claude); design decisions, testing and review are mine.
+
+### Built with
+Python, FastAPI, Server-Sent Events, SQLite, PyMuPDF, python-docx, rapidfuzz, PyTorch, Hugging Face Transformers, sentence-transformers, Google Gemini API, Crossref, OpenAlex, Semantic Scholar, Europe PMC, Unpaywall, Next.js, React, TypeScript, Tailwind CSS, Motion, Vercel, Render, GitHub Actions.
+
+### Links
+- Live demo: https://verity-bay-two.vercel.app
+- Source: https://github.com/Madhavan20906/Verity
+- Video: *(add the YouTube link)*
+
+### Screenshots to upload
+`docs/screenshots/`: `contradiction.png` (lead image), `report.png`, `repair.png`, `landing.png`, `phone.png`, `eval.png`.

@@ -4,7 +4,7 @@ export const metadata: Metadata = { title: "Principles and limits — Verity" };
 
 const ARTICLES = [
   { title: "Verification, not accusation", body: "Verity checks sources. It never judges authorship or intent, and it says nothing about who wrote an essay or how. A flagged citation is often an honest mistake: a wrong year, a garbled title, a paper half-remembered from a lecture." },
-  { title: "Evidence or abstain", body: "Every support verdict rests on a quote from the source that Verity has matched against the source text. When it can’t read the source it says so, and the verdict is “no access”, never a guess." },
+  { title: "Evidence or abstain", body: "No verified quote, no Supported, Partly supported or Contradicted verdict: each rests on a quote that Verity has matched against the source text. When it can’t read the source it says so, and the verdict is “no access”, never a guess." },
   { title: "People decide", body: "Findings are for review. A teacher can agree with or override each one and add a note. Nothing is graded, reported or shared automatically." },
   { title: "Fair by design", body: "There is no AI-text detection; those tools misfire on non-native writers. Every essay gets the same checks, and the report shows its working so anyone can follow the reasoning." },
   { title: "Honest about limits", body: "The indexes Verity relies on are uneven, and the models that judge support make mistakes. The limits are listed below, and the evaluation reports the numbers as they came out." },
