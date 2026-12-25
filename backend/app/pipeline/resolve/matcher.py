@@ -49,18 +49,22 @@ _GROUP_WORDS = {"collaboration", "consortium", "group", "organization", "organis
                 "investigators", "initiative", "association", "society", "institute", "council", "agency"}
 
 
-def _group_vs_people(written: list[str], found: list[str]) -> bool:
+def _group_vs_people(ref: ParsedReference, match: SourceMatch) -> bool:
     """"Open Science Collaboration" is cited as one author, but OpenAlex lists its members by name. The two can't
-    be compared, so that is not a wrong author. Two group names are still compared as usual."""
+    be compared, so that is not a wrong author, but only when the full titles match: a group author must never let
+    a different paper through ("WHO. Ten threats to global health" vs "Ten threats…: Antimicrobial resistance").
+    Two group names are still compared as usual."""
     def is_group(name: str) -> bool:
         return "," not in name and len(name.split()) >= 2 and bool(_GROUP_WORDS & set(norm_for_match(name).split()))
-    return len(written) == 1 and is_group(written[0]) and bool(found) and not any(is_group(n) for n in found)
+    written, found = ref.authors, match.authors
+    return (len(written) == 1 and is_group(written[0]) and bool(found) and not any(is_group(n) for n in found)
+            and bool(ref.title and match.title) and norm_for_match(ref.title or "") == norm_for_match(match.title or ""))
 
 
-def _author_sim(written: list[str], found: list[str]) -> float:
+def _author_sim(written: list[str], found: list[str], skip: bool = False) -> float:
     ws = norm_authors(written)
     fs = norm_authors(found)
-    if not ws or _group_vs_people(written, found):
+    if not ws or skip:
         return 0.5  # no info — neutral
     # First author weighted ×2
     set(ws) & set(fs)
@@ -130,7 +134,7 @@ def _shortens(word: str, full: str) -> bool:
 
 def compute_score(ref: ParsedReference, candidate: SourceMatch) -> float:
     ts = _title_sim(ref.title, candidate.title)
-    au = _author_sim(ref.authors, candidate.authors)
+    au = _author_sim(ref.authors, candidate.authors, _group_vs_people(ref, candidate))
     yr = _year_sim(ref.year, candidate.year)
     ve = _venue_sim(ref.venue, candidate.venue)
     return 0.55 * ts + 0.20 * au + 0.15 * yr + 0.10 * ve
@@ -145,7 +149,7 @@ def compute_field_diffs(ref: ParsedReference, match: SourceMatch) -> dict[str, t
         diffs["year"] = (str(ref.year), str(match.year))
     if ref.venue and match.venue and _venue_sim(ref.venue, match.venue) < 0.70:
         diffs["venue"] = (ref.venue, match.venue)
-    if ref.authors and match.authors and not _group_vs_people(ref.authors, match.authors):
+    if ref.authors and match.authors and not _group_vs_people(ref, match):
         ws = norm_authors(ref.authors)
         fs = norm_authors(match.authors)
         if ws and ws[0] not in fs:

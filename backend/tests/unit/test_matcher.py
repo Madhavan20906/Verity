@@ -382,3 +382,12 @@ def test_group_author_still_differs_from_another_group_and_people_from_people():
     assert "first_author" in compute_field_diffs(_ref(_OSC, ["Open Science Collaboration"], 2015),
                                                  _match(_OSC, ["Many Labs Consortium"], 2015))
     assert "first_author" in compute_field_diffs(_ref(_OSC, ["Smith, J."], 2015), _match(_OSC, ["Alexander A. Aarts"], 2015))
+
+
+def test_group_author_never_lets_a_different_paper_through():
+    # Live sample 4: the WHO web page was matched to an article on one of the ten threats, Verified, then Unsupported.
+    ref = _ref("Ten threats to global health in 2019", ["World Health Organization"], 2019, ref_type="web")
+    other = _match("Ten threats to global health in 2019: Antimicrobial resistance",
+                   ["Rasha A. Mosbah", "Sabry Abd El-Salam"], 2019, source="openalex")
+    best, verdict, _ = pick_best(ref, [other])
+    assert best is None and verdict == SourceVerdict.UNVERIFIABLE_TYPE
