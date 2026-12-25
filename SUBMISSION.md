@@ -4,6 +4,7 @@
 **Deadline:** 26 December 2026, 03:30 IST (Devpost)
 **Team:** Madhavan P (solo)
 **Live demo:** https://verity-bay-two.vercel.app
+**Demo video:** https://youtu.be/hUe14QHnJ-s
 **Source:** https://github.com/Madhavan20906/Verity
 
 ---
@@ -31,8 +32,8 @@
 
 ### Submission
 - [x] README with screenshots, architecture, evaluation and limitations
-- [ ] Record the 3-minute demo video
-- [ ] Add the video link to Devpost (and to the README header)
+- [x] Record the demo video (3:10)
+- [x] Add the video link to Devpost (and to the README header)
 - [ ] Submit on Devpost
 
 > Don't push to `main` during judging: every push redeploys Render, which clears saved reports and makes the next check wait for a cold start.
@@ -41,7 +42,7 @@
 
 ## Demo
 
-See final video.
+Demo video (3:10): https://youtu.be/hUe14QHnJ-s
 
 ---
 
@@ -106,7 +107,7 @@ Python, FastAPI, Server-Sent Events, SQLite, PyMuPDF, python-docx, rapidfuzz, Py
 ### Links
 - Live demo: https://verity-bay-two.vercel.app
 - Source: https://github.com/Madhavan20906/Verity
-- Video: *(add the YouTube link)*
+- Video: https://youtu.be/hUe14QHnJ-s
 
 ### Screenshots to upload
 `docs/screenshots/`: `contradiction.png` (lead image), `report.png`, `repair.png`, `landing.png`, `phone.png`, `eval.png`.

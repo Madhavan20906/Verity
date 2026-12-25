@@ -12,7 +12,7 @@
 [![Tests](https://img.shields.io/badge/unit%20tests-262%20passing-2f6f4f)](#engineering-quality)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-**[Live demo](https://verity-bay-two.vercel.app)** · **[How it works](#how-it-works)** · **[Evaluation](#evaluation)** · **[Run it yourself](#run-it-yourself)** · Built for **[SLAY HACKS 2026](https://slayy-hacks.devpost.com/)**
+**[Live demo](https://verity-bay-two.vercel.app)** · **[Demo video](https://youtu.be/hUe14QHnJ-s)** · **[How it works](#how-it-works)** · **[Evaluation](#evaluation)** · **[Run it yourself](#run-it-yourself)** · Built for **[SLAY HACKS 2026](https://slayy-hacks.devpost.com/)**
 
 <img src="docs/screenshots/contradiction.png" alt="A Verity report: the essay claims Hviid et al. (2019) found MMR raised autism risk by 20%; a drawn thread links that sentence to the paper's own words, a hazard ratio of 0.93, and the verdict Contradicted." width="100%">
 
