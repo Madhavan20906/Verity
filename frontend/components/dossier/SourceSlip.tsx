@@ -4,17 +4,18 @@ import { StampRetracted } from "@/components/marks/StampRetracted";
 import type { ClaimView } from "@/lib/report";
 import { slipVerdict } from "@/lib/report";
 import type { CitationResult, Confidence, LocalReview, Repair } from "@/lib/types";
-import { BASIS_LABEL, CONFIDENCE_TALLY, SOURCE_NAME, VERDICTS, pigment } from "@/lib/verdicts";
+import { BASIS_LABEL, CONFIDENCE_TALLY, SOURCE_NAME, VERDICTS, describeVerdict, pigment } from "@/lib/verdicts";
 import { CorrectionSlip } from "./CorrectionSlip";
 import { EvidenceClipping } from "./EvidenceClipping";
 import { RepairPanel } from "./RepairPanel";
 import { ReviewControls } from "./ReviewControls";
 import { SignalsPanel } from "./SignalsPanel";
 
+/** Confidence in a claim-support verdict. Existence, details and retractions are lookups, so they carry no tally. */
 function Tally({ confidence }: { confidence: Confidence }) {
   const n = CONFIDENCE_TALLY[confidence];
   return (
-    <span className="inline-flex items-center gap-[3px]" role="img" aria-label={`${confidence} confidence`}>
+    <span className="inline-flex items-center gap-[3px]" role="img" aria-label={`${confidence} confidence`} title={`Claim support: ${confidence} confidence`}>
       {[0, 1, 2].map((i) => (
         <span key={i} className={`h-[7px] w-[7px] rounded-full border border-ink ${i < n ? "bg-ink" : ""}`} />
       ))}
@@ -47,7 +48,7 @@ export function SourceSlip({ result, jobId, repair, claims, expanded, lit, dimme
   const v = slipVerdict(result);
   const style = VERDICTS[v];
   const sourceStyle = VERDICTS[result.source_verdict];
-  const worstSupport = result.support.find((s) => s.verdict === v) ?? result.support[0];
+  const headline = result.support.find((s) => s.verdict === v && s.verdict !== "NO_ACCESS");
   const retraction = result.retraction;
   const searchUrl = `https://search.crossref.org/search/works?q=${encodeURIComponent(result.ref.title ?? result.ref.raw.slice(0, 160))}&from_ui=yes`;
 
@@ -73,12 +74,12 @@ export function SourceSlip({ result, jobId, repair, claims, expanded, lit, dimme
             <span className="smallcaps text-graphite">· source {sourceStyle.label.toLowerCase()}</span>
           )}
           <span className="ml-auto flex items-center gap-2.5">
-            {worstSupport && <Tally confidence={worstSupport.confidence} />}
+            {headline && <Tally confidence={headline.confidence} />}
             <span className="mono text-xs text-graphite">{id}</span>
           </span>
         </span>
         <span className={`mt-2 block font-serif text-sm leading-snug text-ink ${expanded ? "" : "line-clamp-2"}`}>{result.ref.raw}</span>
-        {!expanded && <span className="mt-1.5 block text-sm text-graphite">{style.description}</span>}
+        {!expanded && <span className="mt-1.5 block text-sm text-graphite">{describeVerdict(v, degraded)}</span>}
       </button>
 
       {expanded && (
@@ -105,7 +106,7 @@ export function SourceSlip({ result, jobId, repair, claims, expanded, lit, dimme
 
           {result.note && <p className="border-l-2 border-rule pl-3 font-serif text-base">{result.note}</p>}
           <p className="text-sm text-graphite">
-            {sourceStyle.description}
+            {describeVerdict(result.source_verdict, degraded)}
             {result.match && (
               <> Matched in {SOURCE_NAME[result.match.source]}: <a className="text-ink underline" href={result.match.url} target="_blank" rel="noopener noreferrer"><cite className="not-italic">{result.match.title}</cite>{result.match.year ? ` (${result.match.year})` : ""}<span className="sr-only"> (opens in a new tab)</span></a>.</>
             )}
@@ -121,6 +122,7 @@ export function SourceSlip({ result, jobId, repair, claims, expanded, lit, dimme
                 <div className="flex items-center gap-2">
                   <VerdictMark verdict={s.verdict} size={16} />
                   <span className="smallcaps" style={{ color: pigment(s.verdict) }}>{sv.label}</span>
+                  {s.verdict !== "NO_ACCESS" && <Tally confidence={s.confidence} />}
                   {s.evidence && <span className="mono ml-auto text-2xs uppercase tracking-wide text-graphite">{BASIS_LABEL[s.evidence.basis]}</span>}
                 </div>
                 {claim && (

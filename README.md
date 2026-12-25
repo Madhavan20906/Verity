@@ -46,7 +46,7 @@
 No sign-up, no key, nothing to install.
 
 1. Open **[verity-bay-two.vercel.app](https://verity-bay-two.vercel.app)** and press **Check a sample essay**. This is a saved run of the real pipeline, bundled with the site, so it opens in seconds even while the free backend sleeps.
-2. Watch the marks land on the essay as each citation resolves. The ledger at the top counts verdicts: *2 verified · 1 details differ · 1 not found · 1 retracted · 1 not indexed · 2 supported · 1 contradicted*.
+2. Watch the marks land on the essay as each citation resolves. The ledger at the top counts verdicts: *2 verified · 1 details differ · 1 not found · 1 retracted · 1 not indexed · 2 supported · 1 contradicted · 3 no access*.
 3. Click **Hviid et al. (2019)**. The essay says the opposite of what the paper found. Read the sentence and the paper's own words side by side.
 4. Press **Suggest faithful wording** on that slip. You get a rewrite that says only what the verified quote says, next to the original.
 5. Click **Wakefield et al. (1998)** for the retraction stamp and a link to the notice. Then click **Henderson & Okafor (2021)**: the study doesn't exist, and **Find real sources** says plainly that no indexed paper supports that claim. It doesn't invent one.
@@ -314,7 +314,6 @@ Crossref `updated-by` / `update-to` relations (which carry Retraction Watch data
 
 - This is a **development-set** figure: every item was inspected while fixing matcher bugs. Before those fixes, the untouched dev split scored **76.9%** (2 December 2026).
 - A later run with OpenAlex answering every search gave the same 92.5% accuracy but F1 0.903 (two grey-literature items came out *details differ*).
-- Re-run after the latest matcher changes (one-year notes, venue aliases): **all 53 rows unchanged.**
 - **Claim support is not in the benchmark yet.** The dataset's support labels were generated automatically and haven't been checked by a person, and we won't publish a number we can't stand behind.
 
 ### Claim support: regression essay

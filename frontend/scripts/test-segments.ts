@@ -1,6 +1,7 @@
 // Self-check for lib/segments.ts. Run: node scripts/test-segments.ts
 import assert from "node:assert/strict";
 import { locate, toParagraphs } from "../lib/segments.ts";
+import { VERDICTS, describeVerdict } from "../lib/verdicts.ts";
 
 const text = "Title\n\nOne claim here (A, 2020). Plain.\n\nSecond para cites B.";
 const c1 = { id: "c1", start: text.indexOf("One"), end: text.indexOf(" Plain") };
@@ -18,4 +19,11 @@ assert.equal(paras.map((p) => p.segments.map((s) => s.text).join("")).join("|"),
 assert.deepEqual(locate(text, { start: 0, end: 5, text: "Title" }), { start: 0, end: 5 });
 assert.deepEqual(locate(text, { start: 99, end: 104, text: "Plain" }), { start: text.indexOf("Plain"), end: text.indexOf("Plain") + 5 });
 assert.equal(locate(text, { start: 0, end: 3, text: "absent" }), null);
-console.log("segments: ok");
+
+// "Not found" never credits an index that was down.
+assert.equal(describeVerdict("NOT_FOUND", []), VERDICTS.NOT_FOUND.description);
+assert.equal(describeVerdict("NOT_FOUND", ["Semantic Scholar"]), "Not found in Crossref or OpenAlex. Semantic Scholar was unavailable for part of this check.");
+assert.equal(describeVerdict("NOT_FOUND", ["OpenAlex", "Gemini"]), "Not found in Crossref or Semantic Scholar. OpenAlex was unavailable for part of this check.");
+assert.match(describeVerdict("NOT_FOUND", ["OpenAlex", "Semantic Scholar"]), /^Not found in Crossref and at least one other index\./);
+assert.equal(describeVerdict("VERIFIED", ["Semantic Scholar"]), VERDICTS.VERIFIED.description);
+console.log("segments and verdict copy: ok");

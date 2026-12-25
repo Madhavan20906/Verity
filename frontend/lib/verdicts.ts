@@ -114,3 +114,12 @@ export const CONFIDENCE_TALLY: Record<Confidence, number> = { high: 3, medium: 2
 export const BASIS_LABEL = { full_text: "Full text", abstract_only: "Abstract only", metadata_only: "Metadata only" } as const;
 
 export const SOURCE_NAME = { crossref: "Crossref", openalex: "OpenAlex", semantic_scholar: "Semantic Scholar" } as const;
+
+/** What a verdict means in this report. "Not found" names only the indexes that were up for the whole check. */
+export function describeVerdict(v: Verdict, degraded: string[]): string {
+  const down = v === "NOT_FOUND" ? ["OpenAlex", "Semantic Scholar"].filter((s) => degraded.includes(s)) : [];
+  if (down.length === 0) return VERDICTS[v].description;
+  if (down.length === 2) return "Not found in Crossref and at least one other index. OpenAlex and Semantic Scholar were unavailable for part of this check.";
+  const up = down[0] === "OpenAlex" ? "Semantic Scholar" : "OpenAlex";
+  return `Not found in Crossref or ${up}. ${down[0]} was unavailable for part of this check.`;
+}

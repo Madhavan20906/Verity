@@ -30,7 +30,7 @@ import {
   type ClaimView, type LiveState,
 } from "@/lib/report";
 import type { ClaimSpan, Job, LocalReview, SourceVerdict, SupportResult } from "@/lib/types";
-import { LEDGER, SOURCE_NAME, VERDICTS, pigment, type Verdict } from "@/lib/verdicts";
+import { LEDGER, SOURCE_NAME, VERDICTS, describeVerdict, pigment, type Verdict } from "@/lib/verdicts";
 
 const CommandPalette = dynamic(() => import("@/components/command/CommandPalette"), { ssr: false });
 
@@ -513,7 +513,7 @@ export default function CheckPage({ params }: { params: Promise<{ id: string }> 
                   />
                 }
               />
-              {completed && <PrintNotes results={results} claims={claims} reviews={reviews} />}
+              {completed && <PrintNotes degraded={job?.degraded_sources ?? []} results={results} claims={claims} reviews={reviews} />}
             </motion.div>
 
             <div aria-hidden="true" />
@@ -583,7 +583,7 @@ export default function CheckPage({ params }: { params: Promise<{ id: string }> 
 }
 
 /** Print only: every finding written out after the manuscript, like a referee’s notes. */
-function PrintNotes({ results, claims, reviews }: { results: ReturnType<typeof bySeverity>; claims: Map<string, ClaimView>; reviews: Record<string, LocalReview> }) {
+function PrintNotes({ results, claims, reviews, degraded }: { degraded: string[]; results: ReturnType<typeof bySeverity>; claims: Map<string, ClaimView>; reviews: Record<string, LocalReview> }) {
   return (
     <section className="print-only print-break mt-10">
       <h2 className="font-display text-xl">Referee notes</h2>
@@ -592,7 +592,7 @@ function PrintNotes({ results, claims, reviews }: { results: ReturnType<typeof b
           const v = slipVerdict(r);
           return (
             <li key={r.ref.ref_id} className="print-avoid border-t border-ink pt-2 font-serif text-[10.5pt]">
-              <p><strong className="font-sans text-[9pt] uppercase tracking-wider">{r.ref.ref_id} · {VERDICTS[v].label}</strong> — {VERDICTS[v].description}</p>
+              <p><strong className="font-sans text-[9pt] uppercase tracking-wider">{r.ref.ref_id} · {VERDICTS[v].label}</strong> — {describeVerdict(v, degraded)}</p>
               <p className="mt-1">{r.ref.raw}</p>
               {r.note && <p className="mt-1">{r.note}</p>}
               {r.retraction && <p className="mt-1">Notice: {String(r.retraction.type ?? "retraction").replace(/-/g, " ")}{r.retraction.url ? ` (${String(r.retraction.url)})` : ""}</p>}
