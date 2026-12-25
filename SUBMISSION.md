@@ -11,7 +11,7 @@
 ## Checklist
 
 ### Code quality
-- [x] 255 unit tests pass (`pytest tests/unit -v`)
+- [x] 257 unit tests pass (`pytest tests/unit -v`)
 - [x] `ruff check app tests`, `mypy app`: clean
 - [x] Frontend lint, typecheck, segment tests, 44/44 contrast pairs, production build: pass
 - [x] CI green on `main`
@@ -89,7 +89,7 @@ The result is a **proofreader's marked-up manuscript**: a hand-drawn mark on eve
 ### Accomplishments I'm proud of
 - **92.5% source-verdict accuracy** on 53 references: all 28 real papers passed with no false flag, and every fabricated reference was caught (5 of 5). Reported honestly as a development-set figure (the untouched split scored 76.9% before matcher fixes).
 - An AI system that **abstains instead of bluffing**: *No access*, *Needs review* and *Couldn't check* are first-class verdicts.
-- 255 unit tests, CI on every push, and a decision log explaining the trade-offs.
+- 257 unit tests, CI on every push, and a decision log explaining the trade-offs.
 
 ### What I learned
 Trust comes from showing the evidence, not from a score. The most valuable feature turned out to be the plainest: putting the essay's sentence next to the paper's own words.

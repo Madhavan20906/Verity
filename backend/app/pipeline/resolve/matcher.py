@@ -45,10 +45,22 @@ def _same_sense(a: str, b: str) -> bool:
             and sorted(w for w in ta if w.isdigit()) == sorted(w for w in tb if w.isdigit()))
 
 
+_GROUP_WORDS = {"collaboration", "consortium", "group", "organization", "organisation", "network", "committee",
+                "investigators", "initiative", "association", "society", "institute", "council", "agency"}
+
+
+def _group_vs_people(written: list[str], found: list[str]) -> bool:
+    """"Open Science Collaboration" is cited as one author, but OpenAlex lists its members by name. The two can't
+    be compared, so that is not a wrong author. Two group names are still compared as usual."""
+    def is_group(name: str) -> bool:
+        return "," not in name and len(name.split()) >= 2 and bool(_GROUP_WORDS & set(norm_for_match(name).split()))
+    return len(written) == 1 and is_group(written[0]) and bool(found) and not any(is_group(n) for n in found)
+
+
 def _author_sim(written: list[str], found: list[str]) -> float:
     ws = norm_authors(written)
     fs = norm_authors(found)
-    if not ws:
+    if not ws or _group_vs_people(written, found):
         return 0.5  # no info — neutral
     # First author weighted ×2
     set(ws) & set(fs)
@@ -133,7 +145,7 @@ def compute_field_diffs(ref: ParsedReference, match: SourceMatch) -> dict[str, t
         diffs["year"] = (str(ref.year), str(match.year))
     if ref.venue and match.venue and _venue_sim(ref.venue, match.venue) < 0.70:
         diffs["venue"] = (ref.venue, match.venue)
-    if ref.authors and match.authors:
+    if ref.authors and match.authors and not _group_vs_people(ref.authors, match.authors):
         ws = norm_authors(ref.authors)
         fs = norm_authors(match.authors)
         if ws and ws[0] not in fs:

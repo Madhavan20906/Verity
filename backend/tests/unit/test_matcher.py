@@ -364,3 +364,21 @@ def test_conference_short_names_match_the_indexed_name(written, indexed):
 ])
 def test_a_different_conference_is_still_a_venue_difference(written, indexed):
     assert "venue" in compute_field_diffs(_ref("A paper", venue=written), _match("A paper", venue=indexed))
+
+
+# --- Group authors ---
+
+_OSC = "Estimating the reproducibility of psychological science"
+
+
+def test_group_author_is_not_wrong_when_the_index_lists_its_members():
+    ref = _ref(_OSC, ["Open Science Collaboration"], 2015, "Science", "10.1126/science.aac4716")
+    found = _match(_OSC, ["Alexander A. Aarts", "Joanna E. Anderson"], 2015, "Science", "10.1126/science.aac4716", "openalex")
+    assert apply_doi_verdict(ref, found)[1] == SourceVerdict.VERIFIED
+    assert pick_best(ref, [found])[1] == SourceVerdict.VERIFIED
+
+
+def test_group_author_still_differs_from_another_group_and_people_from_people():
+    assert "first_author" in compute_field_diffs(_ref(_OSC, ["Open Science Collaboration"], 2015),
+                                                 _match(_OSC, ["Many Labs Consortium"], 2015))
+    assert "first_author" in compute_field_diffs(_ref(_OSC, ["Smith, J."], 2015), _match(_OSC, ["Alexander A. Aarts"], 2015))
