@@ -86,3 +86,48 @@ def test_in_source_accepts_sentences_joined_from_one_source():
     chunks = [("We studied all children. Methods were standard.", 0.5), ("There was no association.", 0.5)]
     assert _in_source("We studied all children. There was no association.", chunks)
     assert not _in_source("We studied all children. Vaccines caused autism.", chunks)
+
+
+TAYLOR = "The findings suggest that vaccinations are not associated with the development of autism or autism spectrum disorder."
+
+
+async def test_a_quote_that_cuts_off_a_not_is_not_vouched_for(monkeypatch):
+    # The judge quoted the source with its "not" cut off and answered Supported; that used to pass as verified.
+    monkeypatch.setattr(get_settings(), "local_models", False)
+    monkeypatch.setattr(get_settings(), "gemini_api_key", "test")
+
+    async def chunks(**_):
+        return [("Vaccines are widely studied. " + TAYLOR, 0.9)], EvidenceBasis.ABSTRACT_ONLY
+
+    async def llm(*_):
+        return {"verdict": "SUPPORTED", "explanation": "Stated.", "quote": "associated with the development of autism"}
+
+    monkeypatch.setattr(evidence, "retrieve_evidence", chunks)
+    monkeypatch.setattr(client, "generate_json", llm)
+    r = await support.judge_support(CLAIM, MATCH, abstract=TAYLOR)
+    assert r.verdict == SupportVerdict.NEEDS_REVIEW
+    assert r.evidence.quote == TAYLOR and r.evidence.quote_verified  # the whole sentence, "not" included
+
+
+async def test_a_fair_partial_quote_is_shown_as_its_full_sentence(monkeypatch):
+    monkeypatch.setattr(get_settings(), "local_models", False)
+    monkeypatch.setattr(get_settings(), "gemini_api_key", "test")
+
+    async def chunks(**_):
+        return [("Vaccines are widely studied. " + TAYLOR, 0.9)], EvidenceBasis.ABSTRACT_ONLY
+
+    async def llm(*_):
+        return {"verdict": "SUPPORTED", "explanation": "Stated.", "quote": "are not associated with the development of autism"}
+
+    monkeypatch.setattr(evidence, "retrieve_evidence", chunks)
+    monkeypatch.setattr(client, "generate_json", llm)
+    r = await support.judge_support(CLAIM, MATCH, abstract=TAYLOR)
+    assert r.verdict == SupportVerdict.SUPPORTED and r.evidence.quote == TAYLOR
+
+
+def test_expand_quote_handles_joined_sentences_and_contractions():
+    from app.pipeline.support import _expand_quote
+    chunks = [("We studied all children. Methods were standard.", 0.5), ("The vaccine didn't raise the risk.", 0.5)]
+    full, dropped = _expand_quote("We studied all children. raise the risk", chunks)
+    assert full == "We studied all children. The vaccine didn't raise the risk." and dropped
+    assert _expand_quote("didn't raise the risk", chunks) == ("The vaccine didn't raise the risk.", False)

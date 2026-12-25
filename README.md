@@ -9,7 +9,7 @@
 [![CI](https://github.com/Madhavan20906/Verity/actions/workflows/ci.yml/badge.svg)](https://github.com/Madhavan20906/Verity/actions)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://python.org)
 [![Next.js 15](https://img.shields.io/badge/Next.js-15-black)](https://nextjs.org)
-[![Tests](https://img.shields.io/badge/unit%20tests-257%20passing-2f6f4f)](#engineering-quality)
+[![Tests](https://img.shields.io/badge/unit%20tests-261%20passing-2f6f4f)](#engineering-quality)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 **[Live demo](https://verity-bay-two.vercel.app)** · **[How it works](#how-it-works)** · **[Evaluation](#evaluation)** · **[Run it yourself](#run-it-yourself)** · Built for **[SLAY HACKS 2026](https://slayy-hacks.devpost.com/)**
@@ -255,7 +255,7 @@ Crossref `updated-by` / `update-to` relations (which carry Retraction Watch data
 
 1. **NLI first.** `cross-encoder/nli-deberta-v3-base` scores each passage against the claim. Confident entailment (≥ 0.60) is accepted without spending a Gemini call.
 2. **Gemini judges the rest.** It gets the claim, the **part to judge**, the source's title, authors and year, and the numbered passages. It's told to judge only that source's part, to ignore the citation itself, to watch for correlation presented as causation, changed numbers and overgeneralised populations, and to copy a quote **verbatim**.
-3. **The quote is checked.** Every sentence of the judge's quote must appear in the source text. If it doesn't, the verdict becomes *Needs review*. A finding with no quote becomes *Needs review*. *Unsupported* is the only verdict that can stand without a quote.
+3. **The quote is checked.** Every sentence of the judge's quote must appear in the source text. If it doesn't, the verdict becomes *Needs review*. The quote is then widened to the full source sentence, which is what the report shows; if the judge's cut left out a negation (quoting *"associated with autism"* from *"not associated with autism"*), the verdict becomes *Needs review*. A finding with no quote becomes *Needs review*. *Unsupported* is the only verdict that can stand without a quote.
 4. **Never accuse on NLI alone.** An NLI "contradiction" with no second opinion becomes *Needs review*.
 5. **Resilient:** each Gemini call has a 40 s limit and falls through a chain of models. Answers are cached by prompt for a day, so re-running a sample costs nothing.
 </details>
@@ -352,7 +352,7 @@ python scripts/run_benchmark.py     # writes benchmark/results/latest.json (show
 
 ## Engineering quality
 
-- **257 unit tests**, no network needed: real PDFs built with PyMuPDF, mocked HTTP transports for every index, outage simulations, matcher edge cases, prompt-format checks, and a test that fails if the copy ever overclaims about quotes.
+- **261 unit tests**, no network needed: real PDFs built with PyMuPDF, mocked HTTP transports for every index, outage simulations, matcher edge cases, prompt-format checks, and a test that fails if the copy ever overclaims about quotes.
 - **CI on every push:** `ruff`, `mypy`, `pytest`, ESLint, TypeScript, a 44-pair colour-contrast check, segment tests, the production build, and a Docker build.
 - **Honest failure modes,** each with tests: index outage → *couldn't check*; Gemini outage → *needs review*; quote not in source → *needs review*; unreadable file → refused; expired report → refused.
 - **Security:** CSP and security headers, file size and word limits, per-IP rate limits, no secrets in the repo, API keys sent only in headers and never logged.
@@ -415,7 +415,7 @@ python scripts/verity_check.py samples/sample1_homework.txt
 
 ```bash
 cd backend
-pytest tests/unit/ -v                           # 257 unit tests, no network
+pytest tests/unit/ -v                           # 261 unit tests, no network
 VERITY_INTEGRATION=1 pytest tests/integration/  # end-to-end, needs API keys
 
 cd frontend
@@ -493,7 +493,7 @@ verity/
 │   ├── benchmark/          53-reference benchmark and results
 │   ├── samples/            4 essays and their recorded runs
 │   ├── scripts/            CLI, benchmark, sample recorders
-│   └── tests/              257 unit + 3 integration tests
+│   └── tests/              261 unit + 3 integration tests
 ├── frontend/
 │   ├── app/                pages: landing, /check/[id], /eval, /about
 │   ├── components/         manuscript, marks, ledger, dossier, thread, command palette

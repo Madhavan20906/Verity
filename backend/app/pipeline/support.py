@@ -93,6 +93,36 @@ def _in_source(quote: str, chunks: list[tuple[str, float]]) -> bool:
     return any(parts) and all(p in source for p in parts if p)
 
 
+_NEGATION = re.compile(r"\b(?:not|no|never|neither|nor|none|nothing|without|cannot|\w+n t)\b")
+
+
+def _negations(squashed: str) -> int:
+    return len(_NEGATION.findall(squashed))
+
+
+def _expand_quote(quote: str, chunks: list[tuple[str, float]]) -> tuple[str, bool]:
+    """Widen a verified quote to the full source sentence(s) it was cut from, so a reader sees the whole sentence.
+    Returns (full text, dropped_negation): True when the cut left out a "not", e.g. a quote of "associated with
+    autism" from "not associated with autism". Assumes _in_source(quote, chunks) already passed."""
+    sentences = [t for text, _ in chunks for t in re.split(r"(?<=[.!?])\s+", text) if t.strip()]
+    squashed = [_squash(t) for t in sentences]
+    found: list[str] = []
+    dropped = False
+    for part in (_squash(p) for p in re.split(r"(?<=[.!?])\s+", quote)):
+        if not part:
+            continue
+        # The shortest run of consecutive source sentences that contains this part of the quote.
+        span = next(((i, j) for n in range(1, 4) for i in range(len(sentences))
+                     for j in [i + n] if j <= len(sentences) and part in " ".join(squashed[i:j])), None)
+        if span is None:
+            return quote, False
+        full = " ".join(sentences[span[0]:span[1]])
+        dropped = dropped or _negations(_squash(full)) > _negations(part)
+        if full not in found:
+            found.append(full)
+    return (" ".join(found) or quote), dropped
+
+
 _VERDICT_STR_MAP = {
     "SUPPORTED": SupportVerdict.SUPPORTED,
     "PARTIAL": SupportVerdict.PARTIAL,
@@ -177,7 +207,13 @@ async def judge_support(
                 llm_quote = str(llm_result.get("quote") or "")
                 if len(llm_quote) > 15:
                     if _in_source(llm_quote, chunks):
-                        best_text = llm_quote
+                        best_text, dropped_not = _expand_quote(llm_quote, chunks)
+                        if dropped_not:
+                            # A quote cut just after a "not" reverses the source; the full sentence is shown instead.
+                            log.warning("support.quote_dropped_negation", claim_id=claim.claim_id)
+                            verdict, confidence = SupportVerdict.NEEDS_REVIEW, Confidence.LOW
+                            explanation = ("The AI judge's quote leaves out a negation from the source sentence, "
+                                           "so this claim needs a human check. The full sentence is shown.")
                     else:
                         # The judge cited words the source doesn't contain, so its verdict can't be trusted.
                         log.warning("support.quote_not_in_source", claim_id=claim.claim_id)
@@ -213,7 +249,7 @@ async def judge_support(
         explanation = v_desc.get(verdict, "")
 
     evidence = Evidence(
-        quote=best_text[:300],
+        quote=best_text[:600],  # the full source sentence(s), see _expand_quote
         location="",  # the basis tag already says where the quote came from; rank order means nothing to a reader
         basis=basis,
         nli=best_nli or None,  # None when the NLI model did not run
