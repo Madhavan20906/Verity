@@ -191,3 +191,9 @@ def test_a_grouped_bracket_shares_the_text_before_it():
 
     s = "Homework helps older pupils most (Cooper et al., 2006; Hviid et al., 2019), and later work agrees (Smith, 2020)."
     assert claim_part(s, COOPER) == claim_part(s, HVIID) == "Homework helps older pupils most"
+
+
+def test_ieee_bracketed_range_links_every_reference():
+    refs = [ParsedReference(ref_id=f"r{i}", raw=f"[{i}] A paper.") for i in (1, 2, 3)]
+    claims, uncited = link_claims("Gains were found [1]–[3].", refs)
+    assert [c.ref_ids for c in claims] == [["r1", "r2", "r3"]] and uncited == []

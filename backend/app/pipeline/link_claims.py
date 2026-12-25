@@ -248,7 +248,7 @@ def link_claims(
         ref_ids_in_sent: list[str] = []
 
         # Numeric markers
-        for m in _NUMERIC_RE.finditer(sent):
+        for m in _NUMERIC_RE.finditer(re.sub(r"(\d)\]\s*[-–]\s*\[(\d)", r"\1-\2", sent)):  # IEEE "[1]–[3]"
             for num in _expand_range(m.group(1), max(num_map, default=0)):
                 rid = num_map.get(num)
                 if rid and rid not in ref_ids_in_sent:

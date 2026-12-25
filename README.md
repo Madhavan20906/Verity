@@ -9,7 +9,7 @@
 [![CI](https://github.com/Madhavan20906/Verity/actions/workflows/ci.yml/badge.svg)](https://github.com/Madhavan20906/Verity/actions)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://python.org)
 [![Next.js 15](https://img.shields.io/badge/Next.js-15-black)](https://nextjs.org)
-[![Tests](https://img.shields.io/badge/unit%20tests-261%20passing-2f6f4f)](#engineering-quality)
+[![Tests](https://img.shields.io/badge/unit%20tests-262%20passing-2f6f4f)](#engineering-quality)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 **[Live demo](https://verity-bay-two.vercel.app)** · **[How it works](#how-it-works)** · **[Evaluation](#evaluation)** · **[Run it yourself](#run-it-yourself)** · Built for **[SLAY HACKS 2026](https://slayy-hacks.devpost.com/)**
@@ -352,7 +352,7 @@ python scripts/run_benchmark.py     # writes benchmark/results/latest.json (show
 
 ## Engineering quality
 
-- **261 unit tests**, no network needed: real PDFs built with PyMuPDF, mocked HTTP transports for every index, outage simulations, matcher edge cases, prompt-format checks, and a test that fails if the copy ever overclaims about quotes.
+- **262 unit tests**, no network needed: real PDFs built with PyMuPDF, mocked HTTP transports for every index, outage simulations, matcher edge cases, prompt-format checks, and a test that fails if the copy ever overclaims about quotes.
 - **CI on every push:** `ruff`, `mypy`, `pytest`, ESLint, TypeScript, a 44-pair colour-contrast check, segment tests, the production build, and a Docker build.
 - **Honest failure modes,** each with tests: index outage → *couldn't check*; Gemini outage → *needs review*; quote not in source → *needs review*; unreadable file → refused; expired report → refused.
 - **Security:** CSP and security headers, file size and word limits, per-IP rate limits, no secrets in the repo, API keys sent only in headers and never logged.
@@ -415,7 +415,7 @@ python scripts/verity_check.py samples/sample1_homework.txt
 
 ```bash
 cd backend
-pytest tests/unit/ -v                           # 261 unit tests, no network
+pytest tests/unit/ -v                           # 262 unit tests, no network
 VERITY_INTEGRATION=1 pytest tests/integration/  # end-to-end, needs API keys
 
 cd frontend
@@ -493,7 +493,7 @@ verity/
 │   ├── benchmark/          53-reference benchmark and results
 │   ├── samples/            4 essays and their recorded runs
 │   ├── scripts/            CLI, benchmark, sample recorders
-│   └── tests/              261 unit + 3 integration tests
+│   └── tests/              262 unit + 3 integration tests
 ├── frontend/
 │   ├── app/                pages: landing, /check/[id], /eval, /about
 │   ├── components/         manuscript, marks, ledger, dossier, thread, command palette
